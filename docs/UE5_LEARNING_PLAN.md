@@ -1,7 +1,7 @@
 # Unreal Engine 5 öyrənmə planı — Project: Afterfall
 
 **Status:** sahib bu planla Modul 0-dan başlayır (D-29). Tapşırıqlar **[Təklif]**-dir və sahib irəlilədikcə yenilənir.
-**Hazırkı modul:** Modul 0.
+**Hazırkı modul:** Modul 1 (Modul 0 2026-12-18-də bitdi).
 **Son yenilənmə:** 2026-12-18
 **Kimin üçün:** Unity ilə qısa təcrübəsi olan, Unreal Engine və game development təcrübəsi olmayan layihə sahibi.
 
@@ -46,6 +46,8 @@
 - [ ] (İstəyə görə) Epic Developer Community-də (dev.epicgames.com) rəsmi başlanğıc kursuna bax.
 
 **Hazırdır, əgər:** şablon personajı ilə xəritədə qaçıb tullana bilirsən.
+
+**Nəticə (2026-12-18): ✅ hazırdır.** Play işləyir. İlk oyunda qırmızı "Video memory has been exhausted" xəbərdarlığı çıxdı və oyun donurdu: 4 GB videokart yaddaşı ən yüksək ayarlara çatmır. Engine Scalability **Medium**-a endiriləndə (`scalability 1`) xəbərdarlıq və donmalar itdi. Ağır səhnələrdə yenə çıxsa, **Low** (`scalability 0`).
 
 ---
 
