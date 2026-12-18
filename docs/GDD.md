@@ -238,6 +238,8 @@ Mərhələ bir dəfə səs eşidiləndə dəyişmir. Davamlı səs-küy və akti
 
 **Texniki balans [Təklif]:** dəstək davam etsə də, düşmənlər eyni anda limitsiz yığılmır. Onlar dalğalarla gəlir və hər dalğanın sayı və intervalı balanslaşdırılır.
 
+**Səs kəsiləndə azalmır [Təsdiq] (D-28):** sakitlik təhlükəni geri qaytarmır. Çağırışçı sağ olduqca həyəcanda qalır və dalğa çağırır (bax: §8.4). Onu dayandırmağın yolu çağırışçını öldürməkdir. Prototipdə rəqiblərin oyatdığı çağırışçılar da belədir, bu da raidin ikinci yarısını canlı saxlayır.
+
 **Göstərici daha gec dolur [Təsdiq] (D-27):** səs-küydən qaçmaq lazımdır, amma onsuz keçinmək olmur. Ona görə göstərici v0.1-dəkindən yavaş dolur.
 
 **Prototip rəqəmləri (v0.2) [Balans]:** çağırışçının eşitdiyi hər səs göstəriciyə əlavə edir: atəş 0,8 (əvvəl 1,2), qaçış addımı 0,3 (əvvəl 0,4), adi addım 0,1. Çağırışçı həyəcanda olduqca göstərici özü də saniyədə 0,1 artır (əvvəl 0,15). Nəticədə ~300 px məsafədə fasiləsiz atəşlə NORMAL-a çatma vaxtı: tapança 9,7 → 14,5 san, avtomat 3,2 → 6,7 san.
@@ -425,3 +427,4 @@ Yuxarıda göstərilən UE5 miqyası oyun hazırlamaqda təcrübəsi olmayan bir
 | v0.3.3 | Mühərrik: Unreal Engine 5 (D-26) |
 | v0.3.4 | Prototip v0.2 miqyası (D-27): böyük xəritə və minimap (düşmənsiz), daha gec dolan təhlükə göstəricisi, susdurucu, generasiya edilmiş səslər, vizual keyfiyyət |
 | v0.3.5 | Prototip v0.2.1: playtest düzəlişləri (çağırışçının mühafizəsi və dərhal çağırışı, daha çox yadplanetli və rəqib squad, göstərici yalnız oyunçu ilə bağlı çağırışçını göstərir) |
+| v0.3.6 | Təhlükə səs kəsiləndə azalmır (D-28); Q-06-nın yalnız çağırışçının ölümü ilə bağlı hissəsi açıq qalır |

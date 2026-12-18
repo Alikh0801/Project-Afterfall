@@ -4,7 +4,7 @@ Burada yalnız layihə sahibinin **təsdiqlədiyi** qərarlar var. Hər qərarı
 
 **Qayda:** yeni qərar növbəti nömrə ilə ən aşağıya əlavə olunur. Köhnə qərar silinmir; dəyişərsə, "Əvəz edilib" sütununda yeni qərarın nömrəsi yazılır.
 
-**Mənbə:** D-01…D-21 qərarları ChatGPT ilə aparılmış dizayn sessiyasında (dekabr 2026) verilib və 2026-12-18-də bu repoya köçürülüb. D-22 və D-23 2026-12-18-də `GAME_BRIEF.md` təsdiqlənəndə, D-24, D-25 və D-26 isə həmin gün açıq suallara cavab olaraq verilib. D-27 sahibin v0.1 playtest-indən sonrakı seçimidir.
+**Mənbə:** D-01…D-21 qərarları ChatGPT ilə aparılmış dizayn sessiyasında (dekabr 2026) verilib və 2026-12-18-də bu repoya köçürülüb. D-22 və D-23 2026-12-18-də `GAME_BRIEF.md` təsdiqlənəndə, D-24, D-25 və D-26 isə həmin gün açıq suallara cavab olaraq verilib. D-27 sahibin v0.1 playtest-indən, D-28 isə v0.2.1 playtest-indən sonrakı seçimidir.
 
 | # | Mövzu | Qərar | Rədd edilən variantlar | Əvəz edilib | GDD |
 |---|---|---|---|---|---|
@@ -35,3 +35,4 @@ Burada yalnız layihə sahibinin **təsdiqlədiyi** qərarlar var. Hər qərarı
 | D-25 | Layihənin məqsədi | İdeyanı mümkün qədər reallaşdırmaq | Kommersiya məqsədi əsas hədəf kimi qoyulmayıb | | §1 |
 | D-26 | Mühərrik | Unreal Engine 5 | Unity (sahibinin onunla qısa təcrübəsi var) | | §14, `GAME_BRIEF.md` |
 | D-27 | Prototip v0.2 miqyası | Sahibin playtest-dən sonrakı seçimi: 1) xəritə böyüyür, minimap əlavə olunur; minimapda (və Tab ilə açılan böyük xəritədə) yalnız oyunçunun öz yeri və məkanlar görünür; 2) çağırışçının təhlükə göstəricisi daha gec dolur; 3) susdurucu seçimi; 4) daha realistik (generasiya edilmiş) səslər; 5) prototipin vizual keyfiyyəti artırılır | Təhlükənin susanda azalması (Q-06), səs-küylü extraction (Q-08), canlı ekosistem: yuvaların yayılması (D-15) — park edilib; minimapda düşmən və rəqib işarələri; yalnız kodla sintez olunan səslər (indi ehtiyat variant kimi qalır) | | §8.1, §8.5, §15, `GAME_BRIEF.md` |
+| D-28 | Təhlükə səs kəsiləndə | Təhlükə göstəricisi səs kəsiləndə azalmır: çağırışçı sağ olduqca həyəcanda qalır və dalğa çağırmağa davam edir. Prototip v0.2.1-də yoxlanılıb: rəqiblərin oyatdığı çağırışçılar raidin ikinci yarısını canlı saxlayır və bu, sahibə mane olmadı | Səs kəsiləndə təhlükənin tədricən azalması (park edilmiş ideya idi, imtina edildi) | | §8.4, §8.5 |

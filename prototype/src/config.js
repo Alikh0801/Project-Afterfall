@@ -57,7 +57,7 @@ AF.CONFIG = {
     hearMultiplier: 1.25, // callers hear further than other aliens
     add: { shot: 0.8, sprint: 0.3, walk: 0.1, sneak: 0.02, search: 0.3, heal: 0.1 }, // v0.2: shot 1.2 -> 0.8, sprint 0.4 -> 0.3
     perSecondAlert: 0.1, // threat keeps rising slowly while a caller is alert (v0.2: 0.15 -> 0.1)
-    decayPerSecond: 0, // Q-06 is open: 0 means threat never falls while the caller lives
+    decayPerSecond: 0, // D-28: threat never falls while the caller lives
     normalAt: 34,
     hardAt: 67,
     firstCallDelay: 0, // v0.2.1: 1.5 -> 0. The first call is a reflex: a caller that hears you or is shot calls at once
