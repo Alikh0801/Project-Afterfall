@@ -1,4 +1,4 @@
-// Raid simulation: player, rival squad, aliens, noise and the callers' waves. Nothing here draws.
+// Raid simulation: player, rival squads, aliens, noise and the callers' waves. Nothing here draws.
 (function () {
   'use strict';
   const U = AF.U;
@@ -55,10 +55,14 @@
       callerAlertedBy: null,
       firstAlertAt: null,
     };
-    const squad = { hostile: false, rolled: false, spaceT: 0, extracting: false, zone: null };
+    // Rival squads (v0.2.1: several). hostile/rolled: towards the player; foes/met: towards other squads.
+    const squads = C.rivals.squads.map((d, i) => ({
+      id: i, name: d.name, enterAt: d.enterAt || 0, spawn: map.rivalSpawns[i % map.rivalSpawns.length], entered: false, members: [],
+      hostile: false, rolled: false, spaceT: 0, extracting: false, zone: null, foes: new Set(), met: new Set(),
+    }));
 
     Object.assign(g, {
-      seed, rng, map, nav, aliens, rivals, containers, stats, squad,
+      seed, rng, map, nav, aliens, rivals, containers, stats, squads,
       time: 0,
       timeLeft: C.raidSeconds,
       phase: 'play', // play -> (ff: player dead, raid runs on) -> done
@@ -231,6 +235,7 @@
     function callerHear(c, x, y, kind, src) {
       c.zone = { x, y };
       c.zoneTeam = src.team;
+      if (src === g.player) c.heardPlayer = true;
       c.threat = Math.min(100, c.threat + (C.threat.add[kind] || 0));
       if (!c.alert) {
         c.alert = true;
@@ -249,6 +254,11 @@
       }
       setStage(c);
     }
+    // A caller concerns the player if it heard them, or if its waves gather near them (v0.2.1).
+    function concerns(c) {
+      const p = g.player;
+      return !!c.heardPlayer || (!!c.zone && U.dist(c.zone.x, c.zone.y, p.x, p.y) < C.threat.meterRange);
+    }
     function setStage(c) {
       const s = stageOf(c.threat);
       if (s === c.stage) return;
@@ -256,8 +266,8 @@
       if (!stats.maxStage || STAGE_RANK[s] > STAGE_RANK[stats.maxStage]) stats.maxStage = s;
       if (s !== 'EASY') {
         emit('stage', c.x, c.y, s);
-        msg('Təhlükə yüksəldi: ' + s, s === 'HARD' ? 'danger' : 'warn');
-        log('Təhlükə ' + s + ' oldu');
+        if (concerns(c)) msg('Təhlükə yüksəldi: ' + s, s === 'HARD' ? 'danger' : 'warn');
+        log('Təhlükə ' + s + ' oldu' + (concerns(c) ? '' : ' (uzaqdakı çağırışçı)'));
       }
     }
     function pickHive(c) {
@@ -411,6 +421,9 @@
             a.lostT += 0.2;
             if (!t || a.lostT > 3.5) investigate(a, a.lastSeen.x, a.lastSeen.y);
           }
+        } else if (a.guard && a.guard.alive && (a.state === 'wander' || a.state === 'linger') && dist(a, a.guard) > C.escort.catchUp) {
+          // An escort walks back to the one it follows (a caller or a roaming stalker).
+          investigate(a, a.guard.x, a.guard.y);
         }
         if (a.state === 'chase') {
           const tg = a.target && active(a.target) ? a.target : a.lastSeen;
@@ -430,10 +443,20 @@
         } else if (!a.path || !a.path.length) {
           a.waitT -= 0.2;
           if (a.waitT <= 0) {
-            const r = a.state === 'linger' ? 120 : 220;
-            a.state = 'wander';
-            navTo(a, a.home.x + rng.range(-r, r), a.home.y + rng.range(-r, r), true);
-            a.waitT = rng.range(1.5, 4);
+            const gd = a.guard && a.guard.alive ? a.guard : null;
+            if (gd) a.home = { x: gd.x, y: gd.y };
+            if (a.roam && a.state === 'wander' && rng.next() < 0.5) {
+              // A roamer walks over to another hive, so aliens move across the whole map (v0.2.1).
+              const h = map.hives[Math.floor(rng.next() * map.hives.length)];
+              a.home = { x: h.x, y: h.y };
+              navTo(a, h.x + rng.range(-100, 100), h.y + rng.range(-100, 100), true);
+              a.waitT = rng.range(1, 3);
+            } else {
+              const r = gd ? C.escort.radius : a.state === 'linger' ? 120 : 220;
+              a.state = 'wander';
+              navTo(a, a.home.x + rng.range(-r, r), a.home.y + rng.range(-r, r), true);
+              a.waitT = rng.range(1.5, 4);
+            }
           }
         }
       }
@@ -506,7 +529,7 @@
       const ox = src.x + dx * (src.radius + 3), oy = src.y + dy * (src.radius + 3);
       let best = map.rayFrac(ox, oy, ox + dx * w.range, oy + dy * w.range) * w.range, hit = null;
       const test = (e) => {
-        if (!active(e) || e === src || (src.team === 'rival' && e.team === 'rival')) return;
+        if (!active(e) || e === src || (src.squad && e.squad === src.squad)) return;
         const t = U.rayCircle(ox, oy, dx, dy, e.x, e.y, e.radius);
         if (t >= 0 && t < best) {
           best = t;
@@ -543,13 +566,14 @@
       }
       t.hp -= amount;
       t.hitT = 0.12;
-      if (t.team === 'rival' && src === p && !squad.hostile) {
+      if (t.team === 'rival' && src === p && !t.squad.hostile) {
         emit('hostile', t.x, t.y);
-        squad.hostile = true;
-        squad.rolled = true;
-        msg('Rəqib squad-ı vurdun — indi sənə düşməndir', 'danger');
-        log('Oyunçu rəqibə atəş açdı: squad düşmən oldu');
+        t.squad.hostile = true;
+        t.squad.rolled = true;
+        msg('Squad ' + t.squad.name + '-nı vurdun — indi sənə düşməndir', 'danger');
+        log('Oyunçu rəqibə atəş açdı: squad ' + t.squad.name + ' düşmən oldu');
       }
+      if (t.team === 'rival' && src && src.squad && src.squad !== t.squad) makeFoes(src.squad, t.squad, 'atəş');
       if (t.team === 'alien' && src && src.team !== 'alien') {
         if (t.kind === 'caller') {
           if (!t.alert) callerHear(t, src.x, src.y, 'shot', src);
@@ -598,7 +622,7 @@
         log('Oyunçu öldü (' + (src ? KIND_NAMES[src.kind] || 'rəqib' : '?') + ')');
         g.killedBy = src ? src.kind : null;
         msg('Öldün', 'danger');
-        if (!p.gearItems.length || !rivals.some(active)) finish('dead');
+        if (!p.gearItems.length || !rivalsInPlay()) finish('dead');
         else g.phase = 'ff';
       }
     }
@@ -766,40 +790,70 @@
       }
     }
 
-    // ---------- rival squad (GAME_BRIEF task 4) ----------
+    // ---------- rival squads (GAME_BRIEF task 4) ----------
     const RW = { damage: C.rivals.damage, range: C.rivals.range, spread: C.rivals.spread, noise: C.rivals.noise, fireDelay: C.rivals.fireDelay, mag: C.rivals.mag, reload: C.rivals.reload };
-    map.rivalSpawns.slice(0, C.rivals.count).forEach((s, i) => {
-      rivals.push({
-        id: nextId++, kind: 'rival', team: 'rival', name: i === 0 ? 'Rəqib-1' : 'Rəqib-' + (i + 1), x: s.x, y: s.y, radius: C.rivals.radius,
-        hp: C.rivals.hp, maxHp: C.rivals.hp, alive: true, extracted: false, ammo: C.rivals.mag, reserve: 999, fireT: 0, reloadT: 0,
-        state: 'loot', target: null, reactT: 0, path: null, goal: null, repathT: 0, thinkT: i * 0.1, items: [], searchC: null,
-        searching: false, searchT: 0, searchNoiseT: 0, extractT: 0, stepT: rng.next() * 0.4, face: Math.PI * 0.75, hitT: 0,
-        lastX: s.x, lastY: s.y, flash: 0,
-      });
-    });
-    const humans = [player].concat(rivals);
-    const squadLeader = () => rivals.find(active);
+    const humans = [player];
+    function enterSquad(sq) {
+      sq.entered = true;
+      const face = Math.atan2(map.h / 2 - sq.spawn.y, map.w / 2 - sq.spawn.x);
+      for (let j = 0; j < C.rivals.perSquad; j++) {
+        const s = nav.freePoint(sq.spawn.x + j * 40, sq.spawn.y + j * 55);
+        const r = {
+          id: nextId++, kind: 'rival', team: 'rival', name: sq.name + '-' + (j + 1), squad: sq, x: s.x, y: s.y, radius: C.rivals.radius,
+          hp: C.rivals.hp, maxHp: C.rivals.hp, alive: true, extracted: false, ammo: C.rivals.mag, reserve: 999, fireT: 0, reloadT: 0,
+          state: 'loot', target: null, reactT: 0, path: null, goal: null, repathT: 0, thinkT: j * 0.1, items: [], searchC: null,
+          searching: false, searchT: 0, searchNoiseT: 0, extractT: 0, stepT: rng.next() * 0.4, face, hitT: 0,
+          lastX: s.x, lastY: s.y, flash: 0,
+        };
+        rivals.push(r);
+        humans.push(r);
+        sq.members.push(r);
+      }
+      if (g.time > 0) log('Squad ' + sq.name + ' raidə girdi');
+    }
+    for (const sq of squads) if (sq.enterAt <= 0) enterSquad(sq);
+    const squadLeader = (sq) => sq.members.find(active);
+    // Rivals still able to pick up the player's bag: in the raid now, or yet to come in.
+    const rivalsInPlay = () => rivals.some(active) || squads.some((sq) => !sq.entered && sq.enterAt < C.raidSeconds);
+    const threatNear = (r) => aliens.some((c) => c.alive && c.kind === 'caller' && c.alert && STAGE_RANK[c.stage] >= 2 && dist(c, r) < 1100);
 
-    function rollStance(r) {
-      squad.rolled = true;
+    function rollStance(sq, r) {
+      sq.rolled = true;
       let chance = C.rivals.aggression;
-      const nearbyThreat = aliens.some((c) => c.alive && c.kind === 'caller' && c.alert && STAGE_RANK[c.stage] >= 2 && dist(c, r) < 1100);
-      if (nearbyThreat) chance *= C.rivals.calmFactorWhenThreat;
-      squad.hostile = rng.next() < chance;
-      if (squad.hostile) {
+      if (threatNear(r)) chance *= C.rivals.calmFactorWhenThreat;
+      sq.hostile = rng.next() < chance;
+      if (sq.hostile) {
         emit('hostile', r.x, r.y);
-        msg('Rəqib squad səni gördü və atəş açır!', 'danger');
-        log('Rəqiblər oyunçunu gördü: düşmən (şans ' + Math.round(chance * 100) + '%)');
-        rivals.forEach((x) => (x.reactT = C.rivals.reaction));
+        msg('Squad ' + sq.name + ' səni gördü və atəş açır!', 'danger');
+        log('Squad ' + sq.name + ' oyunçunu gördü: düşmən (şans ' + Math.round(chance * 100) + '%)');
+        sq.members.forEach((x) => (x.reactT = C.rivals.reaction));
       } else {
-        msg('Rəqib squad səni gördü — hələlik atəş açmır. Yaxınlaşma.', 'warn');
-        log('Rəqiblər oyunçunu gördü: neytral (düşmən şansı ' + Math.round(chance * 100) + '%)');
+        msg('Squad ' + sq.name + ' səni gördü — hələlik atəş açmır. Yaxınlaşma.', 'warn');
+        log('Squad ' + sq.name + ' oyunçunu gördü: neytral (düşmən şansı ' + Math.round(chance * 100) + '%)');
       }
     }
-    function startExtract(reason) {
-      if (squad.extracting) return;
-      squad.extracting = true;
-      const l = squadLeader();
+    // Two squads meet for the first time: fight or leave each other alone (v0.2.1).
+    function meetSquads(sa, sb, r) {
+      sa.met.add(sb.id);
+      sb.met.add(sa.id);
+      let chance = C.rivals.squadAggression;
+      if (threatNear(r)) chance *= C.rivals.calmFactorWhenThreat;
+      if (rng.next() < chance) makeFoes(sa, sb, 'qarşılaşdılar');
+      else log('Squad ' + sa.name + ' və ' + sb.name + ' bir-birini gördü: toxunmadılar');
+    }
+    function makeFoes(sa, sb, why) {
+      sa.met.add(sb.id);
+      sb.met.add(sa.id);
+      if (sa.foes.has(sb.id)) return;
+      sa.foes.add(sb.id);
+      sb.foes.add(sa.id);
+      for (const x of sa.members.concat(sb.members)) if (!x.target) x.reactT = C.rivals.reaction;
+      log('Squad ' + sa.name + ' və ' + sb.name + ' vuruşur (' + why + ')');
+    }
+    function startExtract(sq, reason) {
+      if (sq.extracting) return;
+      sq.extracting = true;
+      const l = squadLeader(sq);
       let best = null, bd = Infinity;
       for (const z of map.extracts) {
         const d = U.dist(l.x, l.y, z.x + z.w / 2, z.y + z.h / 2);
@@ -808,30 +862,36 @@
           bd = d;
         }
       }
-      squad.zone = best;
-      for (const r of rivals) if (r.searchC) r.searchC.claim = null;
-      log('Rəqib squad extraction-a gedir: ' + best.name + ' (' + reason + ')');
+      sq.zone = best;
+      for (const r of sq.members) if (r.searchC) r.searchC.claim = null;
+      log('Squad ' + sq.name + ' extraction-a gedir: ' + best.name + ' (' + reason + ')');
     }
-    function updateSquad(dt) {
-      const act = rivals.filter(active);
+    function updateSquads(dt) {
+      for (const sq of squads) {
+        if (!sq.entered && g.time >= sq.enterAt) enterSquad(sq);
+        if (sq.entered) updateSquad(sq, dt);
+      }
+    }
+    function updateSquad(sq, dt) {
+      const act = sq.members.filter(active);
       if (!act.length) return;
       const value = act.reduce((s, r) => s + itemsValue(r.items), 0);
-      if (!squad.extracting) {
-        if (value >= C.rivals.extractValue) startExtract('yük ' + value);
-        else if (g.timeLeft <= C.rivals.extractWhenSecondsLeft) startExtract('vaxt azdır');
-        else if (act.length < rivals.length) startExtract('itki verdi');
+      if (!sq.extracting) {
+        if (value >= C.rivals.extractValue) startExtract(sq, 'yük ' + value);
+        else if (g.timeLeft <= C.rivals.extractWhenSecondsLeft) startExtract(sq, 'vaxt azdır');
+        else if (act.length < sq.members.length) startExtract(sq, 'itki verdi');
       }
       const p = player;
-      if (!squad.hostile && p.alive) {
+      if (!sq.hostile && p.alive) {
         const close = act.some((r) => dist(r, p) < C.rivals.personalSpace);
-        if (close) squad.spaceT += dt;
-        else squad.spaceT = Math.max(0, squad.spaceT - dt * 0.5);
-        if (squad.spaceT >= C.rivals.personalSpaceTime) {
-          squad.hostile = true;
-          squad.rolled = true;
+        if (close) sq.spaceT += dt;
+        else sq.spaceT = Math.max(0, sq.spaceT - dt * 0.5);
+        if (sq.spaceT >= C.rivals.personalSpaceTime) {
+          sq.hostile = true;
+          sq.rolled = true;
           emit('hostile', p.x, p.y);
-          msg('Rəqiblərə çox yaxınlaşdın — atəş açırlar!', 'danger');
-          log('Oyunçu rəqiblərə çox yaxınlaşdı: squad düşmən oldu');
+          msg('Squad ' + sq.name + '-ya çox yaxınlaşdın — atəş açırlar!', 'danger');
+          log('Oyunçu squad ' + sq.name + '-ya çox yaxınlaşdı: düşmən oldu');
           act.forEach((x) => (x.reactT = C.rivals.reaction));
         }
       }
@@ -852,18 +912,30 @@
     }
 
     function rivalThink(r) {
-      const R = C.rivals, p = player;
+      const R = C.rivals, p = player, sq = r.squad;
       checkStuck(r);
       const pSeen = p.alive && canSee(r, p, R.sight);
       if (pSeen) {
         r.lastPlayer = { x: p.x, y: p.y };
         r.lastPlayerT = g.time;
-        if (!squad.rolled) rollStance(r);
+        if (!sq.rolled) rollStance(sq, r);
       }
       let target = null, td = Infinity;
-      if (pSeen && squad.hostile) {
+      if (pSeen && sq.hostile) {
         target = p;
         td = dist(r, p);
+      }
+      // Other squads: meet them once, then shoot the hostile ones on sight.
+      for (const o of rivals) {
+        if (o.squad === sq || !active(o)) continue;
+        const os = o.squad, d = dist(r, o);
+        if (d > R.sight || (sq.met.has(os.id) && !sq.foes.has(os.id))) continue;
+        if (!canSee(r, o, R.sight)) continue;
+        if (!sq.met.has(os.id)) meetSquads(sq, os, r);
+        if (sq.foes.has(os.id) && d < td) {
+          target = o;
+          td = d;
+        }
       }
       for (const a of aliens) {
         if (!a.alive) continue;
@@ -882,7 +954,7 @@
         r.fled = true;
         r.state = 'flee';
         r.fleeT = 3;
-        startExtract('yaralı');
+        startExtract(sq, 'yaralı');
       }
 
       if (r.state === 'flee') {
@@ -903,18 +975,18 @@
         } else r.path = null;
         return;
       }
-      if (squad.hostile && p.alive && r.lastPlayer && g.time - r.lastPlayerT < 8) {
+      if (sq.hostile && p.alive && r.lastPlayer && g.time - r.lastPlayerT < 8) {
         r.searching = false;
         navTo(r, r.lastPlayer.x, r.lastPlayer.y);
         return;
       }
-      if (squad.extracting) {
+      if (sq.extracting) {
         r.searching = false;
-        const z = squad.zone;
-        navTo(r, z.x + z.w / 2 + (r === squadLeader() ? -20 : 20), z.y + z.h / 2);
+        const z = sq.zone;
+        navTo(r, z.x + z.w / 2 + (r === squadLeader(sq) ? -20 : 20), z.y + z.h / 2);
         return;
       }
-      const leader = squadLeader();
+      const leader = squadLeader(sq);
       if (r !== leader && dist(r, leader) > 240) {
         r.searching = false;
         navTo(r, leader.x, leader.y);
@@ -939,7 +1011,7 @@
       } else if (r !== leader) {
         if (dist(r, leader) > 80) navTo(r, leader.x + 30, leader.y + 30);
         else r.path = null;
-      } else startExtract('loot qalmadı');
+      } else startExtract(sq, 'loot qalmadı');
     }
 
     function updateRival(r, dt) {
@@ -1009,7 +1081,8 @@
           emit('step', r.x, r.y, 'walk', 'rival');
         }
       }
-      if (squad.extracting && squad.zone && map.extractAt(r.x, r.y) === squad.zone) {
+      const sq = r.squad;
+      if (sq.extracting && sq.zone && map.extractAt(r.x, r.y) === sq.zone) {
         r.extractT += dt;
         if (r.extractT >= C.player.extractTime) {
           r.extracted = true;
@@ -1017,16 +1090,26 @@
           for (const it of r.items) it.extractedBy = 'rival';
           const v = itemsValue(r.items);
           const gear = r.items.filter((it) => it.gear);
-          log(r.name + ' çıxdı: ' + squad.zone.name + ' (' + v + ' kredit' + (gear.length ? ', sənin ' + gear.map((x) => x.name).join(', ') : '') + ')');
-          msg('Rəqib çıxdı: ' + squad.zone.name, g.phase === 'ff' && gear.length ? 'danger' : 'info');
+          log(r.name + ' çıxdı: ' + sq.zone.name + ' (' + v + ' kredit' + (gear.length ? ', sənin ' + gear.map((x) => x.name).join(', ') : '') + ')');
+          msg('Rəqib çıxdı: ' + sq.zone.name, g.phase === 'ff' && gear.length ? 'danger' : 'info');
         }
       } else r.extractT = 0;
     }
 
     // ---------- world setup ----------
     for (const c of map.containers) addContainer('crate', c.x, c.y, c.w, c.h, rollItems(c.tier), c.tier === 3 ? 'Laboratoriya qutusu' : 'Qutu');
-    for (const h of map.callerHomes) spawnAlien('caller', h.x, h.y, { threat: 0, alert: false, stage: null, callT: 0, zone: null, waveN: { EASY: 0, NORMAL: 0, HARD: 0 }, fleeT: 0, repoT: 0 });
-    for (const a of map.ambient) spawnAlien(a[0], a[1], a[2]);
+    // Each caller keeps an escort; ambient entries are [kind, x, y, roams, swarmlings following it].
+    const followers = (lead, list) => {
+      for (const [kind, n] of list) for (let i = 0; i < n; i++) spawnAlien(kind, lead.x + rng.range(-70, 70), lead.y + rng.range(-70, 70), { guard: lead });
+    };
+    for (const h of map.callerHomes) {
+      const c = spawnAlien('caller', h.x, h.y, { threat: 0, alert: false, stage: null, callT: 0, zone: null, waveN: { EASY: 0, NORMAL: 0, HARD: 0 }, fleeT: 0, repoT: 0 });
+      followers(c, C.escort.perCaller);
+    }
+    for (const a of map.ambient) {
+      const lead = spawnAlien(a[0], a[1], a[2], a[3] ? { roam: true } : null);
+      if (a[4]) followers(lead, [['swarmling', a[4]]]);
+    }
     log('Raid başladı (seed ' + seed + ')');
 
     // ---------- end of raid ----------
@@ -1088,7 +1171,7 @@
       g.pathBudget = 6;
       if (g.phase === 'play') updatePlayer(dt, inp);
       if (g.phase === 'done') return;
-      updateSquad(dt);
+      updateSquads(dt);
       for (const r of rivals) if (active(r)) updateRival(r, dt);
       for (let i = 0; i < aliens.length; i++) {
         const a = aliens[i];
@@ -1114,22 +1197,28 @@
       fx.flash = Math.max(0, fx.flash - 1.6 * dt);
       fx.hit = Math.max(0, fx.hit - dt);
       if (g.phase === 'play' && g.timeLeft <= 0) finish('mia');
-      else if (g.phase === 'ff' && (!rivals.some(active) || g.timeLeft <= 0)) finish('dead');
+      else if (g.phase === 'ff' && (!rivalsInPlay() || g.timeLeft <= 0)) finish('dead');
     };
 
     // ---------- read-only views for HUD and tests ----------
     g.threatInfo = function () {
-      let best = null, alerted = 0, alive = 0;
+      let best = null, alerted = 0, alive = 0, far = 0;
       for (const a of aliens) {
         if (!a.alive || a.kind !== 'caller') continue;
         alive++;
         if (!a.alert) continue;
         alerted++;
+        // v0.2.1: the meter follows only callers that concern you: they heard you, or their waves gather near you.
+        // Callers woken by rivals far away are only counted, so the meter keeps showing the price of your own noise.
+        if (!concerns(a)) {
+          far++;
+          continue;
+        }
         if (!best || a.threat > best.threat) best = a;
       }
       return best
-        ? { stage: best.stage, threat: best.threat, callIn: Math.max(0, best.callT), alerted, alive }
-        : { stage: null, threat: 0, callIn: 0, alerted, alive };
+        ? { stage: best.stage, threat: best.threat, callIn: Math.max(0, best.callT), alerted, alive, far }
+        : { stage: null, threat: 0, callIn: 0, alerted, alive, far };
     };
     g.carriedValue = () => itemsValue(player.items);
     g.snapshot = function () {
@@ -1141,8 +1230,8 @@
         threat: g.threatInfo(),
         callers: aliens.filter((a) => a.kind === 'caller').map((c) => ({ alive: c.alive, alert: c.alert, threat: +c.threat.toFixed(1), stage: c.stage, x: Math.round(c.x), y: Math.round(c.y), waves: Object.assign({}, c.waveN) })),
         aliens: { total: count(() => true), summoned: count((a) => a.summoned), swarmling: count((a) => a.kind === 'swarmling'), stalker: count((a) => a.kind === 'stalker'), brute: count((a) => a.kind === 'brute'), chasing: count((a) => a.state === 'chase') },
-        rivals: rivals.map((r) => ({ hp: Math.round(r.hp), alive: r.alive, extracted: r.extracted, state: r.state, target: r.target ? r.target.kind : null, value: itemsValue(r.items), x: Math.round(r.x), y: Math.round(r.y) })),
-        squad: { hostile: squad.hostile, rolled: squad.rolled, extracting: squad.extracting },
+        rivals: rivals.map((r) => ({ name: r.name, hp: Math.round(r.hp), alive: r.alive, extracted: r.extracted, state: r.state, target: r.target ? r.target.kind : null, value: itemsValue(r.items), x: Math.round(r.x), y: Math.round(r.y) })),
+        squads: squads.map((sq) => ({ name: sq.name, entered: sq.entered, hostile: sq.hostile, rolled: sq.rolled, extracting: sq.extracting, foes: [...sq.foes].map((id) => squads[id].name) })),
         stats: JSON.parse(JSON.stringify(stats)),
       };
     };

@@ -60,10 +60,11 @@ AF.CONFIG = {
     decayPerSecond: 0, // Q-06 is open: 0 means threat never falls while the caller lives
     normalAt: 34,
     hardAt: 67,
-    firstCallDelay: 1.5,
+    firstCallDelay: 0, // v0.2.1: 1.5 -> 0. The first call is a reflex: a caller that hears you or is shot calls at once
     callInterval: { EASY: 9, NORMAL: 12, HARD: 15 },
-    maxAlivePerCaller: 26, // brutes do not count: HARD always brings its 2 mini-bosses (D-19)
+    maxAlivePerCaller: 18, // brutes do not count: HARD always brings its 2 mini-bosses (D-19). v0.2.1: 26 -> 18, with 6 rivals waking callers the waves piled up
     minSpawnDistance: 520,
+    meterRange: 1300, // v0.2.1: the HUD meter shows a caller that heard you, or whose waves gather this close to you
     summonedDropLoot: false, // R-04: summoned aliens drop nothing, so waves cannot be farmed
   },
 
@@ -77,12 +78,25 @@ AF.CONFIG = {
     swarmling: { radius: 7, hp: 10, speed: 205, damage: 4, attackDelay: 0.55, sight: 260 },
     stalker: { radius: 12, hp: 55, speed: 175, damage: 11, attackDelay: 0.85, sight: 320 },
     brute: { radius: 24, hp: 520, speed: 118, damage: 32, attackDelay: 1.3, sight: 380 },
-    caller: { radius: 13, hp: 60, speed: 130, keepDistance: 380, fleeDistance: 260 },
+    caller: { radius: 13, hp: 110, speed: 130, keepDistance: 380, fleeDistance: 260 }, // v0.2.1: hp 60 -> 110
   },
 
-  // The rival bot squad (GAME_BRIEF task 4).
+  // Every caller keeps a small escort that follows it (v0.2.1, Q-07: it hides among ordinary aliens).
+  escort: {
+    perCaller: [['stalker', 1], ['swarmling', 2]],
+    radius: 150, // the escort wanders this close to its caller
+    catchUp: 230, // and walks back to it when farther than this
+  },
+
+  // Rival bot squads (GAME_BRIEF task 4). v0.2.1: one squad of 2 -> three squads of 2, the third one comes in later.
   rivals: {
-    count: 2,
+    squads: [
+      { name: 'A', enterAt: 0 },
+      { name: 'B', enterAt: 0 },
+      { name: 'C', enterAt: 120 }, // seconds into the raid
+    ],
+    perSquad: 2,
+    squadAggression: 0.3, // chance that two squads turn hostile when they first see each other (also cut near a caller at NORMAL+)
     radius: 12,
     hp: 100,
     speed: 135,
@@ -98,7 +112,7 @@ AF.CONFIG = {
     aggression: 0.35, // chance to turn hostile on first sight of the player
     calmFactorWhenThreat: 0.3, // aggression is multiplied by this when a caller nearby is at NORMAL or above
     searchTime: 1.5,
-    extractValue: 1300,
+    extractValue: 1600, // v0.2.1: 1300 -> 1600, squads stay longer
     extractWhenSecondsLeft: 120,
     personalSpace: 110,
     personalSpaceTime: 2,

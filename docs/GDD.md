@@ -408,6 +408,8 @@ Yuxarıda göstərilən UE5 miqyası oyun hazırlamaqda təcrübəsi olmayan bir
 
 **Prototip rəqəmləri [Balans]:** xəritə 3000×2200 → 4200×3000 px, 7 → 14 bina, 3 çağırışçı, yeni Laboratoriya binasında ən qiymətli (3-cü səviyyə) qutular. Raid müddəti 8 dəqiqə qalır.
 
+**v0.2.1 — playtest düzəlişləri [Balans]:** sahibin rəyi: çağırışçı dalğanı görməmiş ölürdü, raid səssiz idi. Çağırışçı eşidən və ya vurulan kimi ilk dalğanı dərhal çağırır, sağlamlığı artıb və yanında mühafizə gəzir (Q-07 sınağı). Xəritədə gəzən yadplanetlilər və 3 rəqib squad var. Squad-lar bir-biri ilə də vuruşa bilir. **[Təklif]:** təhlükə göstəricisi yalnız oyunçu ilə bağlı çağırışçını göstərir (səni eşidən və ya dalğaları sənə yaxın toplaşan), çünki rəqiblərin oyatdığı uzaq çağırışçılar göstəricini oyunçunun səsindən asılı olmadan doldururdu (pillar 2).
+
 ---
 
 ## Dəyişiklik tarixçəsi
@@ -422,3 +424,4 @@ Yuxarıda göstərilən UE5 miqyası oyun hazırlamaqda təcrübəsi olmayan bir
 | v0.3.2 | Platforma: PC (D-24); layihənin məqsədi: ideyanı mümkün qədər reallaşdırmaq (D-25) |
 | v0.3.3 | Mühərrik: Unreal Engine 5 (D-26) |
 | v0.3.4 | Prototip v0.2 miqyası (D-27): böyük xəritə və minimap (düşmənsiz), daha gec dolan təhlükə göstəricisi, susdurucu, generasiya edilmiş səslər, vizual keyfiyyət |
+| v0.3.5 | Prototip v0.2.1: playtest düzəlişləri (çağırışçının mühafizəsi və dərhal çağırışı, daha çox yadplanetli və rəqib squad, göstərici yalnız oyunçu ilə bağlı çağırışçını göstərir) |

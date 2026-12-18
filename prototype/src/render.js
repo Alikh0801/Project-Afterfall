@@ -488,7 +488,7 @@
         return d < vision + e.radius && g.map.los(eye.x, eye.y, e.x, e.y);
       };
       for (const a of g.aliens) if (a.alive && visible(a)) drawAlien(ctx, a, t, moving(a));
-      for (const r of g.rivals) if (r.alive && !r.extracted && visible(r)) drawHuman(ctx, r, COL.rival, g.squad.hostile);
+      for (const r of g.rivals) if (r.alive && !r.extracted && visible(r)) drawHuman(ctx, r, COL.rival, r.squad.hostile);
       if (p.alive && !preview) drawHuman(ctx, p, COL.player, false);
 
       // tracers and muzzle light
@@ -838,7 +838,7 @@
         ctx.fillStyle = hostile ? COL.danger : COL.warn;
         ctx.font = '600 13px ' + FONT;
         ctx.textAlign = 'center';
-        ctx.fillText(hostile ? 'Düşmən' : 'Rəqib', 0, -r - 14);
+        ctx.fillText((hostile ? 'Düşmən ' : 'Rəqib ') + e.squad.name, 0, -r - 14);
         bar(ctx, -14, -r - 10, 28, 3, e.hp / e.maxHp, COL.rival);
       }
       ctx.restore();
@@ -1276,7 +1276,7 @@
       ctx.font = '500 13px ' + FONT;
       ctx.textAlign = 'left';
       ctx.fillStyle = 'rgba(216,210,189,0.6)';
-      const callers = ti.alive ? 'Çağırışçı: ' + ti.alerted + '/' + ti.alive + ' həyəcanda' : 'Çağırışçı qalmadı';
+      const callers = ti.alive ? 'Çağırışçı: ' + ti.alerted + '/' + ti.alive + ' həyəcanda' + (ti.far ? ' (' + ti.far + ' uzaqda)' : '') : 'Çağırışçı qalmadı';
       ctx.fillText(callers, bx, my + 58);
       if (ti.stage) {
         ctx.textAlign = 'right';
@@ -1410,7 +1410,7 @@
         ctx.fillText('Öldün', VW / 2, VH - 82);
         ctx.fillStyle = COL.info;
         ctx.font = '500 16px ' + FONT;
-        const left = g.rivals.filter((r) => r.alive && !r.extracted).length;
+        const left = g.rivals.filter((r) => r.alive && !r.extracted).length + g.squads.filter((sq) => !sq.entered).length * AF.CONFIG.rivals.perSquad;
         ctx.fillText('Raid sürətli davam edir: rəqiblər (' + left + ' nəfər) çantanı götürüb çıxa bilərmi? Sığorta bundan asılıdır.', VW / 2, VH - 54);
       }
       if (opts.bigMap) drawBigMap(ctx, g);

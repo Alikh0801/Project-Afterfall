@@ -13,8 +13,8 @@ Bir sual cavablananda: cavab [DECISIONS.md](DECISIONS.md)-yə yeni qərar kimi y
 | Q-03 | Bir raiddə neçə əşya sığortalamaq olar? Sığortalana bilməyən əşyalar varmı? | ChatGPT: raid başına limit; bəzi nadir və unikal əşyalar istisna | §7.2 |
 | Q-04 | Qaytarılan əşya bazaya nə vaxt çatır? | Raid bitəndən müəyyən vaxt sonra | §7.2 |
 | Q-05 | Dəstək dalğalarında neçə düşmən olur, intervalları nədir, eyni anda maksimum neçə düşmən ola bilər? | Testlə müəyyənləşəcək | §8.5 |
-| Q-06 | Təhlükə göstəricisi səs kəsiləndə azalırmı? Çağırışçı öləndə dərhal sıfırlanır, yoxsa tədricən? | — | §8.5 |
-| Q-07 | Oyunçu çağırışçını necə tanıyır? | ChatGPT: adi düşmənlər arasında gizlənir, səs siqnalı ilə yerini qismən büruzə verir | §8.2 |
+| Q-06 | Təhlükə göstəricisi səs kəsiləndə azalırmı? Çağırışçı öləndə dərhal sıfırlanır, yoxsa tədricən? | — Prototip v0.2.1-də (6 rəqib bot) problem göründü: rəqiblər çağırışçıları ilk dəqiqələrdə oyadır, təhlükə azalmadığı üçün onlar raid boyu dalğa çağırır və xəritədə 3-cü dəqiqədən sonra 42–74 yadplanetli yığılır (əvvəl ~17). Bu sual indi daha vacibdir | §8.4, §8.5 |
+| Q-07 | Oyunçu çağırışçını necə tanıyır? | ChatGPT: adi düşmənlər arasında gizlənir, səs siqnalı ilə yerini qismən büruzə verir. Prototip v0.2.1-də sınanır: hər çağırışçının yanında 1 stalker + 2 swarmling gəzir, tıqqıltısı eşidilir | §8.2 |
 | Q-08 | Extraction növləri (Permanent / Conditional / Emergency) qəbul olunurmu? | ChatGPT təklifi | §6 |
 | Q-09 | Temporary Alliance ayrıca sistem olacaq, yoxsa oyunçular səsli çat və jestlərlə razılaşacaqlar? | — | §5.3 |
 | Q-10 | Xəritə başına oyunçu sayı və raid müddəti nə qədərdir? | 20–30 oyunçu, 25–40 dəqiqə (fərziyyə) | §5.1 |
@@ -58,6 +58,6 @@ Müzakirə zamanı yaranan, amma hələ qurulmayacaq ideyalar buraya yazılır. 
 
 | Tarix | İdeya | Niyə sonra | Nə vaxt qayıtmaq |
 |---|---|---|---|
-| 2026-12-18 | **Təhlükə susanda azalsın** (prototipdə): azalan və azalmayan variantları müqayisə etmək | v0.2 üçün təklif olunub, sahib başqa işləri seçib (D-27). Q-06 açıq sual olaraq qalır | v0.2 playtest-indən sonra, təhlükə göstəricisi hələ də çox sərt hiss olunarsa |
+| 2026-12-18 | **Təhlükə susanda azalsın** (prototipdə): azalan və azalmayan variantları müqayisə etmək | v0.2 üçün təklif olunub, sahib başqa işləri seçib (D-27). Q-06 açıq sual olaraq qalır | v0.2 playtest-indən sonra, təhlükə göstəricisi hələ də çox sərt hiss olunarsa. v0.2.1-də rəqiblər çoxalanda dalğaların yığılması göründü, ona görə sahibə yenidən təklif olunub |
 | 2026-12-18 | **Səs-küylü extraction** (prototipdə): daha yaxın çıxış, amma işə salanda sirena çalır və çağırışçını oyadır | Eyni səbəb (D-27). Q-08 ilə bağlıdır: çıxış da risk qərarına çevrilirmi? | Extraction "çox asan" hiss olunanda |
 | 2026-12-18 | **Canlı ekosistem** (prototipdə): yuvalar raid boyu yayılır, yaratıqlar səs-küylü yerlərə toplaşır | Böyük işdir; D-15-in (Hybrid Alien Ecosystem) 2D sınağı olardı | Əsas dövr (səs → çağırışçı → dalğa) playtest-də təsdiqlənəndən sonra, UE5-dən əvvəl son sınaq kimi |

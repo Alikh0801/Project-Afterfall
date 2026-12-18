@@ -1,6 +1,6 @@
-# Səs prototipi v0.2 (2D brauzer)
+# Səs prototipi v0.2.1 (2D brauzer)
 
-Növbəti build (D-23, v0.2 əlavələri D-27). Yuxarıdan görünən 2D raid: ölü şəhərin bir hissəsi, loot, iki extraction nöqtəsi, üç çağırışçı, yadplanetli dalğaları, rəqib bot squad, sığorta və susdurucu. Qrafika oxunaqlılıq üçündür və UE5-ə keçmir.
+Növbəti build (D-23, v0.2 əlavələri D-27). Yuxarıdan görünən 2D raid: ölü şəhərin bir hissəsi, loot, iki extraction nöqtəsi, üç çağırışçı (hər birinin mühafizəsi var), xəritədə gəzən yadplanetlilər və dalğalar, üç rəqib bot squad, sığorta və susdurucu. Qrafika oxunaqlılıq üçündür və UE5-ə keçmir.
 
 **Hansı pillar-a xidmət edir:** əsasən **2 — Səs-küyün qiyməti var**. Həmçinin 1 (sığorta və extraction vaxtı risk qərarıdır) və 3 (çağırışçılar və rəqiblər oyunçudan asılı olmadan dünyanı dəyişir).
 
@@ -42,8 +42,8 @@ Növbəti build (D-23, v0.2 əlavələri D-27). Yuxarıdan görünən 2D raid: �
 |---|---|---|
 | 1 | Xəritə, loot, 2 extraction | 4200×3000 px şəhər hissəsi (v0.1-də 3000×2200), 14 bina, 57 qutu (3 səviyyə), Metro girişi (sol yuxarı küncdə) və Kanalizasiya lyuku (sağ aşağı küncdə). Extraction: zonada 8 saniyə qalmaq |
 | 2 | Hərəkət və atəş səsi, təhlükə göstəricisi | Hər addım və atəş səs radiusu yaradır. Radiusun 60%-dən uzaqda divar səsi kəsir |
-| 3 | Çağırışçı və EASY / NORMAL / HARD dalğalar | Çağırışçı daha uzaqdan eşidir, həyəcana düşür, məsafə saxlayır, dalğa çağırır. HARD = 2 Brute (mini-boss). Çağırışçı ölən kimi onun dalğaları dayanır |
-| 4 | Rəqib bot squad | 2 bot: loot toplayır, yadplanetlilərlə vuruşur, səni görəndə 35% ehtimalla hücum edir (yaxında NORMAL+ təhlükə varsa ehtimal 3 dəfə azalır), çox yaxınlaşsan düşmənləşir, yaralananda qaçır, yük dolanda çıxır |
+| 3 | Çağırışçı və EASY / NORMAL / HARD dalğalar | Çağırışçı daha uzaqdan eşidir, həyəcana düşür, məsafə saxlayır, dalğa çağırır. Eşidən və ya vurulan kimi ilk dalğanı dərhal çağırır (v0.2.1). Yanında 1 stalker və 2 swarmling-dən ibarət mühafizə gəzir. HARD = 2 Brute (mini-boss). Çağırışçı ölən kimi onun yeni dalğaları dayanır, artıq gələnlər qalır |
+| 4 | Rəqib bot squad | 3 squad, hər biri 2 bot (v0.2.1; əvvəl 1 squad). A şimaldan, B şərqdən raidin əvvəlində, C cənubdan 2 dəqiqə sonra girir. Bir-birini ilk dəfə görəndə 30% ehtimalla vuruşurlar. Hər bot: loot toplayır, yadplanetlilərlə vuruşur, səni görəndə 35% ehtimalla hücum edir (yaxında NORMAL+ təhlükə varsa ehtimal 3 dəfə azalır), çox yaxınlaşsan düşmənləşir, yaralananda qaçır, yük dolanda çıxır |
 | 5 | Sığortalı əşyanın qaytarılması | Avtomat, zireh və susdurucu sığortalana bilər. Ölsən, çantan yerə düşür, raid sürətlə davam edir. Rəqib çantanı götürüb çıxarsa, sığorta işləmir. Yoxsa üsyançılar qaytarır |
 | 6 | Böyük xəritə və minimap (v0.2) | Şərqdə Elektrik stansiyası, Aptek, Məktəb; cənubda Avtobus deposu, Bazar, Laboratoriya, Nasos stansiyası. Laboratoriyada 3-cü səviyyə qutular var, amma o, çağırışçıya yaxındır. Minimap və Tab xəritəsində düşmən yoxdur |
 | 7 | Təhlükə daha gec dolur (v0.2) | Bax: aşağıdakı "Dəyişikliklər" cədvəli |
@@ -59,15 +59,16 @@ Bunlar qərar deyil, prototipin işləməsi üçün götürülüb. Hamısı `src
 |---|---|
 | Təhlükə səs kəsiləndə azalmır. Çağırışçı həyəcanda olduqca özü də yavaş artır (0,1/san) | Q-06 |
 | Hər hərəkətin təhlükəyə əlavəsi: atəş 0,8, qaçış addımı 0,3, adi addım 0,1. NORMAL 34-dən, HARD 67-dən başlayır | Q-05, §8.5 |
-| Dalğalar: EASY 4 swarmling (hər dəfə +2, ən çox 12), NORMAL 3 stalker + 2 swarmling, HARD 2 brute + 2 stalker. Bir çağırışçının eyni anda ən çox 26 yadplanetlisi olur, brute-lar bu limitə daxil deyil | Q-05 |
+| Dalğalar: EASY 4 swarmling (hər dəfə +2, ən çox 12), NORMAL 3 stalker + 2 swarmling, HARD 2 brute + 2 stalker. Bir çağırışçının eyni anda ən çox 18 yadplanetlisi olur (v0.2.1, əvvəl 26), brute-lar bu limitə daxil deyil | Q-05 |
 | Çağırılan yadplanetlilər loot vermir, ona görə dalğaları "farm" etmək olmur | R-04 |
-| Çağırışçı görünəndə adı yazılır, çağırış halqası onun yerini qaranlıqda da büruzə verir | Q-07 |
+| Çağırışçı görünəndə adı yazılır, çağırış halqası onun yerini qaranlıqda da büruzə verir. v0.2.1-dən adi yadplanetlilər (mühafizə) arasında gəzir | Q-07 |
 | Əşyanı götürən rəqib ölübsə və çıxmayıbsa, sığorta qüvvədə qalır | Q-01 |
 | Sığorta əşya başına 150 kredit, limit yoxdur. MIA olanda da işləyir | Q-02, Q-03 |
 | Susdurucu: 200 kredit, səs ×0,55, zərər ×0,85, hər iki silaha uyğundur, zireh kimi itə bilər və sığortalanır. Rəqib botlarda susdurucu yoxdur | R-05 |
-| Böyük xəritədə 3 çağırışçı var (v0.1-də 2). Rəqiblər əvvəlki yerdən (xəritənin yuxarı ortasından) başlayır. Raid 8 dəqiqə qalır | Q-10 |
+| Böyük xəritədə 3 çağırışçı və 3 rəqib squad (6 bot) var. Real oyunda 20–30 oyunçu fərz olunur, prototip üçün bu kifayətdir. Squad-lar 1600 kreditlik loot yığanda çıxır. Raid 8 dəqiqə qalır | Q-10 |
 | Minimapda yalnız binalar, extraction nöqtələri və sənin yerin görünür (sahibin istəyi, D-27) | — |
-| Təhlükə göstəricisi bütün çağırışçılardan ən yüksəyini göstərir, hətta onu rəqiblər oyadıbsa da | — |
+| Təhlükə göstəricisi yalnız səninlə bağlı çağırışçını göstərir: səni eşidəni və ya dalğaları sənə 1300 px-dən yaxın toplaşanı (v0.2.1). Rəqiblərin uzaqda oyatdığı çağırışçılar yalnız "uzaqda" kimi sayılır. Əvvəl hamısının ən yüksəyi göstərilirdi | §8.5 |
+| Xəritədə gəzən yadplanetlilər: 6 stalker yuvadan yuvaya gəzir, 4-nün yanında 2 swarmling var. Qalanları öz yerində dolaşır | D-15 |
 | Raid 8 dəqiqə, 1 oyunçu + 2 bot (real oyunda 20–30 oyunçu və 25–40 dəqiqə fərz olunur) | Q-10 |
 | Əlavə sursat düşərgədə sabit qiymətə alınır: tapança +24 güllə 40 kr, avtomat +30 güllə 60 kr. Tam oyunda bunun yerini Player Market və ya crafting tuta bilər | D-14, R-06 |
 | Çağırışçı hər 2,5–4,5 saniyədən bir tıqqıldayır (həyəcanda daha tez). 950 px-ə qədər eşidilir, yəni onu qulaqla tapmaq olar | Q-07, §8.2 |
@@ -125,6 +126,12 @@ Bu yoxlamalar sistemlərin işlədiyini göstərir, **əyləncəli olub-olmadı�
 
 | Versiya | Dəyişiklik | Səbəb və yoxlama |
 |---|---|---|
+| v0.2.1 | **Çağırışçı daha çətin ölür:** eşidən və ya vurulan kimi ilk dalğanı dərhal çağırır (gecikmə 1,5 → 0 san), sağlamlığı 60 → 110, yanında mühafizə (1 stalker + 2 swarmling) gəzir | Sahibin playtest-i: "çağırışçını dalğanı görməmiş öldürə bilirəm". Marşrut: çağırışçıya gizlicə yaxınlaşıb vurmaq (3 çağırışçı × 3 seed × 4 silah variantı). Əvvəl: 36 cəhdin 34-də çağırışçı dalğa çağırmamış öldü, 0,25–1 saniyəyə. İndi: 36-nın 36-da əvvəlcə dalğa gəlir. Çağırışçını öldürmək: avtomatla ~2 san, tapança ilə ~6 san döyüş (mühafizə ilə birlikdə), tapança ilə 18 cəhdin 3-də çağırışçı qaçıb qurtardı, 36 cəhdin 5-də oyunçu öldü (əvvəl 0) |
+| v0.2.1 | **EASY daha tez başlayır:** ilk dalğa gecikməsiz çağırılır | Eyni istək. Çağırışçıdan ~420 px aralıda 4 atəş: ilk yadplanetlinin sənə çatması 3,8–7,7 → 2,3–6,4 san |
+| v0.2.1 | **Daha çox yadplanetli:** raidin əvvəlində 21 → 42. Xəritədə gəzən stalker dəstələri və çağırışçı mühafizəsi əlavə olundu. Eyni anda bir çağırışçının yaratıq limiti 26 → 18 | Sahibin playtest-i: "raid səssiz olur". 5 qutu + çıxış marşrutu: 6/6 çıxış hər iki versiyada, öldürülən yadplanetli orta hesabla 4,5 → 9. 12 qutu + aptek marşrutu: 8 raiddən 4-ündə çıxış hər iki versiyada, alınan zərər 86 → 119 |
+| v0.2.1 | **Daha çox rəqib:** 1 → 3 squad (2 → 6 bot), biri 2 dəqiqə sonra girir; squad-lar bir-biri ilə də vuruşa bilir; 1300 əvəzinə 1600 kreditlik loot yığıb çıxırlar | Eyni istək. Oyunçu 8 dəqiqə gizlənəndə (6 seed): rəqib atəşi 13–48 → 99–313, son rəqib hadisəsi ~70 → 170–240-cı saniyə. Əvvəl raid 6 seed-in 5-ində ilk dəqiqədən sonra tam susurdu, indi heç birində susmur |
+| v0.2.1 | **Təhlükə göstəricisi** yalnız səninlə bağlı çağırışçını göstərir, uzaqdakılar "(N uzaqda)" yazılır. "Təhlükə yüksəldi" mesajı da yalnız onlar üçün çıxır | Rəqiblər çağırışçıları oyadanda göstərici sən səs salmadan HARD göstərirdi. Bu, sənin səs-küyünün qiymətini gizlədirdi (pillar 2). İndi oyunçu gizlənən 6 raidin 5-ində göstərici heç dəyişmir, birində dalğalar oyunçunun yanına toplaşdığı üçün HARD göstərir |
+| v0.2.1 | **Yan təsir (Q-06):** rəqiblər oyatdığı çağırışçılar raid boyu dalğa çağırır, çünki təhlükə heç vaxt azalmır. Oyunçu gizlənəndə xəritədəki yadplanetli sayı 3-cü dəqiqədən sonra 42–74-ə çatır (əvvəl 6 seed-in 1-ində 68, qalanlarında ~17) | Qərar sahibindir: bax OPEN_QUESTIONS Q-06. Bir kadrın simulyasiyası 0,17 → 0,33 ms, oyun üçün problem deyil |
 | v0.2 | **Xəritə** 3000×2200 → 4200×3000 px: 7 yeni bina, 31 yeni qutu, 3-cü çağırışçı, yeni yuvalar və yadplanetlilər. Kanalizasiya lyuku yeni xəritənin sağ aşağı küncünə köçdü. **Minimap** və **Tab xəritəsi**: yalnız sən və məkanlar | Sahibin istəyi (D-27). Bütün qutulara və çıxışlara yol var, maneələr üst-üstə düşmür. Spawn-dan yol: Metro 2777 px, Kanalizasiya 3920 px. Eyni loot marşrutu (4 qutu, sonra Metro) 37 → 45–47 san. Rəqiblər daha tez çıxır: çıxmağa 36–70 san-də başlayır (əvvəl 59–78), 64–101 san-də çıxır (əvvəl 77–112). Yəni raidin ilk 1–1,5 dəqiqəsindən sonra onlarla rastlaşmaq çətindir |
 | v0.2 | **Təhlükə daha gec dolur:** atəş 1,2 → 0,8, qaçış 0,4 → 0,3, həyəcanda öz artımı 0,15 → 0,1/san | Sahibin istəyi (D-27). Çağırışçı ~300 px məsafədə, fasiləsiz atəş: tapança ilə NORMAL 9,7 → 14,5 san, HARD 19,2 → 28,9 san; avtomatla NORMAL 3,2 → 6,7 san, HARD 8,2 → 13,4 san |
 | v0.2 | **Susdurucu:** düşərgədə alınır, taxılır, sığortalanır. Səs ×0,55, zərər ×0,85 | Sahibin istəyi (D-27, R-05). Eyni ölçü: susdurucu ilə tapança 120 san ərzində NORMAL-a çatmadı, avtomat 25,1 san-də NORMAL, 38,9 san-də HARD. Əvvəlcə ×0,4 sınandı: avtomatla da 73 san çəkirdi, yəni çağırışçını demək olar ki, söndürürdü, ona görə ×0,55 seçildi. Sığortasız susdurucu MIA-da itir, sığortalı geri gəlir |

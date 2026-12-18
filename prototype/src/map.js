@@ -123,15 +123,20 @@
     const map = {
       w: W, h: H, buildings, obstacles, extracts, containers, hives, streets, solids,
       playerSpawn: { x: 150, y: 2880 },
-      rivalSpawns: [{ x: 2850, y: 150 }, { x: 2890, y: 210 }],
+      // One point per rival squad (v0.2.1): A north, B east, C south (C comes in later, see config).
+      rivalSpawns: [{ x: 2850, y: 150 }, { x: 4060, y: 1080 }, { x: 2000, y: 2890 }],
       callerHomes: [{ x: 1650, y: 820 }, { x: 2800, y: 1450 }, { x: 2600, y: 2350 }],
+      // [kind, x, y, roams between hives, swarmlings following it]
       ambient: [
-        ['stalker', 1500, 650], ['stalker', 2400, 950], ['stalker', 1500, 1950],
+        ['stalker', 1500, 650], ['stalker', 2400, 950, 1], ['stalker', 1500, 1950],
         ['swarmling', 1000, 1500], ['swarmling', 1030, 1530], ['swarmling', 970, 1540],
         ['swarmling', 2450, 1750], ['swarmling', 2480, 1780], ['swarmling', 2420, 1790],
-        ['stalker', 3100, 700], ['stalker', 3700, 2150], ['stalker', 1900, 2700],
+        ['stalker', 3100, 700, 1], ['stalker', 3700, 2150], ['stalker', 1900, 2700],
         ['swarmling', 3600, 1150], ['swarmling', 3630, 1180], ['swarmling', 3570, 1190],
         ['swarmling', 1000, 2650], ['swarmling', 1030, 2680], ['swarmling', 970, 2690],
+        // v0.2.1: roaming stalkers, each with 2 swarmlings
+        // (they start away from the player's corner and roam in later)
+        ['stalker', 500, 1300, 1, 2], ['stalker', 2500, 600, 1, 2], ['stalker', 3600, 2000, 1, 2], ['stalker', 2300, 1650, 1, 2],
       ],
     };
 

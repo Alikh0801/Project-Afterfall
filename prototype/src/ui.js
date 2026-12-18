@@ -266,6 +266,13 @@
             .join('')
         : '<li><span class="muted">Yalnız tapança: riskdə heç nə yox idi</span></li>';
       const st = res.stats, k = st.kills;
+      // v0.2.1: several squads, so a short count (the timeline names each rival).
+      const rivalSummary = (list) => {
+        const n = { extracted: 0, dead: 0, 'in raid': 0 };
+        for (const r of list) n[r.state]++;
+        const parts = [[n.extracted, 'çıxdı'], [n.dead, 'öldü'], [n['in raid'], 'qaldı']].filter((x) => x[0]).map((x) => x[0] + ' ' + x[1]);
+        return parts.join(' · ') || 'yox';
+      };
       const rows = [
         ['Atəş / isabət', st.shots + ' / ' + st.hits],
         ['Ən yüksək təhlükə', st.maxStage || 'yox'],
@@ -275,7 +282,7 @@
         ['Öldürülən rəqib', k.rival],
         ['Alınan zərər', Math.round(st.damageTaken)],
         ['Axtarılan qutu', st.searched],
-        ['Rəqiblər', res.rivals.map((r) => ({ dead: 'öldü', extracted: 'çıxdı', 'in raid': 'qaldı' })[r.state]).join(', ')],
+        ['Rəqiblər', rivalSummary(res.rivals)],
       ];
       $('res-stats').innerHTML = rows.map((r) => '<dt>' + r[0] + '</dt><dd>' + esc(r[1]) + '</dd>').join('');
       $('res-timeline').innerHTML = res.timeline.map((e) => '<li><time>' + AF.U.fmtTime(e.t) + '</time><span>' + esc(e.text) + '</span></li>').join('');
