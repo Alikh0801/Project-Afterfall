@@ -67,6 +67,7 @@
       decals: [],
       messages: [],
       timeline: [],
+      events: [], // sound cues for audio.js; drained by the page every frame
       fx: { shake: 0, flash: 0, hit: 0 },
       prompt: null,
       results: null,
@@ -82,6 +83,10 @@
     }
     function log(text) {
       g.timeline.push({ t: g.time, text });
+    }
+    // Sound cue for audio.js. It only records what happened: no rng, no game state, so runs stay identical.
+    function emit(type, x, y, a, b) {
+      if (g.events.length < 256) g.events.push({ type, x, y, a, b, t: g.time });
     }
     function makeItem(name, cat, value, extra) {
       return Object.assign({ id: nextId++, name, cat, value, gear: null, insured: false, extractedBy: null }, extra || {});
@@ -229,6 +234,7 @@
       c.threat = Math.min(100, c.threat + (C.threat.add[kind] || 0));
       if (!c.alert) {
         c.alert = true;
+        emit('callerAlert', c.x, c.y, src === g.player ? 'player' : 'rival');
         c.callT = C.threat.firstCallDelay;
         c.repoT = 0;
         if (stats.firstAlertAt === null) stats.firstAlertAt = g.time;
@@ -249,6 +255,7 @@
       c.stage = s;
       if (!stats.maxStage || STAGE_RANK[s] > STAGE_RANK[stats.maxStage]) stats.maxStage = s;
       if (s !== 'EASY') {
+        emit('stage', c.x, c.y, s);
         msg('Təhlükə yüksəldi: ' + s, s === 'HARD' ? 'danger' : 'warn');
         log('Təhlükə ' + s + ' oldu');
       }
@@ -297,6 +304,8 @@
       stats.waves[stage]++;
       g.noises.push({ x: c.x, y: c.y, r: 1100, t: 0, life: 1.6, kind: 'call', team: 'alien' });
       g.lastCall = { x: c.x, y: c.y, t: g.time };
+      emit('call', c.x, c.y, stage);
+      if (spawned.length) emit('spawn', hive.x, hive.y, stage, spawned.length);
       // Everything this caller has summoned converges on the latest noise.
       for (const a of aliens) if (a.alive && a.owner === c && a.state !== 'chase') investigate(a, c.zone.x, c.zone.y);
       const p = g.player;
@@ -437,6 +446,7 @@
           if (a.attackT <= 0) {
             a.attackT = S.attackDelay;
             a.lunge = 0.15;
+            emit('attack', a.x, a.y, a.kind, tg === g.player ? 1 : 0);
             damage(tg, S.damage, a);
           }
           return;
@@ -509,13 +519,15 @@
       g.tracers.push({ x1: ox, y1: oy, x2: ox + dx * best, y2: oy + dy * best, t: 0, team: src.team, hit: !!hit });
       src.flash = 0.06;
       noise(src.x, src.y, w.noise, 'shot', src);
+      emit('shot', ox, oy, src === g.player ? src.weaponKey : 'rival');
       if (hit) {
         if (src === g.player) {
           stats.hits++;
           g.fx.hit = 0.15;
         }
+        emit('hit', hit.x, hit.y, hit.team, src === g.player ? 1 : 0);
         damage(hit, w.damage, src);
-      }
+      } else if (src === g.player && best < w.range - 1) emit('impact', ox + dx * best, oy + dy * best);
     }
 
     function damage(t, amount, src) {
@@ -527,10 +539,12 @@
         g.fx.flash = Math.min(1, g.fx.flash + amount / 40);
         g.fx.shake = Math.min(14, g.fx.shake + amount * 0.4);
         if (p.search) p.search = null;
+        emit('hurt', p.x, p.y, amount);
       }
       t.hp -= amount;
       t.hitT = 0.12;
       if (t.team === 'rival' && src === p && !squad.hostile) {
+        emit('hostile', t.x, t.y);
         squad.hostile = true;
         squad.rolled = true;
         msg('Rəqib squad-ı vurdun — indi sənə düşməndir', 'danger');
@@ -553,6 +567,7 @@
       t.alive = false;
       t.hp = 0;
       const p = g.player;
+      emit('die', t.x, t.y, t.team === 'alien' ? t.kind : t.team);
       if (t.team === 'alien') {
         stats.kills[t.kind] += src === p ? 1 : 0;
         g.decals.push({ x: t.x, y: t.y, r: t.radius * 1.6, color: 'alien', rot: rng.next() * 6.28 });
@@ -620,6 +635,7 @@
     function startReload(e, W) {
       if (e.reloadT > 0 || e.ammo >= W.mag || e.reserve <= 0) return false;
       e.reloadT = W.reload;
+      emit('reload', e.x, e.y, 'player');
       return true;
     }
 
@@ -645,6 +661,7 @@
         if (p.stepT <= 0) {
           p.stepT = C.noise.stepInterval * (mode === 'sneak' ? 1.4 : mode === 'sprint' ? 0.8 : 1);
           noise(p.x, p.y, C.noise.step[mode], mode, p);
+          emit('step', p.x, p.y, mode, 'player');
         }
       } else p.stepT = Math.min(p.stepT, 0.12);
       p.noiseLevel = Math.max(0, p.noiseLevel - 900 * dt);
@@ -664,6 +681,7 @@
           if (p.search.noiseT <= 0) {
             p.search.noiseT = 0.6;
             noise(cx(c), cy(c), C.noise.search, 'search', p);
+            emit('search', cx(c), cy(c), 'player');
           }
           if (p.search.t >= C.player.searchTime) {
             const got = c.items.splice(0);
@@ -675,6 +693,7 @@
             const loot = got.filter((it) => !it.gear);
             p.items.push(...loot);
             for (const it of gear) p.items.push(it); // own gear recovered from a bag is just carried
+            emit(got.length ? 'loot' : 'lootEmpty', cx(c), cy(c), itemsValue(loot));
             if (got.length) msg('Tapdın: ' + got.map((it) => it.name + ' (' + it.value + ')').join(', '), 'good');
             else msg(c.label + ': boşdur', 'info');
           }
@@ -689,6 +708,7 @@
         p.healT = C.player.healTime;
         p.medkits--;
         noise(p.x, p.y, C.noise.heal, 'heal', p);
+        emit('heal', p.x, p.y);
       }
       if (p.healT > 0) {
         p.hp = Math.min(p.maxHp, p.hp + (C.player.healAmount / C.player.healTime) * dt);
@@ -704,6 +724,7 @@
           const n = Math.min(W.mag - p.ammo, p.reserve);
           p.ammo += n;
           p.reserve -= n;
+          emit('reloadDone', p.x, p.y, 'player');
         }
       }
       if (inp.reloadEdge) startReload(p, W);
@@ -714,7 +735,10 @@
           p.fireT = W.fireDelay;
           stats.shots++;
           fire(p, p.aim, W, p.mode === 'sprint' ? 2.2 : p.moving ? 1.4 : p.mode === 'sneak' ? 0.8 : 1);
-        } else if (!startReload(p, W) && inp.fireEdge) msg('Sursat bitdi', 'warn');
+        } else if (!startReload(p, W) && inp.fireEdge) {
+          msg('Sursat bitdi', 'warn');
+          emit('empty', p.x, p.y);
+        }
       }
 
       // extraction
@@ -723,11 +747,15 @@
         if (p.extractZone !== z) {
           p.extractZone = z;
           p.extractT = 0;
+          emit('extractStart', p.x, p.y);
           msg(z.name + ': ' + C.player.extractTime + ' saniyə zonada qal', 'good');
         }
+        const whole = Math.floor(p.extractT);
         p.extractT += dt;
+        if (Math.floor(p.extractT) > whole && p.extractT < C.player.extractTime) emit('extractTick', p.x, p.y, C.player.extractTime - Math.floor(p.extractT));
         if (p.extractT >= C.player.extractTime) finish('extracted', z);
       } else {
+        if (p.extractZone) emit('extractCancel', p.x, p.y);
         p.extractZone = null;
         p.extractT = 0;
       }
@@ -754,6 +782,7 @@
       if (nearbyThreat) chance *= C.rivals.calmFactorWhenThreat;
       squad.hostile = rng.next() < chance;
       if (squad.hostile) {
+        emit('hostile', r.x, r.y);
         msg('Rəqib squad səni gördü və atəş açır!', 'danger');
         log('Rəqiblər oyunçunu gördü: düşmən (şans ' + Math.round(chance * 100) + '%)');
         rivals.forEach((x) => (x.reactT = C.rivals.reaction));
@@ -795,6 +824,7 @@
         if (squad.spaceT >= C.rivals.personalSpaceTime) {
           squad.hostile = true;
           squad.rolled = true;
+          emit('hostile', p.x, p.y);
           msg('Rəqiblərə çox yaxınlaşdın — atəş açırlar!', 'danger');
           log('Oyunçu rəqiblərə çox yaxınlaşdı: squad düşmən oldu');
           act.forEach((x) => (x.reactT = C.rivals.reaction));
@@ -916,7 +946,10 @@
       if (r.flash > 0) r.flash -= dt;
       if (r.reloadT > 0) {
         r.reloadT -= dt;
-        if (r.reloadT <= 0) r.ammo = R.mag;
+        if (r.reloadT <= 0) {
+          r.ammo = R.mag;
+          emit('reloadDone', r.x, r.y, 'rival');
+        }
       }
       r.thinkT -= dt;
       if (r.thinkT <= 0) {
@@ -931,7 +964,10 @@
             r.ammo--;
             r.fireT = R.fireDelay;
             fire(r, r.face, RW, 1);
-          } else r.reloadT = R.reload;
+          } else {
+            r.reloadT = R.reload;
+            emit('reload', r.x, r.y, 'rival');
+          }
         }
       }
       if (r.searching && r.searchC && !t) {
@@ -941,6 +977,7 @@
         if (r.searchNoiseT <= 0) {
           r.searchNoiseT = 0.6;
           noise(cx(c), cy(c), C.noise.search, 'search', r);
+          emit('search', cx(c), cy(c), 'rival');
         }
         if (r.searchT >= R.searchTime) {
           const got = c.items.splice(0);
@@ -949,6 +986,7 @@
           c.claim = null;
           if (c.kind === 'playerBag') {
             log('Rəqib sənin çantanı götürdü (' + got.length + ' əşya)');
+            emit('bagTaken', cx(c), cy(c));
             if (g.phase === 'ff') msg('Rəqib sənin çantanı götürdü', 'danger');
           }
           r.searchC = null;
@@ -963,12 +1001,14 @@
         if (r.stepT <= 0) {
           r.stepT = C.noise.stepInterval;
           noise(r.x, r.y, C.noise.step.walk, 'walk', r);
+          emit('step', r.x, r.y, 'walk', 'rival');
         }
       }
       if (squad.extracting && squad.zone && map.extractAt(r.x, r.y) === squad.zone) {
         r.extractT += dt;
         if (r.extractT >= C.player.extractTime) {
           r.extracted = true;
+          emit('rivalOut', r.x, r.y);
           for (const it of r.items) it.extractedBy = 'rival';
           const v = itemsValue(r.items);
           const gear = r.items.filter((it) => it.gear);
@@ -989,6 +1029,7 @@
       if (g.phase === 'done') return;
       g.phase = 'done';
       const p = player;
+      emit('end', p.x, p.y, outcome);
       const carried = outcome === 'dead' ? p.carriedAtDeath || [] : p.items;
       const loot = carried.filter((it) => !it.gear);
       const gear = p.gearItems.map((it) => {

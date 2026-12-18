@@ -101,5 +101,32 @@ AF.CONFIG = {
     fleeHp: 35,
   },
 
+  // Sound (v0.1.3). Everything is synthesised in src/audio.js, no sound files.
+  // Ranges say how far the player hears a sound, in pixels. They change nothing the aliens hear (that is `noise` above).
+  audio: {
+    master: 0.7,
+    ambience: 0.55, // wind, danger drone, distant creatures
+    panWidth: 600, // pixels to the side for a full left or right pan
+    wallGain: 0.55, // a sound behind a wall is quieter...
+    wallCutoff: 900, // ...and muffled (low-pass, Hz)
+    range: {
+      shot: 1700,
+      impact: 500,
+      step: 430,
+      search: 520,
+      alien: 700, // alien moves, attacks and hits
+      brute: 1150,
+      die: 1000,
+      callerClick: 950, // a caller clicks now and then, so it can be found by ear (GDD 8.2, Q-07)
+      call: 2600,
+      spawn: 1900,
+      rivalOut: 1400,
+      creature: 1700,
+    },
+    lowHp: 35, // heartbeat below this
+    maxPerFrame: 12, // new sounds started in one frame
+    maxAlienPerFrame: 4,
+  },
+
   fastForwardTicksPerFrame: 60,
 };

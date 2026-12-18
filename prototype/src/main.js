@@ -191,6 +191,8 @@
         if (app.doneT > 1.2) endRaid();
       }
     }
+    // Sound for what happened in this frame's steps (no-op until the first click or key press).
+    AF.Audio.frame(g, app.mode === 'raid' ? (app.paused ? 'paused' : 'raid') : app.mode);
     if (g && (app.mode === 'raid' || app.mode === 'results')) {
       renderer.draw(g, aimWorld(), { crosshair: app.mode === 'raid' && !app.paused });
     } else drawIdle();
