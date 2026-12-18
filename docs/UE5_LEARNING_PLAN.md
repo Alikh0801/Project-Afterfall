@@ -117,7 +117,14 @@
 **Öyrən:** Blueprint Class, Event Graph, dəyişənlər, funksiyalar, `BeginPlay`/`Tick`, Overlap hadisələri (Trigger Box), Cast, Timer, sadə UI (UMG Widget).
 
 **Afterfall tapşırığı** (pillar 1):
-- [ ] `BP_LootItem` — personaj yaxınlaşıb düyməni basanda götürülür və siyahıya əlavə olunur.
+- [x] `BP_LootItem` — personaj yaxınlaşıb düyməni basanda götürülür və siyahıya əlavə olunur.
+  - Nəticə (2026-12-18, D-34): ✅ `/Game/Afterfall_Blueprints/BP_LootItem` 0,6 m-lik kubdan (`Mesh`) və 120 sm radiuslu `InteractZone` sferasından ibarətdir. `Tier` hər qutuda ayrıca təyin olunur. `BeginPlay`-də `PickItem` səviyyəyə görə prototipin cədvəlindən bir əşya seçir. `Collect` qutunu "axtarılıb" edir, tündləşdirir və əşyanın adını və dəyərini qaytarır. **E** yeni `IA_Interact` action-ıdır və `IMC_Default`-a bağlanıb. `BP_ThirdPersonCharacter`-də dörd hissə var:
+    - Zonaya girəndə `NearbyLoot` təyin olunur və "[E] Axtar" çıxır.
+    - E basanda `SearchTarget` təyin olunur.
+    - `Tick`-də axtarış `SearchTime` (1,2 s) qədər sayılır və sürət 10 sm/s-dən çox olanda, ya da oyunçu zonadan çıxanda dayanır.
+    - Nəticə `LootNames` və `LootValue`-ya yazılır. Mesajlar hələlik `Print String`-dir, HUD 3-cü tapşırıqdır.
+
+    Outliner-də 10 `LootPt_*` actor-u eyni yerlərdə `BP_LootItem` ilə əvəz olundu. Claude PIE-də yoxladı: axtarış 1,18 s çəkdi, tərpənəndə həmin kadrda dayandı. Sahib Play ilə yoxladı, problem yoxdur.
 - [ ] `BP_ExtractionZone` — içində 10 saniyə qalanda raid uğurla bitir.
 - [ ] HUD: toplanan loot sayı və extraction geri sayımı.
 - [ ] Raid taymeri: vaxt bitəndə çıxa bilməyən oyunçu loot-unu itirir.
