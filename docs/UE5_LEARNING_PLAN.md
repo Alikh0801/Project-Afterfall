@@ -9,6 +9,7 @@
 
 - **Hər modul Afterfall-un bir hissəsini qurur.** Abstrakt nümunələrlə vaxt itirmirik: Modul 3-ün sonunda çağırışçı yadplanetli artıq Unreal-da işləyəcək.
 - **Öyrənmə üçün ayrıca "sandbox" layihəsi.** Səhv etməkdən qorxmadan sınaqlar aparmaq üçündür və repoya düşmür. Əsl Afterfall layihəsi Modul 7-dən sonra `unreal/` qovluğunda təmiz şəkildə yaradılır.
+- **Ayrıca editor dərsləri yoxdur (sahibin seçimi, 2026-12-18).** Hər addım birbaşa Afterfall-un bir hissəsini qurur. Yeni anlayış (Outliner, material, Blueprint node-u və s.) yalnız lazım olanda, bir-iki cümlə ilə izah olunur. Addımlar bir-bir verilir: sahib birini bitirib xəbər verəndən sonra növbətisi gəlir.
 - **Tələsmək lazım deyil.** Hər modulun sonunda "Hazırdır, əgər..." testi var. Onu keçməmiş növbəti modula keçmə.
 - **İrəliləyiş:** bitən tapşırığı `[x]` ilə işarələ. Claude növbəti sessiyada buradan davam edəcək.
 
@@ -47,7 +48,9 @@
 
 **Hazırdır, əgər:** şablon personajı ilə xəritədə qaçıb tullana bilirsən.
 
-**Nəticə (2026-12-18): ✅ hazırdır.** Play işləyir. İlk oyunda qırmızı "Video memory has been exhausted" xəbərdarlığı çıxdı və oyun donurdu: 4 GB videokart yaddaşı ən yüksək ayarlara çatmır. Engine Scalability **Medium**-a endiriləndə (`scalability 1`) xəbərdarlıq və donmalar itdi. Ağır səhnələrdə yenə çıxsa, **Low** (`scalability 0`).
+**Nəticə (2026-12-18): ✅ hazırdır.** Play işləyir. İlk oyunda qırmızı "Video memory has been exhausted" xəbərdarlığı çıxdı və oyun donurdu: 4 GB videokart yaddaşı ən yüksək ayarlara çatmır. Engine Scalability **Medium**-a endiriləndə (`scalability 1`) xəbərdarlıq və donmalar itdi. Ağır səhnələrdə yenə çıxsa, **Low** (`scalability 0`). Ayar editor yenidən açılanda da qalır. Editorun dili ingiliscəyə keçirilib, ona görə izahlarda ingiliscə adlar işlənir.
+
+**Artıq bilinənlər:** viewport-da kamera (sağ düymə + WASD, F, Alt), W/E/R ilə hərəkət, fırlatma və ölçü, snapping, Outliner, Details (Transform, component-lər), Content Browser, xəritəyə forma və material qoymaq.
 
 ---
 

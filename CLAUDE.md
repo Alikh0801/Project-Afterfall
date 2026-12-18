@@ -9,6 +9,7 @@ Third-person multiplayer extraction looter shooter (sci-fi survival / horror). *
 - Layihə sahibi ilə **azərbaycanca** danış. Sənədlər azərbaycancadır; oyun terminləri (raid, loot, extraction, squad, PvPvE, crafting...) ingiliscə qalır.
 - Kod, identifikatorlar, kod şərhləri və commit mesajları **ingiliscədir**.
 - Sahibinin Unity ilə qısa təcrübəsi var; Unreal Engine və ümumiyyətlə game development təcrübəsi yoxdur. Texniki anlayışları sadə dillə izah et, jarqonu açıqla.
+- Unreal-ı ayrıca məşqlərlə öyrətmə: sahib birbaşa Afterfall-u quraraq öyrənmək istəyir. Hər addım layihənin bir hissəsini qursun, yeni anlayışı yalnız lazım olanda qısa izah et. Bir dəfəyə bir addım ver və sahib onu bitirəndən sonra növbətiyə keç.
 
 ## Əvvəlcə oxu
 
