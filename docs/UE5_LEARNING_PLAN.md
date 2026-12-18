@@ -79,7 +79,8 @@
   - UE EULA (Section 6(e)): plugin vasitəsilə göndərilən məlumat model təlimində istifadə olunmamalıdır. Sahibə tövsiyə olunub: Claude-da **Settings → Privacy** bölməsində model təlimi üçün məlumat paylaşımını söndürmək.
   - Lokal sessiya sandbox qovluğunda açılır (`.mcp.json` oradadır). Repo `C:\UnrealProjects\Project-Afterfall`-a klonlanır, sandbox-dakı `CLAUDE.md` isə `@../Project-Afterfall/CLAUDE.md` ilə layihə qaydalarını idxal edir. Belə olanda hər yeni sessiya onları özü oxuyur.
   - Nəticə (2026-12-18): ✅ lokal sessiya D-30 cədvəlindəki 4 binanı MCP ilə qoydu. Hər bina `/Engine/BasicShapes/Cube`-dur və Outliner-də `Greybox/Buildings` qovluğundadır: `Bldg_A_Residential`, `Bldg_D_Ruin`, `Bldg_B_Warehouse`, `Bldg_C_Lab`. Ölçülər editordan oxunaraq yoxlandı: B–C keçidi 3 m, küçə boyunca binalar arasında 14 m. Sahib Play ilə gəzdi, problem yoxdur.
-- [ ] 2 çıxış nöqtəsinin yeri (hələlik sadə işarə).
+- [x] 2 çıxış nöqtəsinin yeri (hələlik sadə işarə).
+  - Nəticə (2026-12-18): ✅ hər çıxışda `/Engine/BasicShapes/Cylinder`-dən iki hissə var: platforma (diametri 4 m, hündürlüyü 10 sm, üstünə çıxmaq olur) və ortasında dirək (diametri 0,5 m, hündürlüyü 8 m, uzaqdan görünür). Outliner-də `Greybox/Exits`: `Exit_M_Metro_Pad/Pole` (3500, -2500) və `Exit_K_Sewer_Pad/Pole` (3600, 2600). Hər şey boz rəngdədir. Sahib Play ilə yoxladı: dirəklər aydın görünür.
 - [ ] Loot qoyulacaq 8–10 nöqtə.
 
 **Hazırdır, əgər:** Third Person personajı ilə bu məhəllədə gəzə bilirsən və çıxışların harada olduğu aydındır.
