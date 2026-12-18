@@ -9,7 +9,7 @@
 
 - **Hər modul Afterfall-un bir hissəsini qurur.** Abstrakt nümunələrlə vaxt itirmirik: Modul 3-ün sonunda çağırışçı yadplanetli artıq Unreal-da işləyəcək.
 - **Öyrənmə üçün ayrıca "sandbox" layihəsi.** Səhv etməkdən qorxmadan sınaqlar aparmaq üçündür və repoya düşmür. Əsl Afterfall layihəsi Modul 7-dən sonra `unreal/` qovluğunda təmiz şəkildə yaradılır.
-- **Ayrıca editor dərsləri yoxdur (sahibin seçimi, 2026-12-18).** Hər addım birbaşa Afterfall-un bir hissəsini qurur. Yeni anlayış (Outliner, material, Blueprint node-u və s.) yalnız lazım olanda, bir-iki cümlə ilə izah olunur. Addımlar bir-bir verilir: sahib birini bitirib xəbər verəndən sonra növbətisi gəlir.
+- **Ayrıca editor dərsləri yoxdur (sahibin seçimi, 2026-12-18).** Hər addım birbaşa Afterfall-un bir hissəsini qurur. Yeni anlayış (Outliner, material, Blueprint node-u və s.) yalnız lazım olanda, bir-iki cümlə ilə izah olunur. Bir mesajda yalnız bir hərəkət verilir (alt-addımlar siyahısı yox): sahib onu bitirib xəbər verəndən sonra növbətisi gəlir.
 - **Tələsmək lazım deyil.** Hər modulun sonunda "Hazırdır, əgər..." testi var. Onu keçməmiş növbəti modula keçmə.
 - **İrəliləyiş:** bitən tapşırığı `[x]` ilə işarələ. Claude növbəti sessiyada buradan davam edəcək.
 
