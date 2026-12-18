@@ -62,6 +62,7 @@
 
 **Afterfall tapşırığı** (pillar 1):
 - [ ] Dead City-dən kiçik bir məhəllənin greybox-u: 3–4 bina, küçələr, dar keçidlər.
+  - Gedişat: xəritə `Content/Afterfall/Maps/Lvl_DeadCity_Block01` (Basic). Yer: kub `Ground`, Location `0, 0, -5`, Scale `80, 60, 0.1` (80×60 m, üst səthi Z=0). PlayerStart `-3500, 0, 100`. Play işləyir. Qayda: hər bina bir kubdur, Scale metrlə ölçüdür.
 - [ ] 2 çıxış nöqtəsinin yeri (hələlik sadə işarə).
 - [ ] Loot qoyulacaq 8–10 nöqtə.
 
