@@ -1,0 +1,393 @@
+# Project: Afterfall — Game Design Document v0.3
+
+**Mərhələ:** Pre-production
+**Son yenilənmə:** 2026-12-18
+**Mənbə:** ChatGPT ilə aparılmış dizayn sessiyası (dekabr 2026), bu repoya köçürülüb və təmizlənib.
+
+> **İşarələr**
+> - **[Təsdiq]** — layihə sahibinin verdiyi qərar. Səssizcə dəyişdirilmir.
+> - **[Təklif]** — müzakirə olunub, amma sahib hələ təsdiqləməyib.
+> - **[Balans]** — rəqəmlər nümunədir, testlə müəyyənləşəcək.
+>
+> Qərarların qısa siyahısı: [DECISIONS.md](DECISIONS.md). Açıq suallar və risklər: [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md).
+
+---
+
+## 0. Xülasə
+
+Yeraltında yaşayan insanlığın sağ qalmaq üçün yadplanetlilərin işğal etdiyi Yer səthinə ekspedisiyalar göndərdiyi, oyunçuların resurs topladığı, yadplanetlilərlə və digər oyunçularla mübarizə apardığı, şəxsi bazalarını inkişaf etdirdiyi **third-person multiplayer extraction looter shooter**.
+
+**Əsas oyun prinsipi:** Yeraltı bazadan ekspedisiyaya çıx, işğal olunmuş dünyanı araşdır, resurs topla, digər oyunçular və yadplanetli canlılarla mübarizə apar, extraction vasitəsilə sağ qayıt və şəxsi bazanı inkişaf etdir.
+
+---
+
+## 1. Əsas parametrlər
+
+| Sistem | Qərar | Status |
+|---|---|---|
+| Janr | Extraction Looter Shooter / Sci-Fi Survival / Horror | [Təsdiq] |
+| Kamera | Third Person | [Təsdiq] |
+| Vizual üslub | Realistic | [Təsdiq] |
+| Oyun rejimi | Online multiplayer | [Təsdiq] |
+| PvP | Full PvP (hər kəs hər kəsə hücum edə bilər) | [Təsdiq] |
+| PvE | Yadplanetli AI düşmənlər | [Təsdiq] |
+| Oyunçu münasibəti | Neutral — əvvəlcədən dost/düşmən yoxdur | [Təsdiq] |
+| Squad | 1–4 nəfər | [Təklif] |
+| Dünya | Hybrid (World Map + ayrıca raid regionları) | [Təsdiq] |
+| Personaj | Classless | [Təsdiq] |
+| Baza | Personal (hər oyunçunun öz yeraltı bazası) | [Təsdiq] |
+| Ölüm | Insurance (üsyançı yadplanetlilər vasitəsilə) | [Təsdiq] |
+| Ticarət | Player Market + Direct Trade | [Təsdiq] |
+| Alien Ecosystem | Hybrid (daimi ərazilər + dinamik yayılma) | [Təsdiq] |
+| Səs sistemi | Alien Reinforcement & Threat Escalation | [Təsdiq] |
+| Mühərrik | Unreal Engine 5 | [Təklif] |
+| Platforma | Müəyyən edilməyib | Açıq sual |
+
+**Core pillars** (ChatGPT sessiyasında sadalanıb): Survival, Exploration, Extraction, PvPvE, Personal progression, Alien ecosystem. **[Təklif]** — yekun üç pillar `GAME_BRIEF.md`-də seçiləcək.
+
+---
+
+## 2. Dünya və əsas ssenari
+
+**[Təsdiq]** — sahibin ilkin ideyası:
+- Kosmosun dərinliklərindən gələn həşəratabənzər canlılar və yaratıqlar Yer kürəsini işğal edib.
+- Sağ qalan insanlar yeraltında yaşayır.
+- Onlar yer üzünə çıxır, işğal olunmuş dünyadan dəyərli materiallar toplayır və xəritədəki müəyyən çıxış yerlərindən yeraltına enməyə çalışırlar.
+
+**[Təklif]** — ChatGPT-nin genişləndirməsi:
+- İşğal planetin ekosistemini dəyişib, şəhərlər dağılıb, yadplanetlilər müxtəlif ərazilərdə məskunlaşıb.
+- Yeraltı koloniyalar resurslarını tədricən itirir və ekspedisiya göndərməyə məcburdur.
+- Oyunçu ekspedisiya qruplarından birinin üzvüdür.
+
+Lore (yadplanetlilərin mənşəyi, insan koloniyaları, əsas hekayə) hələ açıqdır, bax: [OPEN_QUESTIONS.md → Lore](OPEN_QUESTIONS.md#b-lore-sualları).
+
+---
+
+## 3. Əsas gameplay loop
+
+1. **Personal Underground Base** — hazırlıq, crafting, avadanlıq seçimi, sığorta.
+2. **World Map** — region və raid seçimi.
+3. **Multiplayer Raid** — squad, PvP, PvE, araşdırma və loot.
+4. **Loot & Extraction** — toplananları çıxış nöqtəsinə qədər qorumaq.
+5. **Personal Progression** — baza, personaj və avadanlıq inkişafı → növbəti ekspedisiya.
+
+Əsas gərginlik: oyunçu daima seçim qarşısındadır — daha çox resurs üçün risk etsin, yoxsa topladığını qoruyub geri qayıtsın?
+
+---
+
+## 4. Dünya strukturu — Hybrid World **[Təsdiq]**
+
+Bir böyük dünya xəritəsi var, oyunçular onun regionlarına ayrıca raid instansiyaları ilə daxil olurlar.
+
+### 4.1 World Map **[Təklif]**
+Yeraltı bazadan görünür. Burada:
+- regionlar və onların təhlükə səviyyəsi;
+- resurs potensialı haqqında məlumat;
+- aktiv ekspedisiyalar və xüsusi hadisələr;
+- yeni regionların açılması.
+
+### 4.2 Raid regionları **[Təklif]**
+
+| Region | Xüsusiyyət | Əsas loot | Təhlükə |
+|---|---|---|---|
+| Dead City | Dağıdılmış şəhər, yaşayış binaları, köhnə hərbi obyektlər | Elektronika, silah hissələri | Orta |
+| Industrial Wasteland | Zavodlar, enerji stansiyaları | Metal, mexaniki komponentlər | Orta-yüksək |
+| Infected Forest / Zone | Mutasiyaya uğramış təbiət | Bioloji materiallar | Yüksək |
+| Research Complex | İşğaldan əvvəlki laboratoriyalar | Nadir texnologiyalar, keçmiş haqqında məlumat | Çox yüksək |
+| Alien Territory / Hive | Yadplanetli koloniyaları | Xüsusi bioloji nümunələr | Ekstremal |
+
+Hər raidin öz oyunçu qrupları, loot yerləşməsi və extraction nöqtələri olur.
+
+**Texniki qərar [Təklif]:** ilk versiyada fasiləsiz açıq dünya qurulmur. World Map + instansiyalı raid sistemi daha idarəolunan başlanğıcdır.
+
+---
+
+## 5. Multiplayer — Open PvPvE
+
+**[Təsdiq]** Full PvP + neutral münasibət: eyni raiddə qarşılaşan iki qrup bir-birinə kömək edə, resurs mübadiləsi edə və ya döyüşə bilər. Heç kim digərinə etibar etməyə məcbur deyil.
+
+### 5.1 Server parametrləri **[Balans]**
+
+| Parametr | İlkin fərziyyə |
+|---|---|
+| Xəritə başına oyunçu | 20–30 |
+| Squad | 1–4 nəfər (solo da mümkündür) |
+| Raid müddəti | 25–40 dəqiqə |
+| Extraction | Bir neçə sabit və şərti çıxış |
+
+### 5.2 Qarşılaşma ssenariləri **[Təklif]**
+- **Cooperation** — iki qrup təhlükəli ərazidə müvəqqəti əməkdaşlıq edir.
+- **Competition** — eyni resurs və ya obyekt uğrunda yarış.
+- **Conflict** — bir qrup loot üçün digərinə hücum edir.
+
+### 5.3 Temporary Alliance **[Təklif]**
+Raid zamanı müvəqqəti, məcburi olmayan razılaşma. Oyunçular bir-birinə hücum etmədən eyni ərazidə hərəkət edə, birlikdə yadplanetlilərə qarşı vuruşa bilərlər. Xəyanət həmişə mümkündür.
+
+Əməkdaşlığa əsas təşviq süni qayda deyil, **səs sistemidir** (bax §8).
+
+---
+
+## 6. Extraction **[Təklif]**
+
+| Növ | Təsvir |
+|---|---|
+| **Permanent** | Xəritədə sabit yerlər. Hər raiddə istifadə olunur; bəzilərinin şərtləri ola bilər. |
+| **Conditional** | Resurs və ya tapşırıq tələb edir (məs. elektrik enerjisini bərpa etmək, giriş kartı). Əlavə vaxt və resurs aparır. |
+| **Emergency** | Xüsusi hadisə ilə qısa müddətə açılır. Oyunçuları bir nöqtəyə toplayıb qarşıdurma ehtimalını artırır. |
+
+Məqsəd: oyunçu sadəcə "xəritənin sonuna" getmir, hansı çıxışın ona uyğun olduğuna qərar verir.
+
+---
+
+## 7. Ölüm və sığorta — üsyançı yadplanetlilər
+
+### 7.1 Ölümün nəticəsi **[Təklif]**
+
+| Əşya | Ölüm zamanı |
+|---|---|
+| Raid zamanı tapılan loot | İtirilir |
+| Raidə aparılan silah, zireh | İtirilir (sığortalanıbsa — §7.2) |
+| Sursat və tibbi vasitələr | İtirilir |
+| Baza anbarındakı əşyalar | Qorunur |
+| Kosmetik əşyalar | Qorunur |
+| Daimi açılmış texnologiyalar | Qorunur |
+
+### 7.2 Sığorta sistemi **[Təsdiq]**
+
+**Hekayə:** Yadplanetlilərin hamısı insanlara qarşı deyil. Aralarında işğala qarşı çıxan və gizli şəkildə insanlara kömək edən **üsyançılar** var. Onlar insanlarla açıq əlaqə saxlamır, yalnız xüsusi maddələr və texnologiyalar vasitəsilə kömək edirlər.
+
+**Mexanika:**
+1. Oyunçu raidə girməzdən əvvəl seçdiyi əşyanı **xüsusi maddə** ilə işarələyir. Bu işarə üsyançılara görünən bioloji nişandır.
+2. Oyunçu raiddə huşunu itirərsə (ölərsə) və ya əşyanı özü harasa atarsa, işarələnmiş əşya üsyançıların diqqətini çəkir.
+3. Raid bitəndən sonra üsyançılar əşyanı gizlicə götürür.
+4. Əşya **tam şəkildə** oyunçunun şəxsi bazasına qaytarılır.
+
+**Qaytarılma şərtləri [Təsdiq]:**
+- əşya raid başlamazdan əvvəl işarələnib;
+- əşya raid sonuna qədər xəritədə qalıb;
+- əşyanı başqa oyunçu götürüb uğurla extraction etməyib.
+
+**Sığorta bahalıdır [Təsdiq].**
+
+Nəticə: işarələmə raiddən əvvəl edildiyi üçün raid zamanı tapılan loot sığortalanmır. Bu, extraction-un risk-mükafat balansını qoruyur. Başqa oyunçu sığortalı əşyanı götürüb çıxarsa, əşya onda qalır, yəni PvP-nin mənası itmir.
+
+**Açıq:** əşyanı başqa oyunçu götürüb, amma çıxara bilməyibsə nə olur? Sığortanın limiti və istisnaları da hələ müəyyən deyil, bax: [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md).
+
+> **Qeyd:** v0.3-dən əvvəl ChatGPT valyuta ilə işləyən Standard/Advanced sığorta modelini təklif etmişdi. Bu model sahibinin üsyançı yadplanetlilər versiyası ilə əvəz olunub.
+
+---
+
+## 8. Səs və təhlükə — Alien Reinforcement & Threat Escalation System **[Təsdiq]**
+
+**Məqsəd:** PvP-ni qadağan etmədən ona real qiymət qoymaq. Atışma və lazımsız səs-küy ətrafdakı təhlükəni artırır, ona görə oyunçular lazımsız döyüşdən qaçır və təbii olaraq əməkdaşlığa meyl edirlər.
+
+### 8.1 Səs səviyyələri **[Təklif]**
+
+| Hərəkət | Səs | Yadplanetlilərə təsiri |
+|---|---|---|
+| Yavaş yerimək | Aşağı | Yaxın məsafədə aşkarlana bilər |
+| Qaçmaq | Orta | Ətrafdakı varlıqların diqqətini çəkə bilər |
+| Atəş açmaq | Yüksək | Ərazidəki düşmənləri cəlb edə bilər |
+| Partlayış | Çox yüksək | Böyük ərazidə reaksiya yaradır |
+| Qapı və mexanizmlər | Dəyişkən | Yaxınlıqdakı varlıqları xəbərdar edə bilər |
+
+### 8.2 Çağırışçı yadplanetli
+**[Təsdiq]** Xəritədə eşitmə qabiliyyəti yüksək yaratıqlar var. Onlar səs-küyü eşidəndə aktiv zonaya dəstək çağırırlar.
+
+**Davranış [Təklif]:** səsi aşkarlayır → səs gələn yerə hərəkət edir → hədəfi təsdiqləyir → siqnalla dəstək çağırır → zona təhlükəsi artır.
+
+**Tapılması [Təklif]:** çağırışçı adi düşmənlərin arasında gizlənə, mövqeyini dəyişə və xüsusi səs siqnalları ilə yerini qismən büruzə verə bilər.
+
+### 8.3 Dəstək mərhələləri **[Təsdiq]**
+
+| Mərhələ | Kim gəlir | Məqsəd |
+|---|---|---|
+| **EASY** | Xırda, çox zəif, amma sürətli həşəratlar. Öldürmək asandır. Müəyyən zaman aralığında sayları artır. | Qısa aksiyon və ilk xəbərdarlıq |
+| **NORMAL** | Normal canlı, bir qədər sürətli varlıqlar | Oyunçunu mövqe seçməyə və resurs xərcləməyə məcbur etmək |
+| **HARD** | **2 mini-boss.** Öldürmək çətindir, verdikləri zərər yüksəkdir. | Ciddi təhlükə; lazımsız döyüşdən çəkindirmək |
+
+**[Təklif]** NORMAL üçün əlavə: daha yüksək zərər və kiçik həşəratlardan daha təhlükəli döyüş davranışı.
+
+### 8.4 Davamlılıq qaydaları **[Təsdiq]**
+- Çağırışçı **sağ olduğu müddətdə** dəstək dalğaları gəlməyə davam edir.
+- HARD-da 2 mini-boss öldürülsə belə, təhlükə bitmir: çağırışçı sağdırsa, yeni dalğalar gəlir.
+- Təhlükəni dayandırmağın əsas yolu **çağırışçını tapıb öldürməkdir.**
+
+Oyunçunun seçimi: gələn dalğalarla vuruşmaq, yoxsa risk edib çağırışçını axtarmaq.
+
+### 8.5 Təhlükə göstəricisi **[Təklif] [Balans]**
+Mərhələ bir dəfə səs eşidiləndə dəyişmir. Davamlı səs-küy və aktiv təhlükə müddəti göstəricini artırır.
+
+| Mərhələ | Göstərici (nümunə) |
+|---|---|
+| EASY | 0–33% |
+| NORMAL | 34–66% |
+| HARD | 67–100% |
+
+**Texniki balans [Təklif]:** dəstək davam etsə də, düşmənlər eyni anda limitsiz yığılmır. Onlar dalğalarla gəlir və hər dalğanın sayı və intervalı balanslaşdırılır.
+
+### 8.6 PvP-yə təsiri
+İki oyunçu eyni binada qiymətli əşya tapır. Biri hücum etmək istəyir. Atışma başlayan kimi çağırışçı onu eşidir, dəstək çağırır və hər iki tərəf həm bir-biri ilə, həm yadplanetlilərlə vuruşmalı olur. Oyunçu özünə sual verir: *bu hücum mənə həqiqətən lazımdırmı?*
+
+---
+
+## 9. Alien Ecosystem — Hybrid **[Təsdiq]**
+
+Yadplanetlilər təsadüfi peyda olan düşmənlər deyil, planeti dəyişən ekosistemdir.
+
+### 9.1 Permanent Alien Territories **[Təklif]**
+Böyük yuvalar, çoxalma zonaları, qorunan resurs əraziləri, yaşayış sahələri, Queen zonaları. Bunlar xəritənin daimi hissəsidir.
+
+### 9.2 Dynamic Alien Expansion **[Təklif]**
+- Bir ərazidə çox ekspedisiya və səs-küy canlıları ora cəlb edir.
+- Hadisələr nəticəsində yeni yuvalar yaranır.
+- Təhlükəsiz ərazi təhlükəli zonaya çevrilə bilər.
+
+### 9.3 Alien World Events **[Təklif]**
+
+| Hadisə | Nəticə |
+|---|---|
+| Hive Expansion | Yeni yuva aktivləşir |
+| Alien Migration | Canlılar başqa zonaya yayılır |
+| Nest Discovery | Nadir loot mənbəyi aşkar edilir |
+| Hive Overrun | Ərazi təhlükəli zonaya çevrilir |
+| Queen Activity | Xüsusi təhlükə hadisəsi |
+
+Raid instansiyalarının öz hadisələri ola bilər; böyük region dəyişiklikləri ümumi dünya vəziyyətində saxlanılır. Bu vəziyyəti **server** idarə etməlidir.
+
+### 9.4 Düşmən arxetipləri **[Təklif]**
+
+| Növ | Rolu |
+|---|---|
+| Scavengers | Kiçik, sürətli, qrup halında |
+| Hunters | Oyunçunu izləyir və ovlayır |
+| Brutes | Ağır, güclü, öldürmək çətin |
+| Guardians | Yuvaları və xüsusi əraziləri qoruyur |
+| Queens | Xüsusi missiyaların əsas düşmənləri |
+| **Caller (çağırışçı)** | Səsə reaksiya verir və dəstək çağırır — **[Təsdiq]**, §8 |
+| **Üsyançılar** | Gizlicə insanlara kömək edir — **[Təsdiq]**, §7.2 |
+
+---
+
+## 10. Personaj — Classless Progression **[Təsdiq]**
+
+Oyunçu əvvəlcədən sinfə (Engineer, Medic, Scout...) bağlanmır. Oyun tərzini avadanlıq, bacarıqlar və inkişaf etdirdiyi atributlar müəyyən edir.
+
+**İnkişaf istiqamətləri [Təklif]:**
+
+| İstiqamət | Təsiri |
+|---|---|
+| Combat | Silah idarəetməsi və döyüş |
+| Survival | Sağlamlıq və dözümlülük |
+| Engineering | Texniki avadanlıq və crafting |
+| Exploration | Araşdırma və loot imkanları |
+
+**[Təklif]** Resurs sərf etməklə bacarıqları istənilən vaxt yenidən qurmaq (respec) mümkündür.
+
+---
+
+## 11. Şəxsi yeraltı baza **[Təsdiq]**
+
+Hər oyunçunun öz bazası var və bu baza əsas progression mərkəzidir. Ortaq koloniya inkişafı əsas sistemdən çıxarılıb. Başqa oyunçunun bazasının inkişafı sənin bazana birbaşa təsir etmir.
+
+**Bölmələr [Təklif]:**
+
+| Bölmə | Funksiya |
+|---|---|
+| Living Quarters | Şəxsi yaşayış sahəsi |
+| Storage | Loot və materialların saxlanması |
+| Armory | Silah və avadanlıq |
+| Workshop | Crafting və təmir |
+| Medical Room | Müalicə və tibbi istehsal |
+| Research Lab | Yadplanetli materiallarının araşdırılması |
+| Operations Room | Ekspedisiya planlaşdırılması |
+
+**İnkişaf [Təklif]:** baza kiçik başlayır. Gətirilən materiallarla yeni otaqlar açılır, mövcud otaqlar təkmilləşir, yeni reseptlər əldə edilir, anbar böyüyür. Məsələn, Research Lab olmadan bəzi yadplanetli texnologiyaları hazırlamaq mümkün deyil.
+
+Başqa oyunçuların bazasını ziyarət etmək hələ təsdiqlənməyib.
+
+---
+
+## 12. Loot **[Təklif]**
+
+### 12.1 Loot qrupları
+
+| Qrup | Nümunələr | İstifadə |
+|---|---|---|
+| Industrial Resources | Metal, kabel, elektron komponentlər, mexaniki hissələr | Crafting, baza təkmilləşdirməsi |
+| Military Equipment | Silah hissələri, sursat, taktiki avadanlıq | Döyüş |
+| Biological Materials | Yadplanetli toxumaları, bioloji nümunələr | Research, xüsusi texnologiyalar |
+| Advanced Technology | Enerji nüvələri, naməlum cihazlar | Yüksək səviyyəli crafting |
+| Valuables & Intelligence | Məlumat daşıyıcıları, sənədlər, qiymətli əşyalar | Satış, tapşırıqlar, hekayə |
+
+### 12.2 Nadirlik səviyyələri
+Common → Uncommon → Rare → Biological → Legendary (unikal artefaktlar).
+
+**Qayda:** loot yalnız satış üçün olmamalıdır. Bəziləri baza üçün, bəziləri crafting üçün, bəziləri tapşırıqlar üçün dəyərlidir.
+
+---
+
+## 13. İqtisadiyyat və ticarət
+
+**[Təsdiq]** İki mexanizm:
+- **Player Market** — əşyalar satışa çıxarılır, qiymət tələb və təklifdən formalaşır.
+- **Direct Trading** — oyunçular arasında birbaşa mübadilə. Hər iki tərəf təsdiqləmədən əşyalar dəyişmir (təhlükəsiz trade pəncərəsi).
+
+**[Təklif]**
+- Bazar əməliyyatlarına komissiya.
+- Üç dəyər kateqoriyası: Currency (alış-veriş, xidmətlər), Crafting Materials (istehsal), Rare Items (yüksək dəyərli ticarət).
+- İnflyasiyaya qarşı valyutanın oyundan çıxdığı yerlər (sinks): crafting, təmir, bazar komissiyası, sığorta maddəsi və digər xidmətlər.
+
+---
+
+## 14. Texniki istiqamət **[Təklif]**
+
+**Mühərrik:** Unreal Engine 5 — realistik 3D, third-person, böyük mühitlər və daxili multiplayer imkanları. Prototipin bir hissəsi Blueprints ilə qurula bilər. Alternativ: Unity.
+
+**Multiplayer arxitekturası:**
+- Dedicated serverlər.
+- Server-authoritative gameplay: loot, damage, inventar və extraction-u server təsdiqləyir.
+- Persistent database: inventar, baza və inkişaf məlumatları.
+- Matchmaking.
+- Anti-cheat.
+- Dünya vəziyyətini (alien ekosistemi, hadisələr) server idarə edir.
+
+---
+
+## 15. İnkişaf mərhələləri **[Təklif]**
+
+| Mərhələ | Məzmun |
+|---|---|
+| 1. Pre-production | GDD, dünya tarixi, qaydalar, xəritə və düşmən konseptləri |
+| 2. Vertical Slice | Kiçik xəritə, bir personaj, əsas hərəkətlər, bir neçə düşmən, loot, işlək extraction |
+| 3. Multiplayer Prototype | Server bağlantısı, sinxronizasiya, squad, inventar, multiplayer extraction |
+| 4. Production | Yeni xəritələr və düşmənlər, baza, crafting, progression, optimizasiya, testlər |
+
+### İlk oynanıla bilən versiyanın miqyası (ChatGPT təklifi)
+
+| Komponent | İlk versiya |
+|---|---|
+| Xəritə | 1 kiçik Dead City |
+| Oyunçu | 1 personaj modeli |
+| Multiplayer | 2–4 oyunçu |
+| Silahlar | 2–3 növ |
+| Alien NPC | 2 növ |
+| Loot | 10–15 əşya |
+| Extraction | 2 çıxış nöqtəsi |
+| Baza | 1 şəxsi baza |
+| Crafting | Sadə istehsal |
+
+Prototip bu suallara cavab verməlidir: third-person döyüş əyləncəlidirmi? Multiplayer stabil işləyirmi? Loot və extraction maraqlıdırmı? Baza motivasiya verirmi? Yadplanetlilər real təhlükə hissi yaradırmı?
+
+> **Claude-un qeydi (2026-12-18):** bu miqyas oyun hazırlamaqda təcrübəsi olmayan biri üçün hələ də böyükdür. UE5-dən əvvəl səs → çağırışçı → extraction dövrünü sadə brauzer prototipində yoxlamaq təklif olunur. Bax: [OPEN_QUESTIONS.md → Risklər](OPEN_QUESTIONS.md#c-risklər).
+
+---
+
+## Dəyişiklik tarixçəsi
+
+| Versiya | Nə dəyişdi |
+|---|---|
+| v0.1 | Konsept: janr, multiplayer, third-person, realistic, baza modeli, full PvP + neutral münasibət |
+| v0.2 | Hybrid dünya, classless personaj, personal baza (ortaq koloniya inkişafı çıxarıldı), loot qrupları, ilk prototip miqyası |
+| v0.3 | Insurance, Market + Direct Trade, Hybrid Alien Ecosystem; sahibin əlavələri: üsyançı yadplanetlilər ilə sığorta və Alien Reinforcement & Threat Escalation System |
+| v0.3 (repo) | Sənəd repoya köçürüldü; hər bənd [Təsdiq] / [Təklif] / [Balans] ilə işarələndi |

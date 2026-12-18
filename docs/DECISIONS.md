@@ -1,0 +1,31 @@
+# Qərarlar jurnalı
+
+Burada yalnız layihə sahibinin **təsdiqlədiyi** qərarlar var. Hər qərarın təfərrüatı [GDD.md](GDD.md)-dədir.
+
+**Qayda:** yeni qərar növbəti nömrə ilə ən aşağıya əlavə olunur. Köhnə qərar silinmir; dəyişərsə, "Əvəz edilib" sütununda yeni qərarın nömrəsi yazılır.
+
+**Mənbə:** D-01…D-21 qərarları ChatGPT ilə aparılmış dizayn sessiyasında (dekabr 2026) verilib və 2026-12-18-də bu repoya köçürülüb.
+
+| # | Mövzu | Qərar | Rədd edilən variantlar | Əvəz edilib | GDD |
+|---|---|---|---|---|---|
+| D-01 | Janr | Extraction looter shooter; sci-fi survival / horror | — | | §1 |
+| D-02 | Əsas ssenari | Yeraltında yaşayan insanlar kosmosdan gələn həşərat və yaratıqların işğal etdiyi yer üzünə çıxır, dəyərli materiallar toplayır və müəyyən çıxış yerlərindən yeraltına qayıdır | — | | §2 |
+| D-03 | Oyun rejimi | Multiplayer | Single-player, co-op, hər ikisi | | §5 |
+| D-04 | Kamera | Third person | First person, hər ikisi | | §1 |
+| D-05 | Vizual üslub | Realistic | Stylized, dark sci-fi | | §1 |
+| D-06 | Baza modeli | Ortaq koloniya + şəxsi yaşayış sahəsi | Yalnız ortaq, yalnız şəxsi | **D-11** | §11 |
+| D-07 | PvP | Full PvP | Məhdud PvP, yalnız PvE | | §5 |
+| D-08 | Oyunçu münasibəti | Neutral: qarşılaşanda sərbəst qərar (əməkdaşlıq və ya rəqabət) | Fraksiyalar, hücum qadağası | | §5 |
+| D-09 | İşçi adı | Project: Afterfall | — | | — |
+| D-10 | Dünya strukturu | Hybrid: böyük dünya xəritəsi + ayrıca raid regionları | Bir açıq dünya, ayrı-ayrı xəritələr | | §4 |
+| D-11 | Baza inkişafı | Personal: hər oyunçu öz bazasını inkişaf etdirir; ortaq koloniya inkişafı çıxarıldı | Ortaq koloniya, hər ikisi | | §11 |
+| D-12 | Personaj sistemi | Classless | Hazır siniflər, siniflər + sərbəst inkişaf | | §10 |
+| D-13 | Ölüm sistemi | Insurance | Full loot loss, partial loss | | §7 |
+| D-14 | Ticarət | Player Market + Direct Trade | Yalnız bazar, yalnız birbaşa | | §13 |
+| D-15 | Alien ekosistemi | Hybrid: daimi yuvalar + dinamik yayılma | Yalnız territorial, yalnız dinamik | | §9 |
+| D-16 | Sığortanın hekayəsi | Gizlicə insanlara kömək edən üsyançı yadplanetlilər; əşya raiddən əvvəl xüsusi maddə ilə işarələnir; sığorta bahalıdır | Valyuta ilə Standard/Advanced sığorta (ChatGPT) | | §7.2 |
+| D-17 | Sığortanın qaytarılması | Ölüm və ya əşyanı atma halında əşya **tam** qaytarılır, əgər raid sonuna qədər xəritədə qalıbsa və başqa oyunçu onu çıxarmayıbsa | Təhlükəyə görə qaytarılma ehtimalı (ChatGPT) | | §7.2 |
+| D-18 | Səs sistemi | Eşitmə qabiliyyəti yüksək yadplanetlilər səs-küyə görə aktiv zonaya dəstək çağırır; məqsəd lazımsız PvP-dən çəkindirməkdir | — | | §8 |
+| D-19 | Dəstəyin davamı | Çağırışçı yaşadıqca dəstək mərhələli gəlir: EASY (xırda, zəif, sürətli həşəratlar, sayları artır), NORMAL (normal canlı, bir qədər sürətli), HARD (2 mini-boss, yüksək zərər) | Limitli dəstək | | §8.3 |
+| D-20 | HARD-dan sonra | Mini-bosslar ölsə də, çağırışçı sağdırsa yeni dalğalar gəlir; təhlükəni dayandırmaq üçün çağırışçını öldürmək lazımdır | Mini-bosslardan sonra EASY-yə qayıdış | | §8.4 |
+| D-21 | Sistemin adı | Alien Reinforcement & Threat Escalation System | — | | §8 |
