@@ -12,11 +12,12 @@ Third-person multiplayer extraction looter shooter (sci-fi survival / horror). *
 
 ## Əvvəlcə oxu
 
-1. `docs/DECISIONS.md` — nə artıq qərarlaşdırılıb.
-2. `docs/GDD.md` — sistemlərin təfərrüatı.
-3. `docs/OPEN_QUESTIONS.md` — açıq suallar və risklər.
+1. `GAME_BRIEF.md` — oyun nədir, üç pillar, növbəti build.
+2. `docs/DECISIONS.md` — nə artıq qərarlaşdırılıb.
+3. `docs/GDD.md` — sistemlərin təfərrüatı.
+4. `docs/OPEN_QUESTIONS.md` — açıq suallar və risklər.
 
-`GAME_BRIEF.md` təsdiqlənəndən sonra bu siyahının başına əlavə olunacaq. Hər dəyişiklikdən əvvəl onu oxu və dəyişikliyin hansı pillar-a xidmət etdiyini bir sətirlə de.
+Hər dəyişiklikdən əvvəl `GAME_BRIEF.md`-ni oxu və dəyişikliyin hansı pillar-a xidmət etdiyini bir sətirlə de. Heç birinə xidmət etmirsə, bunu açıq de və iki yol təklif et: ideyanı park etmək və ya pillar-ı şüurlu şəkildə dəyişmək. Pillar-ı heç vaxt səssizcə dəyişmə.
 
 ## Qaydalar
 
@@ -25,7 +26,8 @@ Third-person multiplayer extraction looter shooter (sci-fi survival / horror). *
 - Sahib yeni qərar verəndə, **eyni commit-də**:
   1. `docs/DECISIONS.md`-yə növbəti `D-` nömrəsi ilə sətir əlavə et (köhnə qərarı silmə; əvəz olunubsa, "Əvəz edilib" sütununu doldur);
   2. `docs/GDD.md`-də uyğun bölməni yenilə və **[Təsdiq]** ilə işarələ;
-  3. sual `docs/OPEN_QUESTIONS.md`-dədirsə, onu oradan sil.
+  3. sual `docs/OPEN_QUESTIONS.md`-dədirsə, onu oradan sil;
+  4. qərar briefdəki bir şeyi dəyişirsə (loop, pillar, növbəti build, "Not in this game"), `GAME_BRIEF.md`-ni də yenilə və hansı sətrin dəyişdiyini sahibə de.
 - `docs/GDD.md`-də hər bənd işarələnir: **[Təsdiq]** (sahibin qərarı), **[Təklif]** (təsdiqlənməyib), **[Balans]** (rəqəmlər testlə müəyyənləşəcək). Təsdiqlənməmiş ideyanı heç vaxt [Təsdiq] kimi yazma.
 - **Miqyası qoru.** Yeni ideyanı dərhal qurma, `docs/OPEN_QUESTIONS.md` → "Park edilmiş ideyalar" bölməsinə yaz. Hər yeni sistemin dəyərini və qiymətini açıq de.
 - **Fərqləndiriciləri qoru:** üsyançı yadplanetlilər ilə sığorta, Alien Reinforcement & Threat Escalation, hybrid alien ekosistemi. Rəqiblərə (xüsusilə ARC Raiders) çox bənzəyən istiqamətləri qeyd et.
@@ -34,5 +36,5 @@ Third-person multiplayer extraction looter shooter (sci-fi survival / horror). *
 ## Texniki status
 
 - Mühərrik: Unreal Engine 5 — **təklif**, təsdiqlənməyib.
-- Planlaşdırılan `prototype/`: UE5-dən əvvəl əsas dövrü (səs → çağırışçı → dalğalar → extraction) yoxlamaq üçün brauzer prototipi.
+- Növbəti build (D-23): `prototype/` qovluğunda 2D brauzer prototipi. UE5-dən əvvəl əsas dövrü (səs → çağırışçı → dalğalar → extraction) yoxlayır. Tapşırıqlar `GAME_BRIEF.md`-dədir.
 - UE layihəsi əlavə olunanda `unreal/` qovluğunda olacaq. Onda `.uasset` və `.umap` üçün Git LFS və Unreal-a uyğun `.gitignore` lazım olacaq.

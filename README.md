@@ -18,6 +18,7 @@ Kosmosdan gələn həşərat və yaratıqlar Yer kürəsini işğal edib, sağ q
 
 | Fayl | Məzmun |
 |---|---|
+| [GAME_BRIEF.md](GAME_BRIEF.md) | Bir səhifəlik xülasə: core loop, üç pillar, növbəti oynanıla bilən build |
 | [docs/GDD.md](docs/GDD.md) | Game Design Document v0.3 — bütün sistemlər |
 | [docs/DECISIONS.md](docs/DECISIONS.md) | Təsdiqlənmiş qərarlar jurnalı |
 | [docs/OPEN_QUESTIONS.md](docs/OPEN_QUESTIONS.md) | Açıq suallar, lore sualları, risklər, park edilmiş ideyalar |
@@ -28,6 +29,7 @@ Kosmosdan gələn həşərat və yaratıqlar Yer kürəsini işğal edib, sağ q
 ```
 .
 ├── README.md
+├── GAME_BRIEF.md
 ├── CLAUDE.md
 └── docs/
     ├── GDD.md
@@ -36,16 +38,14 @@ Kosmosdan gələn həşərat və yaratıqlar Yer kürəsini işğal edib, sağ q
 ```
 
 Gələcəkdə əlavə olunacaq:
-- `GAME_BRIEF.md` — bir səhifəlik xülasə: core loop, üç pillar, növbəti oynanıla bilən build;
-- `prototype/` — mexanikanı yoxlamaq üçün brauzer prototipi;
+- `prototype/` — növbəti build: mexanikanı yoxlamaq üçün 2D brauzer prototipi;
 - `unreal/` — Unreal Engine layihəsi (mühərrik hələ təsdiqlənməyib).
 
-## Növbəti addımlar (təklif)
+## Növbəti addımlar
 
-1. `GAME_BRIEF.md`-ni təsdiqləmək.
-2. Brauzer prototipi: səs → çağırışçı → dalğalar → extraction dövrünü oynayaraq yoxlamaq.
-3. Unreal Engine 5 üçün öyrənmə planı.
-4. Lore & Worldbuilding sənədi.
+1. **Brauzer prototipi** (təsdiqlənib, D-23): səs → çağırışçı → dalğalar → extraction dövrünü oynayaraq yoxlamaq.
+2. Unreal Engine 5 üçün öyrənmə planı (təklif).
+3. Lore & Worldbuilding sənədi (təklif).
 
 ## İş qaydası
 

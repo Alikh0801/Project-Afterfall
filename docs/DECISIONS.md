@@ -4,7 +4,7 @@ Burada yalnız layihə sahibinin **təsdiqlədiyi** qərarlar var. Hər qərarı
 
 **Qayda:** yeni qərar növbəti nömrə ilə ən aşağıya əlavə olunur. Köhnə qərar silinmir; dəyişərsə, "Əvəz edilib" sütununda yeni qərarın nömrəsi yazılır.
 
-**Mənbə:** D-01…D-21 qərarları ChatGPT ilə aparılmış dizayn sessiyasında (dekabr 2026) verilib və 2026-12-18-də bu repoya köçürülüb.
+**Mənbə:** D-01…D-21 qərarları ChatGPT ilə aparılmış dizayn sessiyasında (dekabr 2026) verilib və 2026-12-18-də bu repoya köçürülüb. D-22 və D-23 2026-12-18-də `GAME_BRIEF.md` təsdiqlənəndə verilib.
 
 | # | Mövzu | Qərar | Rədd edilən variantlar | Əvəz edilib | GDD |
 |---|---|---|---|---|---|
@@ -29,3 +29,5 @@ Burada yalnız layihə sahibinin **təsdiqlədiyi** qərarlar var. Hər qərarı
 | D-19 | Dəstəyin davamı | Çağırışçı yaşadıqca dəstək mərhələli gəlir: EASY (xırda, zəif, sürətli həşəratlar, sayları artır), NORMAL (normal canlı, bir qədər sürətli), HARD (2 mini-boss, yüksək zərər) | Limitli dəstək | | §8.3 |
 | D-20 | HARD-dan sonra | Mini-bosslar ölsə də, çağırışçı sağdırsa yeni dalğalar gəlir; təhlükəni dayandırmaq üçün çağırışçını öldürmək lazımdır | Mini-bosslardan sonra EASY-yə qayıdış | | §8.4 |
 | D-21 | Sistemin adı | Alien Reinforcement & Threat Escalation System | — | | §8 |
+| D-22 | Pillars | 1) Hər raid risk qərarıdır; 2) Səs-küyün qiyməti var; 3) Canlı yadplanetli dünya. Hər yeni xüsusiyyət ən azı birinə xidmət etməlidir. | ChatGPT-nin altı pillar-lıq siyahısı | | §1, `GAME_BRIEF.md` |
+| D-23 | Növbəti oynanıla bilən build | `prototype/`-da 2D brauzer prototipi: səs → çağırışçı → dalğalar → extraction dövrünü yoxlayır (xəritə, loot, 2 çıxış, səs və təhlükə göstəricisi, çağırışçı + dalğalar, rəqib bot squad, sığorta qaytarılması) | Birbaşa UE5-də multiplayer prototip (sonraya saxlanıb) | | §15, `GAME_BRIEF.md` |

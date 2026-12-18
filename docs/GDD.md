@@ -9,7 +9,7 @@
 > - **[Təklif]** — müzakirə olunub, amma sahib hələ təsdiqləməyib.
 > - **[Balans]** — rəqəmlər nümunədir, testlə müəyyənləşəcək.
 >
-> Qərarların qısa siyahısı: [DECISIONS.md](DECISIONS.md). Açıq suallar və risklər: [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md).
+> Bir səhifəlik xülasə: [GAME_BRIEF.md](../GAME_BRIEF.md). Qərarların qısa siyahısı: [DECISIONS.md](DECISIONS.md). Açıq suallar və risklər: [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md).
 
 ---
 
@@ -43,7 +43,12 @@ Yeraltında yaşayan insanlığın sağ qalmaq üçün yadplanetlilərin işğal
 | Mühərrik | Unreal Engine 5 | [Təklif] |
 | Platforma | Müəyyən edilməyib | Açıq sual |
 
-**Core pillars** (ChatGPT sessiyasında sadalanıb): Survival, Exploration, Extraction, PvPvE, Personal progression, Alien ecosystem. **[Təklif]** — yekun üç pillar `GAME_BRIEF.md`-də seçiləcək.
+**Pillars [Təsdiq]** (D-22, [GAME_BRIEF.md](../GAME_BRIEF.md)):
+1. **Hər raid risk qərarıdır** — daha çox loot, yoxsa sağ qayıtmaq?
+2. **Səs-küyün qiyməti var** — atışma çağırışçını oyadır; PvP mümkündür, amma bahalıdır.
+3. **Canlı yadplanetli dünya** — düşmənlər ekosistemdir, aralarında gizli müttəfiqlər (üsyançılar) da var.
+
+Hər yeni xüsusiyyət ən azı bir pillar-a xidmət etməlidir. Bu üç pillar ChatGPT sessiyasındakı altı bəndlik siyahını (Survival, Exploration, Extraction, PvPvE, Personal progression, Alien ecosystem) əvəz edir.
 
 ---
 
@@ -379,7 +384,8 @@ Common → Uncommon → Rare → Biological → Legendary (unikal artefaktlar).
 
 Prototip bu suallara cavab verməlidir: third-person döyüş əyləncəlidirmi? Multiplayer stabil işləyirmi? Loot və extraction maraqlıdırmı? Baza motivasiya verirmi? Yadplanetlilər real təhlükə hissi yaradırmı?
 
-> **Claude-un qeydi (2026-12-18):** bu miqyas oyun hazırlamaqda təcrübəsi olmayan biri üçün hələ də böyükdür. UE5-dən əvvəl səs → çağırışçı → extraction dövrünü sadə brauzer prototipində yoxlamaq təklif olunur. Bax: [OPEN_QUESTIONS.md → Risklər](OPEN_QUESTIONS.md#c-risklər).
+### Növbəti build — 2D brauzer prototipi **[Təsdiq]** (D-23)
+Yuxarıda göstərilən UE5 miqyası oyun hazırlamaqda təcrübəsi olmayan biri üçün hələ də böyükdür (bax: [OPEN_QUESTIONS.md → Risklər](OPEN_QUESTIONS.md#c-risklər)). Ona görə UE5-dən əvvəl `prototype/` qovluğunda yuxarıdan görünüşlü 2D brauzer prototipi qurulur. Onun yeganə vəzifəsi bunu sübut etməkdir: səs → çağırışçı → dalğa sistemi raidi gərginləşdirir və atışmanı riskli qərara çevirir. Tapşırıqlar [GAME_BRIEF.md](../GAME_BRIEF.md)-dədir. UE5 vertical slice bu sınaqdan sonra gəlir.
 
 ---
 
@@ -391,3 +397,4 @@ Prototip bu suallara cavab verməlidir: third-person döyüş əyləncəlidirmi?
 | v0.2 | Hybrid dünya, classless personaj, personal baza (ortaq koloniya inkişafı çıxarıldı), loot qrupları, ilk prototip miqyası |
 | v0.3 | Insurance, Market + Direct Trade, Hybrid Alien Ecosystem; sahibin əlavələri: üsyançı yadplanetlilər ilə sığorta və Alien Reinforcement & Threat Escalation System |
 | v0.3 (repo) | Sənəd repoya köçürüldü; hər bənd [Təsdiq] / [Təklif] / [Balans] ilə işarələndi |
+| v0.3.1 | `GAME_BRIEF.md` təsdiqləndi: üç pillar (D-22) və növbəti build — 2D brauzer prototipi (D-23) |
