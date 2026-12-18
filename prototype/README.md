@@ -1,6 +1,8 @@
 # Səs prototipi v0.2.1 (2D brauzer)
 
-Növbəti build (D-23, v0.2 əlavələri D-27). Yuxarıdan görünən 2D raid: ölü şəhərin bir hissəsi, loot, iki extraction nöqtəsi, üç çağırışçı (hər birinin mühafizəsi var), xəritədə gəzən yadplanetlilər və dalğalar, üç rəqib bot squad, sığorta və susdurucu. Qrafika oxunaqlılıq üçündür və UE5-ə keçmir.
+**Status:** v0.2.1-də dayandırılıb (D-29). İş UE5-ə keçib; bu prototip davranış və rəqəmlər üçün istinad kimi qalır.
+
+Qərarlar: D-23, v0.2 əlavələri D-27. Yuxarıdan görünən 2D raid: ölü şəhərin bir hissəsi, loot, iki extraction nöqtəsi, üç çağırışçı (hər birinin mühafizəsi var), xəritədə gəzən yadplanetlilər və dalğalar, üç rəqib bot squad, sığorta və susdurucu. Qrafika oxunaqlılıq üçündür və UE5-ə keçmir.
 
 **Hansı pillar-a xidmət edir:** əsasən **2 — Səs-küyün qiyməti var**. Həmçinin 1 (sığorta və extraction vaxtı risk qərarıdır) və 3 (çağırışçılar və rəqiblər oyunçudan asılı olmadan dünyanı dəyişir).
 

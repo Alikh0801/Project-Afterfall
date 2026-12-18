@@ -362,6 +362,8 @@ Common → Uncommon → Rare → Biological → Legendary (unikal artefaktlar).
 
 **Mühərrik [Təsdiq] (D-26):** Unreal Engine 5 — realistik 3D, third-person, böyük mühitlər və daxili multiplayer imkanları. Prototipin bir hissəsi Blueprints ilə qurula bilər. Səs mexanikası üçün daxili AI Perception (Hearing) sistemi var. Öyrənmə yolu: [UE5_LEARNING_PLAN.md](UE5_LEARNING_PLAN.md).
 
+**UE5-ə keçid [Təsdiq] (D-29):** 2D prototip v0.2.1-də dayandırılıb. Sahib öyrənmə planına Modul 0-dan başlayır, ayrıca sandbox layihəsində. Əsl layihə Modul 7-dən sonra `unreal/` qovluğunda yaradılır.
+
 **Multiplayer arxitekturası [Təklif]:**
 - Dedicated serverlər.
 - Server-authoritative gameplay: loot, damage, inventar və extraction-u server təsdiqləyir.
@@ -397,7 +399,7 @@ Common → Uncommon → Rare → Biological → Legendary (unikal artefaktlar).
 
 Prototip bu suallara cavab verməlidir: third-person döyüş əyləncəlidirmi? Multiplayer stabil işləyirmi? Loot və extraction maraqlıdırmı? Baza motivasiya verirmi? Yadplanetlilər real təhlükə hissi yaradırmı?
 
-### Növbəti build — 2D brauzer prototipi **[Təsdiq]** (D-23)
+### 2D brauzer prototipi (v0.2.1-də tamamlandı) **[Təsdiq]** (D-23, D-29)
 Yuxarıda göstərilən UE5 miqyası oyun hazırlamaqda təcrübəsi olmayan biri üçün hələ də böyükdür (bax: [OPEN_QUESTIONS.md → Risklər](OPEN_QUESTIONS.md#c-risklər)). Ona görə UE5-dən əvvəl `prototype/` qovluğunda yuxarıdan görünüşlü 2D brauzer prototipi qurulur. Onun yeganə vəzifəsi bunu sübut etməkdir: səs → çağırışçı → dalğa sistemi raidi gərginləşdirir və atışmanı riskli qərara çevirir. Tapşırıqlar [GAME_BRIEF.md](../GAME_BRIEF.md)-dədir. UE5 vertical slice bu sınaqdan sonra gəlir.
 
 **v0.2 əlavələri [Təsdiq] (D-27):** sahib v0.1-i oynadıqdan sonra seçib.
@@ -411,6 +413,9 @@ Yuxarıda göstərilən UE5 miqyası oyun hazırlamaqda təcrübəsi olmayan bir
 **Prototip rəqəmləri [Balans]:** xəritə 3000×2200 → 4200×3000 px, 7 → 14 bina, 3 çağırışçı, yeni Laboratoriya binasında ən qiymətli (3-cü səviyyə) qutular. Raid müddəti 8 dəqiqə qalır.
 
 **v0.2.1 — playtest düzəlişləri [Balans]:** sahibin rəyi: çağırışçı dalğanı görməmiş ölürdü, raid səssiz idi. Çağırışçı eşidən və ya vurulan kimi ilk dalğanı dərhal çağırır, sağlamlığı artıb və yanında mühafizə gəzir (Q-07 sınağı). Xəritədə gəzən yadplanetlilər və 3 rəqib squad var. Squad-lar bir-biri ilə də vuruşa bilir. **[Təklif]:** təhlükə göstəricisi yalnız oyunçu ilə bağlı çağırışçını göstərir (səni eşidən və ya dalğaları sənə yaxın toplaşan), çünki rəqiblərin oyatdığı uzaq çağırışçılar göstəricini oyunçunun səsindən asılı olmadan doldururdu (pillar 2).
+
+### Növbəti build — UE5 sandbox, öyrənmə planı Modul 1–3 **[Təsdiq]** (D-29)
+Prototip əsas dövrün yuxarıdan görünüşdə işlədiyini göstərdi. Növbəti build eyni dövrü third-person 3D-də yoxlayır: Dead City məhəlləsinin greybox-u, loot, 2 çıxış, raid taymeri, səs hadisələri, çağırışçı, təhlükə göstəricisi və EASY / NORMAL / HARD dalğaları. Tapşırıqlar [UE5_LEARNING_PLAN.md](UE5_LEARNING_PLAN.md)-dədir. Sığorta və baza Modul 4-də, multiplayer Modul 7-də gəlir. Prototipdəki **[Təklif]** və **[Balans]** bəndləri UE5-də yenidən sınanır, rəqəmlər üçün başlanğıc `prototype/src/config.js`-dir.
 
 ---
 
@@ -428,3 +433,4 @@ Yuxarıda göstərilən UE5 miqyası oyun hazırlamaqda təcrübəsi olmayan bir
 | v0.3.4 | Prototip v0.2 miqyası (D-27): böyük xəritə və minimap (düşmənsiz), daha gec dolan təhlükə göstəricisi, susdurucu, generasiya edilmiş səslər, vizual keyfiyyət |
 | v0.3.5 | Prototip v0.2.1: playtest düzəlişləri (çağırışçının mühafizəsi və dərhal çağırışı, daha çox yadplanetli və rəqib squad, göstərici yalnız oyunçu ilə bağlı çağırışçını göstərir) |
 | v0.3.6 | Təhlükə səs kəsiləndə azalmır (D-28); Q-06-nın yalnız çağırışçının ölümü ilə bağlı hissəsi açıq qalır |
+| v0.3.7 | UE5-ə keçid (D-29): 2D prototip v0.2.1-də dayandırıldı; növbəti build öyrənmə planının Modul 1–3-üdür |

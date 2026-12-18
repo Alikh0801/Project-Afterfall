@@ -14,9 +14,9 @@ Kosmosdan gələn həşərat və yaratıqlar Yer kürəsini işğal edib, sağ q
 
 **Pre-production.**
 
-- **Dizayn:** GDD v0.3, 28 təsdiqlənmiş qərar (D-01…D-28).
-- **Prototip:** 2D brauzer prototipi **v0.2.1** hazırdır: [prototype/](prototype/README.md). O, əsas dövrü yoxlayır: səs → çağırışçı → dalğalar → extraction. Sahib onu bir neçə dəfə oynayıb və rəqəmlər onun rəylərinə görə tənzimlənib.
-- **Unreal:** layihə hələ yoxdur. Öyrənmə planı Modul 0-dan başlayacaq.
+- **Dizayn:** GDD v0.3, 29 təsdiqlənmiş qərar (D-01…D-29).
+- **Prototip:** 2D brauzer prototipi **v0.2.1**-də tamamlandı: [prototype/](prototype/README.md). O, əsas dövrü yoxladı: səs → çağırışçı → dalğalar → extraction. Sahib onu bir neçə dəfə oynayıb və rəqəmlər onun rəylərinə görə tənzimlənib. İndi istinad kimi qalır (D-29).
+- **Unreal:** sahib [öyrənmə planına](docs/UE5_LEARNING_PLAN.md) Modul 0-dan başlayıb (D-29). Öyrənmə ayrıca sandbox layihəsində gedir və repoya düşmür; əsl layihə Modul 7-dən sonra `unreal/` qovluğunda yaradılacaq.
 
 ## İrəliləyiş
 
@@ -32,6 +32,7 @@ Kosmosdan gələn həşərat və yaratıqlar Yer kürəsini işğal edib, sağ q
 | 2026-12-18 | v0.2 | Böyük xəritə və minimap, daha gec dolan təhlükə göstəricisi, susdurucu, generasiya edilmiş realistik səslər, vizual keyfiyyət | D-27 |
 | 2026-12-18 | v0.2.1 | Playtest düzəlişləri: çağırışçının yanında mühafizə gəzir, ilk dalğanı dərhal çağırır və daha çətin ölür. Yadplanetlilər 2 dəfə çoxaldı, rəqiblər 1 squad-dan 3-ə çıxdı | — |
 | 2026-12-18 | Qərar | Səs kəsiləndə təhlükə azalmır | D-28 |
+| 2026-12-18 | UE5-ə keçid | 2D prototip v0.2.1-də dayandırıldı; öyrənmə planı Modul 0-dan başlayır. Növbəti build: Modul 1–3 | D-29 |
 
 Hər versiyanın rəqəmlərlə ölçülmüş təfərrüatı: [prototype/README.md](prototype/README.md) → "Dəyişikliklər".
 
@@ -72,11 +73,8 @@ Gələcəkdə əlavə olunacaq:
 
 ## Növbəti addımlar
 
-1. **Sahibin seçimi.** Üç yol var:
-   - prototipi oynamağa davam edib xırda problemləri düzəltmək;
-   - park edilmiş ideyalardan birini sınamaq: səs-küylü extraction (Q-08) və ya canlı ekosistem (D-15);
-   - prototipi burada saxlayıb Unreal-a keçmək (D-23).
-2. Unreal Engine 5 öyrənmə planı: [docs/UE5_LEARNING_PLAN.md](docs/UE5_LEARNING_PLAN.md).
+1. **UE5 Modul 0:** kompüteri yoxlamaq, Unreal Engine 5.8-i quraşdırmaq, Third Person sandbox layihəsi yaratmaq ([plan](docs/UE5_LEARNING_PLAN.md)).
+2. **Modul 1–3 — növbəti oynanıla bilən build:** greybox məhəllə, loot və extraction, səs → çağırışçı → dalğalar third-person 3D-də.
 3. Lore & Worldbuilding sənədi (təklif).
 
 ## İş qaydası

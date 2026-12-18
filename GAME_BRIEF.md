@@ -16,23 +16,15 @@ Sən yeraltında yaşayan insanlığın ekspedisiya üzvüsən: yadplanetliləri
 Hər yeni xüsusiyyət ən azı bir pillar-a xidmət etməlidir.
 
 ## Next playable build
-**Sübut etməli:** səs → çağırışçı → dalğa sistemi raidi gərginləşdirir və atışmanı riskli qərara çevirir.
+**Sübut etməli:** səs → çağırışçı → dalğa sistemi third-person 3D-də də raidi gərginləşdirir və atışmanı riskli qərara çevirir. 2D prototip bunu yuxarıdan görünüşdə göstərdi və v0.2.1-də dayandırıldı (D-23, D-27, D-28, D-29). Onun tapşırıqları və ölçüləri: [prototype/README.md](prototype/README.md).
 
-Format: `prototype/` qovluğunda yuxarıdan görünüşlü 2D brauzer prototipi, oxunaqlı sadə qrafika.
+Format: Unreal Engine 5 sandbox layihəsi, [UE5 öyrənmə planı](docs/UE5_LEARNING_PLAN.md) üzrə Modul 1–3 (D-29). Sandbox repoya düşmür; əsl layihə Modul 7-dən sonra `unreal/` qovluğunda yaradılır.
 
-1. Xəritə, loot və 2 çıxış nöqtəsi.
-2. Hərəkət və atəşdən yaranan səs, təhlükə göstəricisi.
-3. Çağırışçı və EASY / NORMAL / HARD dalğaları.
-4. Rəqib bot squad — PvP qərarını yoxlamaq üçün.
-5. Sığortalı əşyanın qaytarılması.
+1. Dead City məhəlləsinin greybox-u: 3–4 bina, 2 çıxış, 8–10 loot nöqtəsi (Modul 1).
+2. Loot, extraction zonası, raid taymeri və HUD (Modul 2).
+3. Səs hadisələri, çağırışçı, təhlükə göstəricisi, EASY / NORMAL / HARD dalğaları (Modul 3).
 
-**v0.2 (D-27),** sahibin playtest-indən sonra:
-
-6. Böyük xəritə və minimap: yalnız öz yerin və məkanlar görünür.
-7. Təhlükə göstəricisi daha gec dolur.
-8. Susdurucu seçimi.
-9. Daha realistik səslər.
-10. Vizual keyfiyyət.
+Bu build-də yoxdur: sığorta və baza (Modul 4), rəqib oyunçular və multiplayer (Modul 7). Rəqəmlər üçün başlanğıc nöqtəsi: `prototype/src/config.js`.
 
 ## Not in this game
 - **Siniflər** — sinifsiz sistem seçilib (D-12).
@@ -44,4 +36,4 @@ Format: `prototype/` qovluğunda yuxarıdan görünüşlü 2D brauzer prototipi,
 - **Oyun:** realistik qrafika, third-person kamera (D-04, D-05).
 - **Mühərrik:** Unreal Engine 5 (D-26).
 - **Platforma:** PC (D-24).
-- **Növbəti build:** 2D, yuxarıdan görünüş, brauzerdə işləyir; realistik qrafika onun məqsədi deyil.
+- **Növbəti build:** UE5 sandbox, third-person, greybox (sadə formalar); realistik qrafika hələ onun məqsədi deyil.

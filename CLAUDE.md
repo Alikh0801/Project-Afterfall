@@ -2,7 +2,7 @@
 
 ## Layihə
 
-Third-person multiplayer extraction looter shooter (sci-fi survival / horror). **Pre-production:** dizayn GDD v0.3 mərhələsindədir, `prototype/`-da 2D brauzer prototipi v0.2.1 var, UE layihəsi hələ yoxdur.
+Third-person multiplayer extraction looter shooter (sci-fi survival / horror). **Pre-production:** dizayn GDD v0.3 mərhələsindədir. `prototype/`-dakı 2D brauzer prototipi v0.2.1-də dayandırılıb (D-29). Sahib UE5 öyrənmə planına başlayıb, UE layihəsi repoda hələ yoxdur.
 
 ## Dil
 
@@ -38,8 +38,9 @@ Hər dəyişiklikdən əvvəl `GAME_BRIEF.md`-ni oxu və dəyişikliyin hansı p
 
 - Platforma: PC (D-24).
 - Mühərrik: Unreal Engine 5 (D-26). Sahibin öyrənmə yolu və irəliləyişi: `docs/UE5_LEARNING_PLAN.md`. Hansı modulda olduğunu oradakı işarələrdən yoxla və izahları ona uyğun ver.
-- Növbəti build (D-23): `prototype/` qovluğunda 2D brauzer prototipi. UE5-dən əvvəl əsas dövrü (səs → çağırışçı → dalğalar → extraction) yoxlayır. Tapşırıqlar `GAME_BRIEF.md`-dədir.
-  - v0.2.1 qurulub (D-27 + playtest düzəlişləri): vanilla JS, build addımı yoxdur, `index.html` birbaşa açılır. Səs nümunələri `prototype/assets/sfx/`-dədir və `node prototype/tools/embed-sfx.js` ilə `src/sfx-data.js`-ə yığılır (file:// üçün). Bütün rəqəmlər `prototype/src/config.js`-dədir; götürülmüş fərziyyələr `prototype/README.md`-dədir.
+- Növbəti build (D-29): UE5 sandbox layihəsi, `docs/UE5_LEARNING_PLAN.md`-nin Modul 1–3-ü: third-person greybox, loot və extraction, səs → çağırışçı → dalğalar. Tapşırıqlar `GAME_BRIEF.md`-dədir. Sandbox sahibin PC-sindədir və repoya düşmür, ona görə bulud sessiyası onu görə bilmir: sahibdən ekran görüntüsü, xəta mətni və ya Blueprint təsviri istə.
+- 2D prototip (D-23) v0.2.1-də dayandırılıb və istinad üçün qalır. Modul 3-də rəqəmlər üçün başlanğıc nöqtəsidir.
+  - v0.2.1 (D-27 + playtest düzəlişləri): vanilla JS, build addımı yoxdur, `index.html` birbaşa açılır. Səs nümunələri `prototype/assets/sfx/`-dədir və `node prototype/tools/embed-sfx.js` ilə `src/sfx-data.js`-ə yığılır (file:// üçün). Bütün rəqəmlər `prototype/src/config.js`-dədir; götürülmüş fərziyyələr `prototype/README.md`-dədir.
   - Simulyasiya deterministdir (sabit addım, seed-li RNG). `index.html?test=1` + `AF.test` API ilə Playwright marşrutları qurulur; dəyişiklikdən sonra eyni marşrutları yenidən işlət və nəticəni müqayisə et.
 - UE layihəsi əlavə olunanda `unreal/` qovluğunda olacaq. Onda `.uasset` və `.umap` üçün Git LFS və Unreal-a uyğun `.gitignore` lazım olacaq.
 

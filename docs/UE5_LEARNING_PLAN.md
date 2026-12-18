@@ -1,6 +1,7 @@
 # Unreal Engine 5 öyrənmə planı — Project: Afterfall
 
-**Status:** [Təklif] — sahib irəlilədikcə yenilənir.
+**Status:** sahib bu planla Modul 0-dan başlayır (D-29). Tapşırıqlar **[Təklif]**-dir və sahib irəlilədikcə yenilənir.
+**Hazırkı modul:** Modul 0.
 **Son yenilənmə:** 2026-12-18
 **Kimin üçün:** Unity ilə qısa təcrübəsi olan, Unreal Engine və game development təcrübəsi olmayan layihə sahibi.
 
@@ -38,8 +39,9 @@
 **Öyrən:** Epic Games Launcher, layihə şablonları, editorun əsas pəncərələri.
 
 - [ ] Kompüterin Epic-in rəsmi tələblərinə ("Hardware and Software Specifications" səhifəsi) cavab verdiyini yoxla. Təxminən: 32 GB RAM, 8 GB yaddaşlı DirectX 12 videokart, 4 nüvəli prosessor, SSD-də 100 GB-dan çox boş yer.
-- [ ] Epic Games Launcher-i və Unreal Engine 5-in ən son stabil versiyasını quraşdır.
-- [ ] Sandbox layihəsi yarat: **Games → Third Person**, **Blueprint**, Starter Content ilə.
+- [ ] Epic Games Launcher-i və Unreal Engine 5-in ən son stabil versiyasını quraşdır. 2026-12-18 vəziyyəti: bu, **5.8**-dir (iyun 2026). Epic onu UE5-in son planlaşdırılmış böyük versiyası adlandırır; UE6-nı gözləmək lazım deyil: onun early access versiyası 2027-nin sonuna, tam versiyası daha gecə hədəflənib.
+  - Quraşdırmada **Options** düyməsi ilə yer qənaət et: "Editor symbols for debugging" (çox böyükdür) və lazım olmayan platformaları (Android, iOS, Linux) seçmə. "Starter Content" və "Templates and Feature Packs" qalsın.
+- [ ] Sandbox layihəsi yarat: **Games → Third Person**, **Blueprint**, Starter Content ilə. Layihəni repo qovluğundan **kənarda** saxla (məsələn, `Documents\Unreal Projects\AfterfallSandbox`). İlk açılışda shader-lərin hazırlanması uzun çəkə bilər, bu normaldır.
 - [ ] (İstəyə görə) Epic Developer Community-də (dev.epicgames.com) rəsmi başlanğıc kursuna bax.
 
 **Hazırdır, əgər:** şablon personajı ilə xəritədə qaçıb tullana bilirsən.
@@ -80,6 +82,9 @@
 **Öyrən:** Line Trace ilə sadə atəş; `Apply Damage` / `Any Damage` və sağlamlıq; AI Controller; Nav Mesh Bounds Volume; Behavior Tree + Blackboard (və ya daha yeni State Tree); **AI Perception** — Sight və **Hearing**; `Report Noise Event`; `Spawn Actor from Class`.
 
 **Afterfall tapşırığı** (pillar 2 və 3; GDD §8):
+
+> Rəqəmlər üçün başlanğıc nöqtəsi 2D prototipdir: `prototype/src/config.js` (eşitmə radiusları, təhlükə artımı, mərhələ həddləri, dalğa tərkibi, mühafizə). 2D piksellər Unreal-ın santimetrlərinə birbaşa keçmir, ona görə nisbətləri götür və oynayaraq tənzimlə.
+
 - [ ] Hərəkət və səs: qaçmaq və atəş açmaq səs hadisəsi yaradır, yavaş yerimək isə demək olar ki, səssizdir.
 - [ ] `BP_Swarmer` — sadə, sürətli düşmən: oyunçunu görəndə qovur.
 - [ ] `BP_Caller` — səsi eşidir, səs gələn yerə gedir və dəstək çağırır.
