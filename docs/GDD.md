@@ -425,6 +425,8 @@ Prototip əsas dövrün yuxarıdan görünüşdə işlədiyini göstərdi. Növb
 
 **Loot-un götürülməsi [Təsdiq] (D-34):** qutunun yanında **E** basılır və 1,2 saniyə axtarılır. Tərpənsən və ya uzaqlaşsan, axtarış dayanır, yəni loot almaq bir anlıq dayanıb müdafiəsiz qalmaq deməkdir (pillar 1). Hər qutu öz səviyyəsinə görə bir əşya verir (ad və dəyər prototipin cədvəlindən), sonra tündləşir və bir daha axtarılmır. **[Balans]:** axtarış vaxtı və qutunun yaxınlıq radiusu Play ilə yoxlanıb dəyişəcək.
 
+**Extraction [Təsdiq] (D-35):** Metro və ya Kanalizasiya platformasında **E** basıb evakuasiya siqnalı verirsən. 10 saniyə geri sayılır və bu vaxt istədiyin yerə gedə bilərsən. Sayım bitəndə platformada yaşıl işıq yanır və 8 saniyəlik pəncərə açılır. Pəncərə bitən anda platformada olan çıxır. O anda platformada deyilsənsə, işıq sönür və yenidən siqnal verməlisən. Siqnal verib uzaqlaşmaq olar, amma geri qayıtmaq və pəncərənin sonuna qədər açıq platformada dayanmaq lazımdır, yəni çıxışın vaxtı və riski oyunçunun qərarıdır (pillar 1). **[Balans]:** 10 və 8 saniyə Modul 3-də təhlükə gələndə yoxlanıb dəyişəcək.
+
 **Greybox loot nöqtələri [Təsdiq] (D-32, D-33):** 10 nöqtə, 3 səviyyə. Dəyər başlanğıcdan Laboratoriyaya doğru artır. 9 nöqtə binaların içindədir: ön qapıya yaxın olanlar daha ucuz, arxa və yan qapılara yaxın olanlar daha qiymətlidir. Bir nöqtə qəsdən küçənin ortasında açıqdadır. Ən qiymətli iki nöqtə Laboratoriyanın içindədir: biri dar keçid qapısına, biri Kanalizasiyaya baxan arxa qapıya yaxındır (pillar 1). Yerlərin cədvəli [UE5_LEARNING_PLAN.md](UE5_LEARNING_PLAN.md)-də, Modul 1-dədir. **[Balans]:** nöqtələrin sayı, səviyyələri və yerləri Play ilə yoxlanıb dəyişəcək.
 
 ---

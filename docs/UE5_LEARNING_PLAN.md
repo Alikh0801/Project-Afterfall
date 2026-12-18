@@ -125,7 +125,13 @@
     - Nəticə `LootNames` və `LootValue`-ya yazılır. Mesajlar hələlik `Print String`-dir, HUD 3-cü tapşırıqdır.
 
     Outliner-də 10 `LootPt_*` actor-u eyni yerlərdə `BP_LootItem` ilə əvəz olundu. Claude PIE-də yoxladı: axtarış 1,18 s çəkdi, tərpənəndə həmin kadrda dayandı. Sahib Play ilə yoxladı, problem yoxdur.
-- [ ] `BP_ExtractionZone` — içində 10 saniyə qalanda raid uğurla bitir.
+- [x] `BP_ExtractionZone` — çıxış platformasında raid uğurla bitir. Qaydası sahibin seçimidir (D-35): siqnal, 10 saniyə geri sayım, yaşıl işıq və 8 saniyəlik pəncərə.
+  - Nəticə (2026-12-18, D-35): ✅ `/Game/Afterfall_Blueprints/BP_ExtractionZone` üç komponentdən ibarətdir:
+    - `Zone`: platforma boyda Box (extent 160×160×100), yalnız platformada dayanan oyunçunu sayır.
+    - `Beacon`: platformanı örtən yaşıl səth (`/Engine/BasicShapes/Plane`, 3,9 m).
+    - `Light`: yaşıl `PointLight`, 80 cd. Əvvəl 1000 cd idi və yaşılı ağardırdı.
+
+    Dəyişənlər: `ExitName`, `Player`, `SignalTime` (10), `WindowTime` (8), `Phase` (0 siqnal gözləyir, 1 geri sayım, 2 yaşıl işıq, 3 çıxdı), `PhaseTime` və `bPlayerOnPad`. Oyunçu platformaya çıxanda zona `EnableInput` ilə **E**-ni özü dinləyir, düşəndə isə `DisableInput` edir. `Tick` mərhələləri sayır. Pəncərənin sonunda `bPlayerOnPad` doğrudursa, personajın idarəsi bağlanır və "EXTRACTED" yazısı çıxır. Əks halda işıq sönür və `Phase` 0-a qayıdır. Outliner-də `Greybox/Exits` qovluğunda `Exit_M_Metro_Zone` və `Exit_K_Sewer_Zone` var. İlk variantda zonada 10 saniyə dayanmaq lazım idi, sahib onu Play-dən sonra öz qaydası ilə əvəz etdi. Claude PIE-də yoxladı: həm qaçırılan pəncərə, həm də vaxtında qayıdış düzgün işlədi, hər iki çıxışda. Sahib Play ilə yoxladı, problem yoxdur.
 - [ ] HUD: toplanan loot sayı və extraction geri sayımı.
 - [ ] Raid taymeri: vaxt bitəndə çıxa bilməyən oyunçu loot-unu itirir.
 
