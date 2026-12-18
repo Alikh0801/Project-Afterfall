@@ -8,9 +8,9 @@
 
   const freshProfile = () => ({
     credits: C.shop.startCredits,
-    owned: { rifle: false, armor: false },
+    owned: { rifle: false, armor: false, suppressor: false },
     ammo: { pistol: 0, rifle: 0 },
-    pick: { weapon: 'pistol', armor: false, insureRifle: false, insureArmor: false },
+    pick: { weapon: 'pistol', armor: false, suppressor: false, insureRifle: false, insureArmor: false, insureSuppressor: false },
     seed: 1,
     seedRandom: true,
     stats: { raids: 0, extracted: 0, died: 0, mia: 0, earned: 0 },
@@ -56,9 +56,10 @@
     const d = Profile.data, pk = d.pick;
     const weapon = pk.weapon === 'rifle' && d.owned.rifle ? 'rifle' : 'pistol';
     const armor = !!(pk.armor && d.owned.armor);
-    const insure = { rifle: weapon === 'rifle' && pk.insureRifle, armor: armor && pk.insureArmor };
-    const cost = (insure.rifle ? C.shop.insurance : 0) + (insure.armor ? C.shop.insurance : 0);
-    return { weapon, armor, insure, cost, extraAmmo: d.ammo[weapon] || 0 };
+    const suppressor = !!(pk.suppressor && d.owned.suppressor);
+    const insure = { rifle: weapon === 'rifle' && pk.insureRifle, armor: armor && pk.insureArmor, suppressor: suppressor && pk.insureSuppressor };
+    const cost = (insure.rifle ? C.shop.insurance : 0) + (insure.armor ? C.shop.insurance : 0) + (insure.suppressor ? C.shop.insurance : 0);
+    return { weapon, armor, suppressor, insure, cost, extraAmmo: d.ammo[weapon] || 0 };
   }
 
   const UI = {
@@ -100,6 +101,7 @@
         const p = d(), act = b.dataset.act;
         if (act === 'weapon') p.pick.weapon = b.dataset.v;
         else if (act === 'armor') p.pick.armor = b.dataset.v === '1';
+        else if (act === 'sup') p.pick.suppressor = b.dataset.v === '1';
         else if (act === 'ammo+' || act === 'ammo-') {
           const w = b.dataset.v, A = C.shop.ammo[w];
           if (act === 'ammo+' && p.credits >= A.price && p.ammo[w] + A.rounds <= A.max) {
@@ -116,6 +118,7 @@
             p.credits -= price;
             p.owned[item] = true;
             if (item === 'rifle') p.pick.weapon = 'rifle';
+            else if (item === 'suppressor') p.pick.suppressor = true;
             else p.pick.armor = true;
           }
         }
@@ -125,6 +128,7 @@
         const t = e.target;
         if (t.id === 'ins-rifle') d().pick.insureRifle = t.checked;
         if (t.id === 'ins-armor') d().pick.insureArmor = t.checked;
+        if (t.id === 'ins-sup') d().pick.insureSuppressor = t.checked;
         this.changed();
       });
     },
@@ -160,6 +164,15 @@
           '<button type="button" data-act="ammo+" data-v="' + w + '"' + (p.credits >= A.price && have + A.rounds <= A.max ? '' : ' disabled') + '>+' + A.rounds + ' · ' + A.price + ' kr</button></div></div>'
         );
       };
+      // Suppressor: fits either weapon. Quieter shots (the caller hears them from closer), a little less damage.
+      const supRow = () => {
+        const S = C.suppressor, n = W[lo.weapon].noise;
+        const meta = 'Atəş səsi ' + n + ' → ' + Math.round(n * S.noise) + ', zərər ' + Math.round((1 - S.damage) * 100) + '% az';
+        const btns = p.owned.suppressor
+          ? opt('sup', '0', !lo.suppressor, 'Susdurucusuz', 'Tam zərər, tam səs', '') + opt('sup', '1', lo.suppressor, 'Susdurucu', meta, 'sənindir')
+          : opt('buy', 'suppressor', false, 'Susdurucu al', meta, C.shop.suppressor + ' kr', p.credits < C.shop.suppressor);
+        return '<h3 class="sub">Susdurucu</h3><div class="opts">' + btns + '</div>' + insCheck('ins-sup', lo.insure.suppressor, lo.suppressor, 'Susdurucunu sığortala · ' + C.shop.insurance + ' kr');
+      };
       const insCheck = (id, on, enabled, label) =>
         '<label class="check' + (enabled ? '' : ' off') + '"><input type="checkbox" id="' + id + '"' + (on ? ' checked' : '') + (enabled ? '' : ' disabled') + '> ' + label + '</label>';
       $('slot-weapon').innerHTML =
@@ -168,7 +181,8 @@
         rifleBtn +
         '</div>' +
         ammoRow(lo.weapon) +
-        insCheck('ins-rifle', lo.insure.rifle, lo.weapon === 'rifle', 'Avtomatı sığortala · ' + C.shop.insurance + ' kr');
+        insCheck('ins-rifle', lo.insure.rifle, lo.weapon === 'rifle', 'Avtomatı sığortala · ' + C.shop.insurance + ' kr') +
+        supRow();
       const armorBtn = p.owned.armor
         ? opt('armor', '1', lo.armor, 'Zireh', 'Zərəri ' + Math.round(C.player.armorReduction * 100) + '% azaldır', 'sənindir')
         : opt('buy', 'armor', false, 'Zireh al', 'Zərəri ' + Math.round(C.player.armorReduction * 100) + '% azaldır', C.shop.armor + ' kr', p.credits < C.shop.armor);
@@ -181,6 +195,7 @@
       const risk = [];
       if (lo.weapon === 'rifle') risk.push('avtomat');
       if (lo.armor) risk.push('zireh');
+      if (lo.suppressor) risk.push('susdurucu');
       if (lo.extraAmmo) risk.push(lo.extraAmmo + ' əlavə güllə');
       $('start-cost').textContent =
         (lo.cost ? 'Sığorta: ' + lo.cost + ' kr. ' : '') + (risk.length ? 'Riskdə: ' + risk.join(', ') + '.' : 'Riskdə heç nə yoxdur.');

@@ -197,6 +197,12 @@ Nəticə: işarələmə raiddən əvvəl edildiyi üçün raid zamanı tapılan 
 | Partlayış | Çox yüksək | Böyük ərazidə reaksiya yaradır |
 | Qapı və mexanizmlər | Dəyişkən | Yaxınlıqdakı varlıqları xəbərdar edə bilər |
 
+**Susdurucu [Təsdiq] (D-27):** atəş səsini azaldan susdurucu seçimi var. Hamı üçün məcburi seçimə çevrilib-çevrilmədiyi playtest-də yoxlanılır (bax: [OPEN_QUESTIONS.md → R-05](OPEN_QUESTIONS.md#c-risklər)).
+
+**Prototipdə necə işləyir [Təklif]:** düşərgədə alınır və hər iki silaha taxılır. Zireh kimi risk altındadır: ölsən itirilir, amma sığortalana bilər.
+
+**Prototip rəqəmləri [Balans]:** qiyməti 200 kredit; atəşin səs radiusunu ×0,55 edir (tapança 620 → 341 px, avtomat 760 → 418 px); zərəri ×0,85 edir.
+
 ### 8.2 Çağırışçı yadplanetli
 **[Təsdiq]** Xəritədə eşitmə qabiliyyəti yüksək yaratıqlar var. Onlar səs-küyü eşidəndə aktiv zonaya dəstək çağırırlar.
 
@@ -231,6 +237,10 @@ Mərhələ bir dəfə səs eşidiləndə dəyişmir. Davamlı səs-küy və akti
 | HARD | 67–100% |
 
 **Texniki balans [Təklif]:** dəstək davam etsə də, düşmənlər eyni anda limitsiz yığılmır. Onlar dalğalarla gəlir və hər dalğanın sayı və intervalı balanslaşdırılır.
+
+**Göstərici daha gec dolur [Təsdiq] (D-27):** səs-küydən qaçmaq lazımdır, amma onsuz keçinmək olmur. Ona görə göstərici v0.1-dəkindən yavaş dolur.
+
+**Prototip rəqəmləri (v0.2) [Balans]:** çağırışçının eşitdiyi hər səs göstəriciyə əlavə edir: atəş 0,8 (əvvəl 1,2), qaçış addımı 0,3 (əvvəl 0,4), adi addım 0,1. Çağırışçı həyəcanda olduqca göstərici özü də saniyədə 0,1 artır (əvvəl 0,15). Nəticədə ~300 px məsafədə fasiləsiz atəşlə NORMAL-a çatma vaxtı: tapança 9,7 → 14,5 san, avtomat 3,2 → 6,7 san.
 
 ### 8.6 PvP-yə təsiri
 İki oyunçu eyni binada qiymətli əşya tapır. Biri hücum etmək istəyir. Atışma başlayan kimi çağırışçı onu eşidir, dəstək çağırır və hər iki tərəf həm bir-biri ilə, həm yadplanetlilərlə vuruşmalı olur. Oyunçu özünə sual verir: *bu hücum mənə həqiqətən lazımdırmı?*
@@ -388,6 +398,16 @@ Prototip bu suallara cavab verməlidir: third-person döyüş əyləncəlidirmi?
 ### Növbəti build — 2D brauzer prototipi **[Təsdiq]** (D-23)
 Yuxarıda göstərilən UE5 miqyası oyun hazırlamaqda təcrübəsi olmayan biri üçün hələ də böyükdür (bax: [OPEN_QUESTIONS.md → Risklər](OPEN_QUESTIONS.md#c-risklər)). Ona görə UE5-dən əvvəl `prototype/` qovluğunda yuxarıdan görünüşlü 2D brauzer prototipi qurulur. Onun yeganə vəzifəsi bunu sübut etməkdir: səs → çağırışçı → dalğa sistemi raidi gərginləşdirir və atışmanı riskli qərara çevirir. Tapşırıqlar [GAME_BRIEF.md](../GAME_BRIEF.md)-dədir. UE5 vertical slice bu sınaqdan sonra gəlir.
 
+**v0.2 əlavələri [Təsdiq] (D-27):** sahib v0.1-i oynadıqdan sonra seçib.
+
+1. **Böyük xəritə və minimap.** Minimapda və Tab ilə açılan böyük xəritədə yalnız oyunçunun öz yeri və məkanlar (binalar, extraction nöqtələri) görünür. Yadplanetlilər və rəqiblər göstərilmir: onları səsdən tapmaq lazımdır (pillar 2).
+2. **Təhlükə göstəricisi daha gec dolur** (bax: §8.5).
+3. **Susdurucu seçimi** (bax: §8.1).
+4. **Daha realistik səslər:** generasiya edilmiş səs nümunələri. Kodla sintez olunan səslər ehtiyat variant kimi qalır.
+5. **Vizual keyfiyyət:** oxunaqlılıq üçün daha aydın qrafika. Realistik qrafika 2D prototipin məqsədi deyil.
+
+**Prototip rəqəmləri [Balans]:** xəritə 3000×2200 → 4200×3000 px, 7 → 14 bina, 3 çağırışçı, yeni Laboratoriya binasında ən qiymətli (3-cü səviyyə) qutular. Raid müddəti 8 dəqiqə qalır.
+
 ---
 
 ## Dəyişiklik tarixçəsi
@@ -401,3 +421,4 @@ Yuxarıda göstərilən UE5 miqyası oyun hazırlamaqda təcrübəsi olmayan bir
 | v0.3.1 | `GAME_BRIEF.md` təsdiqləndi: üç pillar (D-22) və növbəti build — 2D brauzer prototipi (D-23) |
 | v0.3.2 | Platforma: PC (D-24); layihənin məqsədi: ideyanı mümkün qədər reallaşdırmaq (D-25) |
 | v0.3.3 | Mühərrik: Unreal Engine 5 (D-26) |
+| v0.3.4 | Prototip v0.2 miqyası (D-27): böyük xəritə və minimap (düşmənsiz), daha gec dolan təhlükə göstəricisi, susdurucu, generasiya edilmiş səslər, vizual keyfiyyət |

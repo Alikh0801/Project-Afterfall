@@ -519,7 +519,7 @@
       g.tracers.push({ x1: ox, y1: oy, x2: ox + dx * best, y2: oy + dy * best, t: 0, team: src.team, hit: !!hit });
       src.flash = 0.06;
       noise(src.x, src.y, w.noise, 'shot', src);
-      emit('shot', ox, oy, src === g.player ? src.weaponKey : 'rival');
+      emit('shot', ox, oy, src === g.player ? src.weaponKey + (src.suppressed ? 'Sup' : '') : 'rival');
       if (hit) {
         if (src === g.player) {
           stats.hits++;
@@ -606,18 +606,22 @@
     // ---------- player ----------
     const ps = map.playerSpawn;
     const weaponKey = opts.weapon === 'rifle' ? 'rifle' : 'pistol';
-    const PW = C.weapons[weaponKey];
+    const suppressed = !!opts.suppressor;
+    const PW = suppressed
+      ? Object.assign({}, C.weapons[weaponKey], { noise: Math.round(C.weapons[weaponKey].noise * C.suppressor.noise), damage: C.weapons[weaponKey].damage * C.suppressor.damage })
+      : C.weapons[weaponKey];
     const player = {
       id: nextId++, kind: 'player', team: 'player', x: ps.x, y: ps.y, radius: C.player.radius, hp: C.player.hp, maxHp: C.player.hp,
       alive: true, armor: !!opts.armor, weaponKey, weapon: PW, ammo: PW.mag, reserve: PW.reserve, fireT: 0, reloadT: 0,
       aim: -Math.PI / 4, mode: 'walk', moving: false, stepT: 0, medkits: C.player.medkits, healT: 0, search: null,
-      extractT: 0, extractZone: null, items: [], gearItems: [], hitT: 0, noiseLevel: 0, flash: 0,
+      extractT: 0, extractZone: null, items: [], gearItems: [], hitT: 0, noiseLevel: 0, flash: 0, suppressed,
     };
     const extraAmmo = Math.max(0, Math.floor(opts.extraAmmo || 0));
     player.reserve += extraAmmo;
     const insure = opts.insure || {};
     if (weaponKey === 'rifle') player.gearItems.push(makeItem('Avtomat', 'Təchizat', C.shop.rifle, { gear: 'rifle', insured: !!insure.rifle }));
     if (player.armor) player.gearItems.push(makeItem('Zireh', 'Təchizat', C.shop.armor, { gear: 'armor', insured: !!insure.armor }));
+    if (suppressed) player.gearItems.push(makeItem('Susdurucu', 'Təchizat', C.shop.suppressor, { gear: 'suppressor', insured: !!insure.suppressor }));
     g.player = player;
 
     function nearestContainer(p) {
@@ -625,7 +629,8 @@
       for (const c of containers) {
         if (c.searched && !c.items.length) continue;
         const d = U.pointRectDist(p.x, p.y, c);
-        if (d <= bd) {
+        // v0.2: not through a wall (the closest point of the box must be in sight)
+        if (d <= bd && map.los(p.x, p.y, U.clamp(p.x, c.x, c.x + c.w), U.clamp(p.y, c.y, c.y + c.h))) {
           best = c;
           bd = d;
         }
@@ -1057,6 +1062,7 @@
         seed,
         weapon: weaponKey,
         armor: player.armor,
+        suppressor: suppressed,
         time: g.time,
         loot,
         lootValue,

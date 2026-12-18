@@ -90,6 +90,7 @@ h2 { font-family: var(--head); font-weight: 600; font-size: 21px; margin: 22px 0
 @media (max-width: 560px) { .slots { grid-template-columns: minmax(0, 1fr); } }
 .slot { background: var(--panel); border: 1px solid var(--line); padding: 14px; }
 .slot h3 { font-family: var(--head); font-weight: 600; font-size: 19px; margin: 0 0 10px; }
+.slot h3.sub { margin: 16px 0 8px; font-size: 16px; }
 .opts { display: grid; gap: 8px; }
 .opt {
   display: flex;

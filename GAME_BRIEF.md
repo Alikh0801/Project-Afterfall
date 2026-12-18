@@ -18,13 +18,21 @@ Hər yeni xüsusiyyət ən azı bir pillar-a xidmət etməlidir.
 ## Next playable build
 **Sübut etməli:** səs → çağırışçı → dalğa sistemi raidi gərginləşdirir və atışmanı riskli qərara çevirir.
 
-Format: `prototype/` qovluğunda yuxarıdan görünüşlü 2D brauzer prototipi, sadə (placeholder) qrafika.
+Format: `prototype/` qovluğunda yuxarıdan görünüşlü 2D brauzer prototipi, oxunaqlı sadə qrafika.
 
 1. Xəritə, loot və 2 çıxış nöqtəsi.
 2. Hərəkət və atəşdən yaranan səs, təhlükə göstəricisi.
 3. Çağırışçı və EASY / NORMAL / HARD dalğaları.
 4. Rəqib bot squad — PvP qərarını yoxlamaq üçün.
 5. Sığortalı əşyanın qaytarılması.
+
+**v0.2 (D-27),** sahibin playtest-indən sonra:
+
+6. Böyük xəritə və minimap: yalnız öz yerin və məkanlar görünür.
+7. Təhlükə göstəricisi daha gec dolur.
+8. Susdurucu seçimi.
+9. Daha realistik səslər.
+10. Vizual keyfiyyət.
 
 ## Not in this game
 - **Siniflər** — sinifsiz sistem seçilib (D-12).

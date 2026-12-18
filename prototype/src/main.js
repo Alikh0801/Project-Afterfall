@@ -14,7 +14,7 @@
   const edges = { fire: false, interact: false, reload: false, heal: false };
 
   // ---------- input ----------
-  const GAME_KEYS = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ShiftLeft', 'ShiftRight', 'KeyC', 'KeyE', 'KeyR', 'KeyH', 'Space'];
+  const GAME_KEYS = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ShiftLeft', 'ShiftRight', 'KeyC', 'KeyE', 'KeyR', 'KeyH', 'Space', 'Tab'];
   addEventListener('keydown', (e) => {
     if (app.mode !== 'raid') return;
     if (e.code === 'Escape') {
@@ -124,7 +124,7 @@
       p.credits -= lo.cost;
       p.ammo[lo.weapon] = 0; // the stash goes into the raid
       AF.Profile.save();
-      startRaid({ seed: p.seed, weapon: lo.weapon, armor: lo.armor, insure: lo.insure, extraAmmo: lo.extraAmmo }, false);
+      startRaid({ seed: p.seed, weapon: lo.weapon, armor: lo.armor, suppressor: lo.suppressor, insure: lo.insure, extraAmmo: lo.extraAmmo }, false);
     },
     onBack() {
       app.mode = 'menu';
@@ -141,7 +141,7 @@
       p.credits -= lo.cost;
       p.ammo[lo.weapon] = 0;
       AF.Profile.save();
-      startRaid({ seed: o.seed, weapon: lo.weapon, armor: lo.armor, insure: lo.insure, extraAmmo: lo.extraAmmo }, false);
+      startRaid({ seed: o.seed, weapon: lo.weapon, armor: lo.armor, suppressor: lo.suppressor, insure: lo.insure, extraAmmo: lo.extraAmmo }, false);
     },
     onResume() {
       setPaused(false);
@@ -194,7 +194,7 @@
     // Sound for what happened in this frame's steps (no-op until the first click or key press).
     AF.Audio.frame(g, app.mode === 'raid' ? (app.paused ? 'paused' : 'raid') : app.mode);
     if (g && (app.mode === 'raid' || app.mode === 'results')) {
-      renderer.draw(g, aimWorld(), { crosshair: app.mode === 'raid' && !app.paused });
+      renderer.draw(g, aimWorld(), { crosshair: app.mode === 'raid' && !app.paused, bigMap: app.mode === 'raid' && !app.paused && !!keys.Tab });
     } else drawIdle();
     if (app.mode === 'raid' && g) {
       const ti = g.threatInfo();
@@ -207,8 +207,8 @@
   function drawIdle() {
     if (!idleGame) idleGame = new AF.Game({ seed: 7 });
     const t = performance.now() / 1000;
-    idleGame.player.x = 1500 + Math.cos(t * 0.05) * 900;
-    idleGame.player.y = 1100 + Math.sin(t * 0.07) * 600;
+    idleGame.player.x = C.world.w / 2 + Math.cos(t * 0.05) * C.world.w * 0.32;
+    idleGame.player.y = C.world.h / 2 + Math.sin(t * 0.07) * C.world.h * 0.3;
     renderer.draw(idleGame, { x: idleGame.player.x, y: idleGame.player.y }, { preview: true });
   }
 
@@ -343,9 +343,9 @@
       if (app.game.phase === 'done') endRaid();
       return app.game.results;
     },
-    render() {
+    render(o) {
       renderer.cam.init = false;
-      renderer.draw(app.game, aimWorld(), { crosshair: false });
+      renderer.draw(app.game, aimWorld(), Object.assign({ crosshair: false }, o));
     },
     debug(on) {
       renderer.debug = !!on;

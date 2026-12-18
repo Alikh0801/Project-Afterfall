@@ -87,6 +87,14 @@
         T(o, t, { f: 120, f2: 45, d: 0.09, g: 0.8 });
         N(o, t + 0.008, { type: 'lowpass', f: 1100, f2: 260, d: 0.22, g: 0.2 });
       },
+      pistolSup(o, t) {
+        N(o, t, { type: 'lowpass', f: 900, d: 0.06, g: 0.5 });
+        N(o, t + 0.01, { f: 3000, q: 5, d: 0.02, g: 0.25 });
+      },
+      rifleSup(o, t) {
+        N(o, t, { type: 'lowpass', f: 800, d: 0.05, g: 0.5 });
+        N(o, t + 0.015, { f: 2600, q: 5, d: 0.02, g: 0.3 });
+      },
       rivalShot(o, t) {
         N(o, t, { f: 1500, q: 0.9, d: 0.06, g: 0.8 });
         T(o, t, { f: 105, f2: 40, d: 0.1, g: 0.7 });
@@ -298,19 +306,77 @@
       },
     };
 
+    // Recorded-style samples (assets/sfx, generated with ElevenLabs via Creative Claw). A cue that has a sample
+    // plays it; the recipes above stay as the fallback and for HUD beeps. rate: [min, max] playback speed,
+    // dur: play only this many seconds, rnd: start at a random point of the sample.
+    const pick = (a, b) => (Math.random() < 0.5 ? a : b);
+    const SAMPLE = {
+      pistol: { s: 'pistol', g: 0.9, rate: [0.96, 1.04] },
+      rifle: { s: 'rifle', g: 0.75, rate: [0.97, 1.03] },
+      pistolSup: { s: 'pistol-suppressed', g: 0.45, rate: [0.95, 1.05] },
+      rifleSup: { s: 'rifle-suppressed', g: 0.45, rate: [0.95, 1.05] },
+      rivalShot: { s: 'rifle', g: 0.8, rate: [0.88, 0.94] },
+      impact: { s: 'impact-concrete', g: 0.35, rate: [0.9, 1.15] },
+      hitAlien: { s: 'hit-alien', g: 0.5, rate: [0.9, 1.1] },
+      reload: { s: 'reload', g: 0.45 },
+      step: (mode) => ({ s: pick('step-concrete', 'step-gravel'), g: mode === 'sneak' ? 0.1 : mode === 'sprint' ? 0.6 : 0.32, rate: mode === 'sneak' ? [1.05, 1.15] : [0.9, 1.08], cutoff: mode === 'sneak' ? 2500 : 0 }),
+      search: { s: 'search-crate', g: 0.4, dur: 0.55, rnd: true, rate: [0.95, 1.05] },
+      heal: { s: 'heal-injector', g: 0.6 },
+      attack_swarmling: { s: 'swarmling-screech', g: 0.45, rate: [1.15, 1.35], dur: 0.6 },
+      attack_stalker: { s: 'stalker-hiss', g: 0.6, rate: [0.95, 1.1], dur: 0.8 },
+      attack_brute: { s: 'brute-step', g: 1, rate: [0.7, 0.8], also: 'attack_brute' },
+      skitter: { s: 'swarmling-skitter', g: 0.45, rate: [0.9, 1.25], dur: 0.3, rnd: true },
+      stalkerStep: { s: 'swarmling-skitter', g: 0.5, rate: [0.5, 0.6], dur: 0.3, rnd: true },
+      chitter: { s: 'swarmling-screech', g: 0.22, rate: [1.3, 1.6], dur: 0.45 },
+      hiss: { s: 'stalker-hiss', g: 0.35, rate: [0.9, 1.05] },
+      stomp: { s: 'brute-step', g: 1, rate: [0.9, 1.05] },
+      growl: { s: 'brute-roar', g: 0.35, rate: [0.6, 0.7], dur: 1.4 },
+      roar: { s: 'brute-roar', g: 0.8, rate: [0.9, 1.05] },
+      callerClick: { s: 'caller-click', g: 0.55, rate: [0.95, 1.05] },
+      callerAlert: { s: 'caller-wail', g: 0.6, rate: [1.25, 1.35], dur: 1.1 },
+      call: (stage) => ({ s: 'caller-wail', g: 0.8, rate: stage === 'HARD' ? [0.78, 0.8] : stage === 'NORMAL' ? [0.88, 0.9] : [0.98, 1.02] }),
+      spawn: { s: 'hive-spawn', g: 0.8, rate: [0.9, 1.1] },
+      die_swarmling: { s: 'alien-death', g: 0.45, rate: [1.3, 1.5] },
+      die_stalker: { s: 'alien-death', g: 0.65, rate: [0.9, 1.0] },
+      die_brute: { s: 'brute-roar', g: 0.9, rate: [0.55, 0.6], also: 'die_brute' },
+      die_caller: { s: 'caller-wail', g: 0.8, rate: [0.7, 0.75], dur: 2 },
+      creature: { s: 'creature-distant', g: 1.2, rate: [0.8, 1.15] },
+    };
+    const bufs = {};
+    // Decode AF.SFX_DATA (base64 mp3) and level every sample to the same peak.
+    function loadSamples(data) {
+      const jobs = Object.keys(data || {}).map((k) => {
+        const bin = atob(data[k]), u = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+        return new Promise((res) => ctx.decodeAudioData(u.buffer, res, () => res(null))).then((b) => {
+          if (!b) return;
+          let peak = 0;
+          for (let c = 0; c < b.numberOfChannels; c++) {
+            const d = b.getChannelData(c);
+            for (let i = 0; i < d.length; i++) {
+              const a = d[i] < 0 ? -d[i] : d[i];
+              if (a > peak) peak = a;
+            }
+          }
+          let first = 0;
+          const d0 = b.getChannelData(0);
+          while (first < d0.length && Math.abs(d0[first]) < peak * 0.05) first++;
+          bufs[k] = { b, norm: peak > 0.001 ? Math.min(20, 1 / peak) : 1, onset: Math.max(0, first / b.sampleRate - 0.005) };
+        });
+      });
+      return Promise.all(jobs).then(() => Object.keys(bufs).length);
+    }
+
     // One sound through its own gain -> low-pass -> pan chain into dest.
-    function play(name, opts) {
-      const r = R[name];
-      if (!r) return false;
-      const o = opts || {};
-      const t = ctx.currentTime + (o.when || 0) + 0.005;
+    function chain(o, extraCutoff) {
       const g = ctx.createGain();
       g.gain.value = o.gain == null ? 1 : o.gain;
       let tail = g;
-      if (o.cutoff && o.cutoff < 16000) {
+      const cut = Math.min(o.cutoff || 20000, extraCutoff || 20000);
+      if (cut < 16000) {
         const f = ctx.createBiquadFilter();
         f.type = 'lowpass';
-        f.frequency.value = o.cutoff;
+        f.frequency.value = cut;
         tail.connect(f);
         tail = f;
       }
@@ -321,10 +387,45 @@
         tail = p;
       }
       tail.connect(dest);
-      r(g, t, o.v);
+      return g;
+    }
+    function playSample(sp, o, t) {
+      const B = bufs[sp.s];
+      const src = ctx.createBufferSource();
+      src.buffer = B.b;
+      const rate = sp.rate ? sp.rate[0] + Math.random() * (sp.rate[1] - sp.rate[0]) : 1;
+      src.playbackRate.value = rate;
+      const len = B.b.duration - B.onset;
+      const offset = sp.rnd ? B.onset + Math.random() * Math.max(0, len - (sp.dur || 0)) : B.onset;
+      const g = chain(o, sp.cutoff);
+      const lvl = ctx.createGain();
+      const k = sp.g * B.norm;
+      lvl.gain.value = k;
+      src.connect(lvl);
+      lvl.connect(g);
+      if (sp.dur) {
+        const end = t + sp.dur / rate;
+        lvl.gain.setValueAtTime(k, Math.max(t, end - 0.05));
+        lvl.gain.linearRampToValueAtTime(0.0001, end);
+        src.start(t, offset, sp.dur + 0.02);
+      } else src.start(t, offset);
+    }
+    function play(name, opts) {
+      const o = opts || {};
+      const t = ctx.currentTime + (o.when || 0) + 0.005;
+      let sp = SAMPLE[name];
+      if (typeof sp === 'function') sp = sp(o.v);
+      if (sp && bufs[sp.s] && !o.synth) {
+        playSample(sp, o, t);
+        if (!sp.also) return true;
+        name = sp.also;
+      }
+      const r = R[name];
+      if (!r) return false;
+      r(chain(o), t, o.v);
       return true;
     }
-    return { play, names: Object.keys(R), noiseBuf };
+    return { play, names: Object.keys(R), noiseBuf, loadSamples, sampleNames: Object.keys(SAMPLE), samples: bufs };
   };
 
   // ---------- engine: the page's AudioContext, events, ambience, on/off ----------
@@ -341,7 +442,7 @@
   let curMap = null, started = 0;
   const last = {};
   const nextT = new WeakMap();
-  const stats = { played: 0, dropped: 0, byName: {} };
+  const stats = { played: 0, dropped: 0, byName: {}, samples: 0 };
 
   function build() {
     master = ctx.createGain();
@@ -377,6 +478,23 @@
     amb.wind.connect(ambBus);
     wind.start();
     lfo.start();
+    // Recorded sounds replace the synthesised ones once decoded (a moment after the first click).
+    if (AF.SFX_DATA) {
+      synth.loadSamples(AF.SFX_DATA).then((n) => {
+        stats.samples = n;
+        const W = synth.samples['wind-loop'];
+        if (!W) return;
+        const src = ctx.createBufferSource();
+        src.buffer = W.b;
+        src.loop = true;
+        const g = ctx.createGain();
+        g.gain.value = W.norm * 0.45;
+        src.connect(g);
+        g.connect(amb.wind);
+        src.start();
+        wind.stop();
+      });
+    }
 
     // Danger drone: two detuned low saws; louder and brighter as the threat stage rises.
     amb.droneF = ctx.createBiquadFilter();
@@ -483,6 +601,7 @@
         break;
       case 'attack':
         ok('atk' + e.a, 0.06) && at('attack_' + e.a, e.x, e.y, e.a === 'brute' ? R.brute : R.alien);
+        if (e.a === 'brute') ok('roar', 2.5) && at('roar', e.x, e.y, R.brute);
         break;
       case 'step':
         if (e.b === 'player') flat('step', e.a);
@@ -568,7 +687,7 @@
         }
       } else if (a.kind === 'brute') {
         if (busy || (a.path && a.path.length)) {
-          name = 'stomp';
+          name = chase && Math.random() < 0.08 ? 'roar' : 'stomp';
           wait = chase ? 0.5 : 0.75;
         } else {
           name = 'growl';

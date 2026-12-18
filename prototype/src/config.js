@@ -5,7 +5,7 @@ window.AF = window.AF || {};
 AF.CONFIG = {
   tick: 1 / 60,
   raidSeconds: 480,
-  world: { w: 3000, h: 2200, cell: 32 },
+  world: { w: 4200, h: 3000, cell: 32 }, // v0.2: 3000 x 2200 -> 4200 x 3000
   view: { w: 1280, h: 720, vision: 430, hearing: 1500 },
 
   player: {
@@ -40,6 +40,7 @@ AF.CONFIG = {
     rifle: 400,
     armor: 250,
     insurance: 150,
+    suppressor: 200,
     // Extra ammo bought in camp, on top of the free load (mag + reserve) every raid brings.
     // Unused extra ammo returns to the stash after extraction and is lost on death (GDD 7.1).
     ammo: {
@@ -48,11 +49,14 @@ AF.CONFIG = {
     },
   },
 
+  // Suppressor (v0.2, R-05): camp gear for either weapon. At risk like armor, can be insured.
+  suppressor: { noise: 0.55, damage: 0.85 }, // multipliers on the weapon's shot noise and damage
+
   // Alien Reinforcement & Threat Escalation (GDD 8, D-18..D-20).
   threat: {
     hearMultiplier: 1.25, // callers hear further than other aliens
-    add: { shot: 1.2, sprint: 0.4, walk: 0.1, sneak: 0.02, search: 0.3, heal: 0.1 },
-    perSecondAlert: 0.15, // threat keeps rising slowly while a caller is alert
+    add: { shot: 0.8, sprint: 0.3, walk: 0.1, sneak: 0.02, search: 0.3, heal: 0.1 }, // v0.2: shot 1.2 -> 0.8, sprint 0.4 -> 0.3
+    perSecondAlert: 0.1, // threat keeps rising slowly while a caller is alert (v0.2: 0.15 -> 0.1)
     decayPerSecond: 0, // Q-06 is open: 0 means threat never falls while the caller lives
     normalAt: 34,
     hardAt: 67,
@@ -101,7 +105,7 @@ AF.CONFIG = {
     fleeHp: 35,
   },
 
-  // Sound (v0.1.3). Everything is synthesised in src/audio.js, no sound files.
+  // Sound (v0.1.3, v0.2). Recorded-style samples (assets/sfx, embedded in src/sfx-data.js) with synthesised fallbacks in src/audio.js.
   // Ranges say how far the player hears a sound, in pixels. They change nothing the aliens hear (that is `noise` above).
   audio: {
     master: 0.7,

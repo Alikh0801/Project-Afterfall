@@ -1,6 +1,6 @@
-# Səs prototipi v0.1.3 (2D brauzer)
+# Səs prototipi v0.2 (2D brauzer)
 
-Növbəti build (D-23). Yuxarıdan görünən 2D raid: bir ölü şəhər bloku, loot, iki extraction nöqtəsi, iki çağırışçı, yadplanetli dalğaları, rəqib bot squad və sığorta. Qrafika müvəqqətidir.
+Növbəti build (D-23, v0.2 əlavələri D-27). Yuxarıdan görünən 2D raid: ölü şəhərin bir hissəsi, loot, iki extraction nöqtəsi, üç çağırışçı, yadplanetli dalğaları, rəqib bot squad, sığorta və susdurucu. Qrafika oxunaqlılıq üçündür və UE5-ə keçmir.
 
 **Hansı pillar-a xidmət edir:** əsasən **2 — Səs-küyün qiyməti var**. Həmçinin 1 (sığorta və extraction vaxtı risk qərarıdır) və 3 (çağırışçılar və rəqiblər oyunçudan asılı olmadan dünyanı dəyişir).
 
@@ -18,6 +18,7 @@ Növbəti build (D-23). Yuxarıdan görünən 2D raid: bir ölü şəhər bloku,
 | W A S D | Hərəkət |
 | Shift | Qaçış: sürətli, amma səs radiusu 260 |
 | C (basılı) | Ehtiyatlı addım: səs radiusu 30, düşmənlər səni daha gec görür |
+| Tab (basılı) | Böyük xəritə: yalnız sən və məkanlar |
 | Siçan | Nişan almaq, sol düymə atəş |
 | E | Qutunu və ya çantanı axtarmaq (hərəkət etsən dayanır) |
 | R / H | Daraq doldurmaq / aptek |
@@ -31,18 +32,24 @@ Növbəti build (D-23). Yuxarıdan görünən 2D raid: bir ölü şəhər bloku,
 - **Səs halqaları** qaranlığın üstündə çəkilir: səsi "görürsən". Açıq rəngli halqa sənin səsindir, qırmızı rəqiblərin, böyük bənövşəyi halqa çağırışçının dalğa çağırışıdır.
 - **Təhlükə göstəricisi** (yuxarıda ortada): ən yüksək həyəcanda olan çağırışçının mərhələsi (EASY / NORMAL / HARD), növbəti dalğaya qalan vaxt.
 - **Yaşıl oxlar:** extraction nöqtələrinin istiqaməti və məsafəsi. Bənövşəyi ox son çağırışın gəldiyi yeri göstərir.
-- **Səs** (v0.1.3): hər şey kodla sintez olunur, səs faylı yoxdur. Səs ilk klik və ya düymədən sonra başlayır (brauzer qaydası). Uzaqdakı səs zəif gəlir, divarın arxasındakı boğuq və daha zəif gəlir, soldakı sol qulaqdan eşidilir. Öz addımın rejimə görə dəyişir: ehtiyatlı addım çətin eşidilir, qaçış ucadır. Yadplanetliləri görməzdən əvvəl eşidirsən: swarmling cızıltısı, stalker fısıltısı, brute-un ağır addımları. Çağırışçı vaxtaşırı tıqqıldayır, çağırış zamanı uzun ulama səsi gəlir. Təhlükə mərhələsi artdıqca fonda alçaq uğultu güclənir, sağlamlıq 35-dən aşağı düşəndə ürək döyüntüsü eşidilir.
+- **Minimap** (v0.2, sağ yuxarıda) və **böyük xəritə** (Tab basılı): binalar (böyük xəritədə adları ilə), küçələr, extraction nöqtələri (böyük xəritədə məsafəsi ilə), sənin yerin və nişan istiqamətin. Öləndən sonra çantanın yeri. Yadplanetlilər, yuvalar və rəqiblər göstərilmir: onları səsdən və gözlə tapırsan (pillar 2).
+- **Səs** (v0.1.3, v0.2): atəşlər (susdurucu ilə və susdurucusuz), addımlar, güllə zərbələri, daraq, aptek, qutu axtarışı, yadplanetlilərin səsləri, çağırışçı və külək v0.2-dən generasiya edilmiş səs nümunələridir (`assets/sfx/`, 22 fayl). Qalanı (düymələr, loot, extraction geri sayımı, təhlükə uğultusu, ürək döyüntüsü) kodla sintez olunur. Nümunə yüklənə bilməsə, onun yerinə sintez səsi çalır. Səs ilk klik və ya düymədən sonra başlayır (brauzer qaydası). Uzaqdakı səs zəif gəlir, divarın arxasındakı boğuq və daha zəif gəlir, soldakı sol qulaqdan eşidilir. Öz addımın rejimə görə dəyişir: ehtiyatlı addım çətin eşidilir, qaçış ucadır. Yadplanetliləri görməzdən əvvəl eşidirsən: swarmling cızıltısı, stalker fısıltısı, brute-un ağır addımları. Çağırışçı vaxtaşırı tıqqıldayır, çağırış zamanı uzun ulama səsi gəlir. Təhlükə mərhələsi artdıqca fonda alçaq uğultu güclənir, sağlamlıq 35-dən aşağı düşəndə ürək döyüntüsü eşidilir.
 - Raiddən sonra **hesabat**: loot, təchizatın taleyi (qaldı / geri gəldi / itdi və səbəbi), statistika və raidin xronologiyası.
 
 ## GAME_BRIEF tapşırıqları necə qurulub
 
 | # | Tapşırıq | Prototipdə |
 |---|---|---|
-| 1 | Xəritə, loot, 2 extraction | 3000×2200 px şəhər bloku, 7 bina, 26 qutu (3 səviyyə), Metro girişi və Kanalizasiya lyuku. Extraction: zonada 8 saniyə qalmaq |
+| 1 | Xəritə, loot, 2 extraction | 4200×3000 px şəhər hissəsi (v0.1-də 3000×2200), 14 bina, 57 qutu (3 səviyyə), Metro girişi (sol yuxarı küncdə) və Kanalizasiya lyuku (sağ aşağı küncdə). Extraction: zonada 8 saniyə qalmaq |
 | 2 | Hərəkət və atəş səsi, təhlükə göstəricisi | Hər addım və atəş səs radiusu yaradır. Radiusun 60%-dən uzaqda divar səsi kəsir |
 | 3 | Çağırışçı və EASY / NORMAL / HARD dalğalar | Çağırışçı daha uzaqdan eşidir, həyəcana düşür, məsafə saxlayır, dalğa çağırır. HARD = 2 Brute (mini-boss). Çağırışçı ölən kimi onun dalğaları dayanır |
 | 4 | Rəqib bot squad | 2 bot: loot toplayır, yadplanetlilərlə vuruşur, səni görəndə 35% ehtimalla hücum edir (yaxında NORMAL+ təhlükə varsa ehtimal 3 dəfə azalır), çox yaxınlaşsan düşmənləşir, yaralananda qaçır, yük dolanda çıxır |
-| 5 | Sığortalı əşyanın qaytarılması | Avtomat və zireh sığortalana bilər. Ölsən, çantan yerə düşür, raid sürətlə davam edir. Rəqib çantanı götürüb çıxarsa, sığorta işləmir. Yoxsa üsyançılar qaytarır |
+| 5 | Sığortalı əşyanın qaytarılması | Avtomat, zireh və susdurucu sığortalana bilər. Ölsən, çantan yerə düşür, raid sürətlə davam edir. Rəqib çantanı götürüb çıxarsa, sığorta işləmir. Yoxsa üsyançılar qaytarır |
+| 6 | Böyük xəritə və minimap (v0.2) | Şərqdə Elektrik stansiyası, Aptek, Məktəb; cənubda Avtobus deposu, Bazar, Laboratoriya, Nasos stansiyası. Laboratoriyada 3-cü səviyyə qutular var, amma o, çağırışçıya yaxındır. Minimap və Tab xəritəsində düşmən yoxdur |
+| 7 | Təhlükə daha gec dolur (v0.2) | Bax: aşağıdakı "Dəyişikliklər" cədvəli |
+| 8 | Susdurucu (v0.2) | Düşərgədə 200 kreditə alınır, hər iki silaha taxılır. Atəş səsi ×0,55, zərər ×0,85. Ölüm və MIA-da itir, sığortalana bilər |
+| 9 | Realistik səslər (v0.2) | 22 generasiya edilmiş səs nümunəsi, məsafə, divar və sol/sağ qaydası əvvəlki kimidir |
+| 10 | Vizual keyfiyyət (v0.2) | Ekranın real çözünürlüyündə çəkilir (bulanıq deyil), prosedur teksturalar (asfalt, torpaq, döşəmə), kölgələr, maşın və qutuların detalları, yaratıqların animasiyalı ayaqları, silah və susdurucu görünür, qaranlığın kənarı hamar keçir |
 
 ## Fərziyyələr (sahibin qərarı lazımdır)
 
@@ -50,13 +57,16 @@ Bunlar qərar deyil, prototipin işləməsi üçün götürülüb. Hamısı `src
 
 | Fərziyyə | Bağlı sual |
 |---|---|
-| Təhlükə səs kəsiləndə azalmır. Çağırışçı həyəcanda olduqca özü də yavaş artır (0,15/san) | Q-06 |
-| Hər hərəkətin təhlükəyə əlavəsi: atəş 1,2, qaçış addımı 0,4, adi addım 0,1. NORMAL 34-dən, HARD 67-dən başlayır | Q-05, §8.5 |
+| Təhlükə səs kəsiləndə azalmır. Çağırışçı həyəcanda olduqca özü də yavaş artır (0,1/san) | Q-06 |
+| Hər hərəkətin təhlükəyə əlavəsi: atəş 0,8, qaçış addımı 0,3, adi addım 0,1. NORMAL 34-dən, HARD 67-dən başlayır | Q-05, §8.5 |
 | Dalğalar: EASY 4 swarmling (hər dəfə +2, ən çox 12), NORMAL 3 stalker + 2 swarmling, HARD 2 brute + 2 stalker. Bir çağırışçının eyni anda ən çox 26 yadplanetlisi olur, brute-lar bu limitə daxil deyil | Q-05 |
 | Çağırılan yadplanetlilər loot vermir, ona görə dalğaları "farm" etmək olmur | R-04 |
 | Çağırışçı görünəndə adı yazılır, çağırış halqası onun yerini qaranlıqda da büruzə verir | Q-07 |
 | Əşyanı götürən rəqib ölübsə və çıxmayıbsa, sığorta qüvvədə qalır | Q-01 |
 | Sığorta əşya başına 150 kredit, limit yoxdur. MIA olanda da işləyir | Q-02, Q-03 |
+| Susdurucu: 200 kredit, səs ×0,55, zərər ×0,85, hər iki silaha uyğundur, zireh kimi itə bilər və sığortalanır. Rəqib botlarda susdurucu yoxdur | R-05 |
+| Böyük xəritədə 3 çağırışçı var (v0.1-də 2). Rəqiblər əvvəlki yerdən (xəritənin yuxarı ortasından) başlayır. Raid 8 dəqiqə qalır | Q-10 |
+| Minimapda yalnız binalar, extraction nöqtələri və sənin yerin görünür (sahibin istəyi, D-27) | — |
 | Təhlükə göstəricisi bütün çağırışçılardan ən yüksəyini göstərir, hətta onu rəqiblər oyadıbsa da | — |
 | Raid 8 dəqiqə, 1 oyunçu + 2 bot (real oyunda 20–30 oyunçu və 25–40 dəqiqə fərz olunur) | Q-10 |
 | Əlavə sursat düşərgədə sabit qiymətə alınır: tapança +24 güllə 40 kr, avtomat +30 güllə 60 kr. Tam oyunda bunun yerini Player Market və ya crafting tuta bilər | D-14, R-06 |
@@ -69,17 +79,23 @@ Bunlar qərar deyil, prototipin işləməsi üçün götürülüb. Hamısı `src
 prototype/
 ├── index.html      səhifə, düşərgə və hesabat ekranları
 ├── style.css
+├── assets/sfx/     generasiya edilmiş səs nümunələri (mp3), mənbə fayllar
+├── tools/
+│   └── embed-sfx.js  assets/sfx/*.mp3 → src/sfx-data.js (səs dəyişəndə: node prototype/tools/embed-sfx.js)
 └── src/
     ├── config.js   bütün rəqəmlər [Balans]
     ├── util.js     riyaziyyat, toqquşma, seed-li təsadüfi ədədlər
     ├── map.js      xəritə: binalar, maneələr, qutular, yuvalar
     ├── nav.js      A* yol tapma (yadplanetlilər və botlar üçün)
     ├── game.js     simulyasiya: oyunçu, səs, çağırışçı, dalğalar, rəqiblər, sığorta
-    ├── render.js   çəkmə və HUD
-    ├── audio.js    səs: sintez reseptləri, məsafə, divar, sol/sağ, fon səsləri
+    ├── render.js   çəkmə, teksturalar, minimap və HUD
+    ├── sfx-data.js səs nümunələri base64 ilə (avtomatik yaradılır, əl ilə dəyişmə)
+    ├── audio.js    səs: nümunələr, sintez reseptləri, məsafə, divar, sol/sağ, fon səsləri
     ├── ui.js       düşərgə, hesabat və profil (kredit, təchizat)
     └── main.js     giriş, oyun dövrü və test API
 ```
+
+Brauzer `file://` ilə açılan səhifəyə yerli faylları yükləməyə icazə vermir. Ona görə səslər `src/sfx-data.js`-in içinə yığılıb (~0,9 MB).
 
 Simulyasiya deterministdir: eyni seed və eyni girişlər eyni raidi verir. Səs simulyasiyaya toxunmur: `game.js` yalnız nə baş verdiyini `g.events`-ə yazır, `audio.js` onu hər kadrda oxuyub səsləndirir. Seed düşərgədə "Test ayarları" bölməsindədir.
 
@@ -109,6 +125,12 @@ Bu yoxlamalar sistemlərin işlədiyini göstərir, **əyləncəli olub-olmadı�
 
 | Versiya | Dəyişiklik | Səbəb və yoxlama |
 |---|---|---|
+| v0.2 | **Xəritə** 3000×2200 → 4200×3000 px: 7 yeni bina, 31 yeni qutu, 3-cü çağırışçı, yeni yuvalar və yadplanetlilər. Kanalizasiya lyuku yeni xəritənin sağ aşağı küncünə köçdü. **Minimap** və **Tab xəritəsi**: yalnız sən və məkanlar | Sahibin istəyi (D-27). Bütün qutulara və çıxışlara yol var, maneələr üst-üstə düşmür. Spawn-dan yol: Metro 2777 px, Kanalizasiya 3920 px. Eyni loot marşrutu (4 qutu, sonra Metro) 37 → 45–47 san. Rəqiblər daha tez çıxır: çıxmağa 36–70 san-də başlayır (əvvəl 59–78), 64–101 san-də çıxır (əvvəl 77–112). Yəni raidin ilk 1–1,5 dəqiqəsindən sonra onlarla rastlaşmaq çətindir |
+| v0.2 | **Təhlükə daha gec dolur:** atəş 1,2 → 0,8, qaçış 0,4 → 0,3, həyəcanda öz artımı 0,15 → 0,1/san | Sahibin istəyi (D-27). Çağırışçı ~300 px məsafədə, fasiləsiz atəş: tapança ilə NORMAL 9,7 → 14,5 san, HARD 19,2 → 28,9 san; avtomatla NORMAL 3,2 → 6,7 san, HARD 8,2 → 13,4 san |
+| v0.2 | **Susdurucu:** düşərgədə alınır, taxılır, sığortalanır. Səs ×0,55, zərər ×0,85 | Sahibin istəyi (D-27, R-05). Eyni ölçü: susdurucu ilə tapança 120 san ərzində NORMAL-a çatmadı, avtomat 25,1 san-də NORMAL, 38,9 san-də HARD. Əvvəlcə ×0,4 sınandı: avtomatla da 73 san çəkirdi, yəni çağırışçını demək olar ki, söndürürdü, ona görə ×0,55 seçildi. Sığortasız susdurucu MIA-da itir, sığortalı geri gəlir |
+| v0.2 | **Səslər:** 22 generasiya edilmiş nümunə (ElevenLabs Sound Effects v2), sintez ehtiyat kimi qalır | Sahibin istəyi (D-27). 22 nümunənin hamısı açılır, ayrıca render olunanda heç biri səssiz deyil və xəta (NaN) yoxdur. Canlı raiddə heç bir səs atılmadı. Simulyasiyaya təsiri yoxdur. Səsin qulağa necə gəldiyini yalnız sahib dinləyib deyə bilər |
+| v0.2 | **Vizual:** real çözünürlük, teksturalar, kölgələr, detallı yaratıqlar və silahlar, hamar qaranlıq kənarı | Sahibin istəyi (D-27). Bir kadrın çəkilməsi (GPU-suz test maşınında, median): 1280×790 3,6 → 5,9 ms, 1920×1080 3,7 → 10,1 ms, retina (2×) 3,3 → 18,7 ms. Adi kompüterdə GPU ilə daha sürətli olmalıdır; oyun ləng gedirsə, xəbər ver |
+| v0.2 | **Xəta düzəldildi:** qutunu divarın arxasından axtarmaq olurdu | Playtest marşrutlarını yeni xəritədə qurarkən tapıldı. İndi qutunun ən yaxın nöqtəsi görünməlidir |
 | v0.1.3 | Səs: atəş, addımlar, qutu axtarışı, loot, aptek, daraq, yadplanetlilərin hərəkəti, hücumu və ölümü, çağırışçının tıqqıltısı və çağırışı, dalğanın gəlişi, təhlükə mərhələsi, rəqiblər, extraction geri sayımı, düşərgə düymələri, külək, təhlükə uğultusu, ürək döyüntüsü. Məsafə, divar və sol/sağ nəzərə alınır. M düyməsi və başlıqdakı düymə səsi bağlayır | Sahibin istəyi. Eyni 3 marşrut (səssiz, səs-küylü, ölüm + sürətli davam) köhnə versiya ilə tam eyni nəticə verdi: səs simulyasiyanı dəyişmir. 56 səs variantı ayrıca render olundu: hamısı səs verir, xəta (NaN) yoxdur. Canlı raiddə 160+ səs çaldı, heç biri atılmadı; səsin bir kadra qiyməti median 0 ms, 95% 0,3 ms. Səsin qulağa necə gəldiyi avtomatik yoxlana bilməz: onu yalnız sahib dinləyib deyə bilər |
 | v0.1.2 | Düşərgədə əlavə sursat almaq olur. Pulsuz yük (tapança 60, avtomat 120 güllə) qalır. Əlavə sursat raidə gedir: sağ çıxsan qalanı anbara qayıdır (əvvəlcə pulsuz güllələr işlənir), ölüm və MIA-da itir (GDD §7.1) | Sahibin playtest-i: güllələr tez bitirdi. Əlavə sursat almadan eyni marşrutlar köhnə versiya ilə tam eyni nəticə verdi. +60 güllə ilə avtomat 120 əvəzinə 180 atəş açdı. Düşərgə → raid → çıxış → anbar və MIA axını real düymələrlə yoxlandı |
 | v0.1.1 | Swarmling sürəti 235 → 205 (EASY dalğa və adi swarmling-lər) | Sahibin playtest-i: EASY yaratıqlar çox sürətli idi. Eyni marşrut köhnə və yeni versiyada: dayanan oyunçuya çatma vaxtı 3,8 → 4,3 san; 200 px-dən qaçışla (Shift) uzaqlaşanda 6 saniyədə aradakı məsafə 199 → 206 əvəzinə 200 → 354 px oldu; adi addımla qaçanda alınan zərər 76 → 44. Swarmling-lər hələ də adi addımdan sürətlidir |
