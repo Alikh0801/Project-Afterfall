@@ -417,6 +417,8 @@ Yuxarıda göstərilən UE5 miqyası oyun hazırlamaqda təcrübəsi olmayan bir
 ### Növbəti build — UE5 sandbox, öyrənmə planı Modul 1–3 **[Təsdiq]** (D-29)
 Prototip əsas dövrün yuxarıdan görünüşdə işlədiyini göstərdi. Növbəti build eyni dövrü third-person 3D-də yoxlayır: Dead City məhəlləsinin greybox-u, loot, 2 çıxış, raid taymeri, səs hadisələri, çağırışçı, təhlükə göstəricisi və EASY / NORMAL / HARD dalğaları. Tapşırıqlar [UE5_LEARNING_PLAN.md](UE5_LEARNING_PLAN.md)-dədir. Sığorta və baza Modul 4-də, multiplayer Modul 7-də gəlir. Prototipdəki **[Təklif]** və **[Balans]** bəndləri UE5-də yenidən sınanır, rəqəmlər üçün başlanğıc `prototype/src/config.js`-dir.
 
+**Greybox məhəllə planı [Təsdiq] (D-30):** 80×60 m, əsas küçə boyunca 4 bina: yaşayış binası, xaraba ev, mağaza/anbar və ən qiymətli loot-un olduğu Laboratoriya. Laboratoriyadan iki yol var: yaxın Kanalizasiya lyuku dar keçiddən, uzaq Metro girişi isə açıq küçə ilə (pillar 1). **[Balans]:** binaların ölçüləri və aralarındakı məsafələr Play ilə yoxlanıb dəyişəcək.
+
 ---
 
 ## Dəyişiklik tarixçəsi
@@ -434,3 +436,4 @@ Prototip əsas dövrün yuxarıdan görünüşdə işlədiyini göstərdi. Növb
 | v0.3.5 | Prototip v0.2.1: playtest düzəlişləri (çağırışçının mühafizəsi və dərhal çağırışı, daha çox yadplanetli və rəqib squad, göstərici yalnız oyunçu ilə bağlı çağırışçını göstərir) |
 | v0.3.6 | Təhlükə səs kəsiləndə azalmır (D-28); Q-06-nın yalnız çağırışçının ölümü ilə bağlı hissəsi açıq qalır |
 | v0.3.7 | UE5-ə keçid (D-29): 2D prototip v0.2.1-də dayandırıldı; növbəti build öyrənmə planının Modul 1–3-üdür |
+| v0.3.8 | Greybox məhəllə planı (D-30) |

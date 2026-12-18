@@ -63,6 +63,18 @@
 **Afterfall tapşırığı** (pillar 1):
 - [ ] Dead City-dən kiçik bir məhəllənin greybox-u: 3–4 bina, küçələr, dar keçidlər.
   - Gedişat: xəritə `Content/Afterfall/Maps/Lvl_DeadCity_Block01` (Basic). Yer: kub `Ground`, Location `0, 0, -5`, Scale `80, 60, 0.1` (80×60 m, üst səthi Z=0). PlayerStart `-3500, 0, 100`. Play işləyir. Qayda: hər bina bir kubdur, Scale metrlə ölçüdür.
+  - Plan (D-30). Yer X üzrə -4000…4000, Y üzrə -3000…3000; əsas küçə Y -500…500. Kubun mərkəzi ortasındadır, ona görə Location Z = hündürlüyün yarısı (sm).
+
+    | Obyekt | Location | Scale (m) |
+    |---|---|---|
+    | A — yaşayış binası | -1500, -1450, 600 | 20, 15, 12 |
+    | D — xaraba ev | 2000, -1200, 250 | 10, 10, 5 |
+    | B — mağaza/anbar | 250, 1300, 300 | 25, 12, 6 |
+    | C — Laboratoriya | 2550, 1450, 400 | 15, 15, 8 |
+    | M — Metro girişi (çıxış) | 3500, -2500 | — |
+    | K — Kanalizasiya lyuku (çıxış) | 3600, 2600 | — |
+
+    B (X 1500-ə qədər) ilə C (X 1800-dən) arasında 3 m dar keçid qalır.
 - [ ] 2 çıxış nöqtəsinin yeri (hələlik sadə işarə).
 - [ ] Loot qoyulacaq 8–10 nöqtə.
 
