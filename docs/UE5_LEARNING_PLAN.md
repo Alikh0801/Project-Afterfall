@@ -76,6 +76,8 @@
 
     B (X 1500-ə qədər) ilə C (X 1800-dən) arasında 3 m dar keçid qalır.
   - MCP qurulumu (D-31, 2026-12-18): sandbox OneDrive-dan `C:\UnrealProjects\AfterfallSandbox`-a köçürüldü. **Unreal MCP** (ModelContextProtocol) və **All Toolsets** plugin-ləri aktivdir. Server editorla avtomatik başlayır (port 8000, `/mcp`). `.mcp.json` `ModelContextProtocol.GenerateClientConfig ClaudeCode` ilə `.uproject`-in yanında yaradılıb. Editor Startup Map və Game Default Map: `Lvl_DeadCity_Block01`; şablonun `Lvl_ThirdPerson` xəritəsi silinib (ThirdPerson qovluğunun qalanı personaj üçün lazımdır).
+  - UE EULA (Section 6(e)): plugin vasitəsilə göndərilən məlumat model təlimində istifadə olunmamalıdır. Sahibə tövsiyə olunub: Claude-da **Settings → Privacy** bölməsində model təlimi üçün məlumat paylaşımını söndürmək.
+  - Lokal sessiya sandbox qovluğunda açılır (`.mcp.json` oradadır). Repo `C:\UnrealProjects\Project-Afterfall`-a klonlanır, sandbox-dakı `CLAUDE.md` isə `@../Project-Afterfall/CLAUDE.md` ilə layihə qaydalarını idxal edir. Belə olanda hər yeni sessiya onları özü oxuyur.
   - Növbəti iş: lokal sessiya D-30 cədvəlindəki binaları MCP ilə qoyur, sahib Play ilə yoxlayır.
 - [ ] 2 çıxış nöqtəsinin yeri (hələlik sadə işarə).
 - [ ] Loot qoyulacaq 8–10 nöqtə.
