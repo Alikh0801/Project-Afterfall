@@ -16,6 +16,7 @@ Third-person multiplayer extraction looter shooter (sci-fi survival / horror). *
 2. `docs/DECISIONS.md` — nə artıq qərarlaşdırılıb.
 3. `docs/GDD.md` — sistemlərin təfərrüatı.
 4. `docs/OPEN_QUESTIONS.md` — açıq suallar və risklər.
+5. `docs/UE5_LEARNING_PLAN.md` — sahibin Unreal öyrənmə planı və irəliləyişi.
 
 Hər dəyişiklikdən əvvəl `GAME_BRIEF.md`-ni oxu və dəyişikliyin hansı pillar-a xidmət etdiyini bir sətirlə de. Heç birinə xidmət etmirsə, bunu açıq de və iki yol təklif et: ideyanı park etmək və ya pillar-ı şüurlu şəkildə dəyişmək. Pillar-ı heç vaxt səssizcə dəyişmə.
 
@@ -36,7 +37,7 @@ Hər dəyişiklikdən əvvəl `GAME_BRIEF.md`-ni oxu və dəyişikliyin hansı p
 ## Texniki status
 
 - Platforma: PC (D-24).
-- Mühərrik: Unreal Engine 5 — **təklif**, təsdiqlənməyib.
+- Mühərrik: Unreal Engine 5 (D-26). Sahibin öyrənmə yolu və irəliləyişi: `docs/UE5_LEARNING_PLAN.md`. Hansı modulda olduğunu oradakı işarələrdən yoxla və izahları ona uyğun ver.
 - Növbəti build (D-23): `prototype/` qovluğunda 2D brauzer prototipi. UE5-dən əvvəl əsas dövrü (səs → çağırışçı → dalğalar → extraction) yoxlayır. Tapşırıqlar `GAME_BRIEF.md`-dədir.
 - UE layihəsi əlavə olunanda `unreal/` qovluğunda olacaq. Onda `.uasset` və `.umap` üçün Git LFS və Unreal-a uyğun `.gitignore` lazım olacaq.
 

@@ -40,7 +40,7 @@ Yeraltında yaşayan insanlığın sağ qalmaq üçün yadplanetlilərin işğal
 | Ticarət | Player Market + Direct Trade | [Təsdiq] |
 | Alien Ecosystem | Hybrid (daimi ərazilər + dinamik yayılma) | [Təsdiq] |
 | Səs sistemi | Alien Reinforcement & Threat Escalation | [Təsdiq] |
-| Mühərrik | Unreal Engine 5 | [Təklif] |
+| Mühərrik | Unreal Engine 5 | [Təsdiq] |
 | Platforma | PC | [Təsdiq] |
 | Layihənin məqsədi | İdeyanı mümkün qədər reallaşdırmaq | [Təsdiq] |
 
@@ -346,11 +346,11 @@ Common → Uncommon → Rare → Biological → Legendary (unikal artefaktlar).
 
 ---
 
-## 14. Texniki istiqamət **[Təklif]**
+## 14. Texniki istiqamət
 
-**Mühərrik:** Unreal Engine 5 — realistik 3D, third-person, böyük mühitlər və daxili multiplayer imkanları. Prototipin bir hissəsi Blueprints ilə qurula bilər. Alternativ: Unity.
+**Mühərrik [Təsdiq] (D-26):** Unreal Engine 5 — realistik 3D, third-person, böyük mühitlər və daxili multiplayer imkanları. Prototipin bir hissəsi Blueprints ilə qurula bilər. Səs mexanikası üçün daxili AI Perception (Hearing) sistemi var. Öyrənmə yolu: [UE5_LEARNING_PLAN.md](UE5_LEARNING_PLAN.md).
 
-**Multiplayer arxitekturası:**
+**Multiplayer arxitekturası [Təklif]:**
 - Dedicated serverlər.
 - Server-authoritative gameplay: loot, damage, inventar və extraction-u server təsdiqləyir.
 - Persistent database: inventar, baza və inkişaf məlumatları.
@@ -400,3 +400,4 @@ Yuxarıda göstərilən UE5 miqyası oyun hazırlamaqda təcrübəsi olmayan bir
 | v0.3 (repo) | Sənəd repoya köçürüldü; hər bənd [Təsdiq] / [Təklif] / [Balans] ilə işarələndi |
 | v0.3.1 | `GAME_BRIEF.md` təsdiqləndi: üç pillar (D-22) və növbəti build — 2D brauzer prototipi (D-23) |
 | v0.3.2 | Platforma: PC (D-24); layihənin məqsədi: ideyanı mümkün qədər reallaşdırmaq (D-25) |
+| v0.3.3 | Mühərrik: Unreal Engine 5 (D-26) |

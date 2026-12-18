@@ -1,0 +1,159 @@
+# Unreal Engine 5 öyrənmə planı — Project: Afterfall
+
+**Status:** [Təklif] — sahib irəlilədikcə yenilənir.
+**Son yenilənmə:** 2026-12-18
+**Kimin üçün:** Unity ilə qısa təcrübəsi olan, Unreal Engine və game development təcrübəsi olmayan layihə sahibi.
+
+## Necə işləyir
+
+- **Hər modul Afterfall-un bir hissəsini qurur.** Abstrakt nümunələrlə vaxt itirmirik: Modul 3-ün sonunda çağırışçı yadplanetli artıq Unreal-da işləyəcək.
+- **Öyrənmə üçün ayrıca "sandbox" layihəsi.** Səhv etməkdən qorxmadan sınaqlar aparmaq üçündür və repoya düşmür. Əsl Afterfall layihəsi Modul 7-dən sonra `unreal/` qovluğunda təmiz şəkildə yaradılır.
+- **Tələsmək lazım deyil.** Hər modulun sonunda "Hazırdır, əgər..." testi var. Onu keçməmiş növbəti modula keçmə.
+- **İrəliləyiş:** bitən tapşırığı `[x]` ilə işarələ. Claude növbəti sessiyada buradan davam edəcək.
+
+## Unity → Unreal lüğəti
+
+| Unity | Unreal Engine |
+|---|---|
+| Scene | Level / Map |
+| GameObject | Actor |
+| Component | Component (Actor Component, Scene Component) |
+| Prefab | Blueprint Class |
+| MonoBehaviour skripti | Blueprint və ya C++ class |
+| `Start()` | `BeginPlay` |
+| `Update()` | `Tick` |
+| Hierarchy | Outliner |
+| Inspector | Details paneli |
+| Project pəncərəsi | Content Browser |
+| ScriptableObject | Data Asset / Data Table |
+| Animator Controller | Animation Blueprint |
+| NavMesh | Nav Mesh Bounds Volume |
+| Coroutine | Timer, `Delay` node |
+| C# | Blueprint (vizual) və C++ |
+
+---
+
+## Modul 0 — Hazırlıq
+
+**Öyrən:** Epic Games Launcher, layihə şablonları, editorun əsas pəncərələri.
+
+- [ ] Kompüterin Epic-in rəsmi tələblərinə ("Hardware and Software Specifications" səhifəsi) cavab verdiyini yoxla. Təxminən: 32 GB RAM, 8 GB yaddaşlı DirectX 12 videokart, 4 nüvəli prosessor, SSD-də 100 GB-dan çox boş yer.
+- [ ] Epic Games Launcher-i və Unreal Engine 5-in ən son stabil versiyasını quraşdır.
+- [ ] Sandbox layihəsi yarat: **Games → Third Person**, **Blueprint**, Starter Content ilə.
+- [ ] (İstəyə görə) Epic Developer Community-də (dev.epicgames.com) rəsmi başlanğıc kursuna bax.
+
+**Hazırdır, əgər:** şablon personajı ilə xəritədə qaçıb tullana bilirsən.
+
+---
+
+## Modul 1 — Editor və greybox səviyyə
+
+**Öyrən:** viewport-da hərəkət, Outliner, Details, Content Browser; Actor və Component; Level; sadə materiallar; işıq (Directional Light, Sky Atmosphere, Lumen); kublarla və ya Modeling Mode ilə greybox.
+
+> **Greybox** — rəngsiz sadə formalarla qurulmuş səviyyə eskizi. Məqsəd gözəllik deyil, oynanış: hara qaçmaq, harada gizlənmək olar.
+
+**Afterfall tapşırığı** (pillar 1):
+- [ ] Dead City-dən kiçik bir məhəllənin greybox-u: 3–4 bina, küçələr, dar keçidlər.
+- [ ] 2 çıxış nöqtəsinin yeri (hələlik sadə işarə).
+- [ ] Loot qoyulacaq 8–10 nöqtə.
+
+**Hazırdır, əgər:** Third Person personajı ilə bu məhəllədə gəzə bilirsən və çıxışların harada olduğu aydındır.
+
+---
+
+## Modul 2 — Blueprint əsasları: loot və extraction
+
+**Öyrən:** Blueprint Class, Event Graph, dəyişənlər, funksiyalar, `BeginPlay`/`Tick`, Overlap hadisələri (Trigger Box), Cast, Timer, sadə UI (UMG Widget).
+
+**Afterfall tapşırığı** (pillar 1):
+- [ ] `BP_LootItem` — personaj yaxınlaşıb düyməni basanda götürülür və siyahıya əlavə olunur.
+- [ ] `BP_ExtractionZone` — içində 10 saniyə qalanda raid uğurla bitir.
+- [ ] HUD: toplanan loot sayı və extraction geri sayımı.
+- [ ] Raid taymeri: vaxt bitəndə çıxa bilməyən oyunçu loot-unu itirir.
+
+**Hazırdır, əgər:** loot toplayıb çıxışa çatırsan və "Extracted" ekranını görürsən.
+
+---
+
+## Modul 3 — Döyüş və AI: çağırışçı
+
+**Öyrən:** Line Trace ilə sadə atəş; `Apply Damage` / `Any Damage` və sağlamlıq; AI Controller; Nav Mesh Bounds Volume; Behavior Tree + Blackboard (və ya daha yeni State Tree); **AI Perception** — Sight və **Hearing**; `Report Noise Event`; `Spawn Actor from Class`.
+
+**Afterfall tapşırığı** (pillar 2 və 3; GDD §8):
+- [ ] Hərəkət və səs: qaçmaq və atəş açmaq səs hadisəsi yaradır, yavaş yerimək isə demək olar ki, səssizdir.
+- [ ] `BP_Swarmer` — sadə, sürətli düşmən: oyunçunu görəndə qovur.
+- [ ] `BP_Caller` — səsi eşidir, səs gələn yerə gedir və dəstək çağırır.
+- [ ] Təhlükə göstəricisi və EASY → NORMAL → HARD dalğaları; HARD-da 2 mini-boss (D-19).
+- [ ] Çağırışçı sağ olduqca dalğalar davam edir, ölən kimi dayanır (D-20).
+
+**Hazırdır, əgər:** atəş açanda raid hiss olunacaq dərəcədə təhlükəli olur, çağırışçını tapıb öldürəndə isə sakitləşir.
+
+---
+
+## Modul 4 — Data, inventar, baza və sığorta
+
+**Öyrən:** Struct, Enum; Data Table və ya Primary Data Asset; Actor Component; SaveGame; `Open Level` ilə səviyyələr arası keçid; Game Instance.
+
+**Afterfall tapşırığı** (pillar 1; GDD §7, §11, §12):
+- [ ] Loot üçün Data Table: ad, qrup, nadirlik, çəki.
+- [ ] `InventoryComponent` — personajın daşıdığı əşyalar.
+- [ ] Ayrıca baza səviyyəsi: Storage — extraction olunan loot orada saxlanılır və oyun bağlananda itmir.
+- [ ] Sığorta: raiddən əvvəl əşyanı işarələmək; ölümdən sonra əşya bazaya qayıdır (D-16, D-17).
+
+**Hazırdır, əgər:** baza → raid → extraction və ya ölüm → baza dövrü əvvəldən axıra qədər işləyir.
+
+---
+
+## Modul 5 — Animasiya, səs və assetlər
+
+**Öyrən:** Skeletal Mesh, Animation Blueprint, Blend Space, retargeting; asset importu (FBX, GLB); Fab-dan pulsuz assetlər; səs: Sound Cue və ya MetaSounds, attenuation (məsafə ilə səsin zəifləməsi).
+
+**Afterfall tapşırığı** (pillar 2 və 3):
+- [ ] Bir yadplanetli üçün placeholder model və hərəkət animasiyası.
+- [ ] Çağırışçının səs siqnalı: oyunçu onu eşidib yerini təxmin edə bilməlidir (GDD §8.2).
+- [ ] Atəş, addım və partlayış səsləri.
+
+**Hazırdır, əgər:** düşmənlər kub deyil, hərəkət edən canlılardır və çağırışçını gözlə görmədən səsindən tapmaq olur.
+
+---
+
+## Modul 6 — C++ əsasları
+
+**Nə vaxt C++:** Blueprint-də dolaşıq və yavaş olan məntiq, multiplayer və performans tələb edən sistemlər üçün. Qalan çox şey Blueprint-də qala bilər.
+
+**Öyrən:** Visual Studio 2022 ("Game development with C++" workload) və ya Rider; C++ class yaratmaq; `UCLASS`, `UPROPERTY`, `UFUNCTION`; class-ı Blueprint-ə açmaq; Live Coding.
+
+**Afterfall tapşırığı:**
+- [ ] `UThreatComponent` (C++) — təhlükə göstəricisi və mərhələ məntiqi; Blueprint-dən istifadə olunur.
+- [ ] `InventoryComponent`-i C++-a köçürmək.
+
+**Hazırdır, əgər:** C++-da yazılmış komponenti Blueprint-də istifadə edə və dəyişdikdən sonra Live Coding ilə yeniləyə bilirsən.
+
+---
+
+## Modul 7 — Multiplayer əsasları
+
+**Öyrən:** server/client modeli və authority (kimin sözü keçir); replicated dəyişənlər, RepNotify; RPC (Server, Client, NetMulticast); GameMode, GameState və PlayerState fərqi; editorda 2 oyunçu ilə test (Listen Server).
+
+**Afterfall tapşırığı** (pillar 2):
+- [ ] Loot götürmə və inventar serverdə təsdiqlənir.
+- [ ] İki oyunçu eyni xəritədə: biri atəş açanda çağırışçı hər ikisi üçün eyni cür reaksiya verir.
+- [ ] Extraction-un nəticəsini server müəyyən edir.
+
+**Hazırdır, əgər:** iki oyunçu eyni raiddə loot uğrunda yarışır və nəticə hər ikisinin ekranında eynidir.
+
+> **Qeyd:** dedicated server build etmək üçün mühərriki mənbə kodundan (source) qurmaq lazımdır. Bu, vertical slice mərhələsinə qalır.
+
+---
+
+## Bundan sonra
+
+- `unreal/` qovluğunda əsl Afterfall layihəsi təmiz şəkildə yaradılır; Git LFS (`.uasset`, `.umap`) və Unreal-a uyğun `.gitignore` qurulur. GitHub-un pulsuz LFS limiti kiçikdir, ona görə böyük assetlər üçün saxlama planı lazım olacaq.
+- GDD §15-dəki vertical slice planlaşdırılır.
+
+## Claude necə kömək edir
+
+- **Hər modulda:** anlayışları sadə dillə izah etmək, addım-addım təlimat vermək, Blueprint məntiqini sözlə və ya sxemlə göstərmək.
+- **Problem olanda:** ekran görüntüsü və ya xəta logu göndər, səbəbi birlikdə tapaq.
+- **C++:** kodu yazmaq və hər sətri izah etmək.
+- **Unreal plugin-i ilə:** PC-ndə Claude Code və `unreal-engine-skills-for-claude-code` qurulandan, layihədə `ModelContextProtocol` və `AllToolsets` plugin-ləri aktivləşdiriləndən sonra Claude editorda actor yerləşdirə, Blueprint yarada və xassələri dəyişə bilər. **Tövsiyə:** Modul 1–2-də hər şeyi əl ilə et ki, editoru öyrənəsən; plugin-i təkrarlanan işlər üçün Modul 3-dən sonra istifadə et.

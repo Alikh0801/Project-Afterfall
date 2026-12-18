@@ -4,7 +4,7 @@ Burada yalnız layihə sahibinin **təsdiqlədiyi** qərarlar var. Hər qərarı
 
 **Qayda:** yeni qərar növbəti nömrə ilə ən aşağıya əlavə olunur. Köhnə qərar silinmir; dəyişərsə, "Əvəz edilib" sütununda yeni qərarın nömrəsi yazılır.
 
-**Mənbə:** D-01…D-21 qərarları ChatGPT ilə aparılmış dizayn sessiyasında (dekabr 2026) verilib və 2026-12-18-də bu repoya köçürülüb. D-22 və D-23 2026-12-18-də `GAME_BRIEF.md` təsdiqlənəndə, D-24 və D-25 isə həmin gün açıq suallara cavab olaraq verilib.
+**Mənbə:** D-01…D-21 qərarları ChatGPT ilə aparılmış dizayn sessiyasında (dekabr 2026) verilib və 2026-12-18-də bu repoya köçürülüb. D-22 və D-23 2026-12-18-də `GAME_BRIEF.md` təsdiqlənəndə, D-24, D-25 və D-26 isə həmin gün açıq suallara cavab olaraq verilib.
 
 | # | Mövzu | Qərar | Rədd edilən variantlar | Əvəz edilib | GDD |
 |---|---|---|---|---|---|
@@ -33,3 +33,4 @@ Burada yalnız layihə sahibinin **təsdiqlədiyi** qərarlar var. Hər qərarı
 | D-23 | Növbəti oynanıla bilən build | `prototype/`-da 2D brauzer prototipi: səs → çağırışçı → dalğalar → extraction dövrünü yoxlayır (xəritə, loot, 2 çıxış, səs və təhlükə göstəricisi, çağırışçı + dalğalar, rəqib bot squad, sığorta qaytarılması) | Birbaşa UE5-də multiplayer prototip (sonraya saxlanıb) | | §15, `GAME_BRIEF.md` |
 | D-24 | Platforma | PC | Konsol, mobil | | §1, `GAME_BRIEF.md` |
 | D-25 | Layihənin məqsədi | İdeyanı mümkün qədər reallaşdırmaq | Kommersiya məqsədi əsas hədəf kimi qoyulmayıb | | §1 |
+| D-26 | Mühərrik | Unreal Engine 5 | Unity (sahibinin onunla qısa təcrübəsi var) | | §14, `GAME_BRIEF.md` |

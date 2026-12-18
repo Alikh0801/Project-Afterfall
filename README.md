@@ -22,6 +22,7 @@ Kosmosdan gələn həşərat və yaratıqlar Yer kürəsini işğal edib, sağ q
 | [docs/GDD.md](docs/GDD.md) | Game Design Document v0.3 — bütün sistemlər |
 | [docs/DECISIONS.md](docs/DECISIONS.md) | Təsdiqlənmiş qərarlar jurnalı |
 | [docs/OPEN_QUESTIONS.md](docs/OPEN_QUESTIONS.md) | Açıq suallar, lore sualları, risklər, park edilmiş ideyalar |
+| [docs/UE5_LEARNING_PLAN.md](docs/UE5_LEARNING_PLAN.md) | Unreal Engine 5 öyrənmə planı: hər modul Afterfall-un bir hissəsini qurur |
 | [CLAUDE.md](CLAUDE.md) | Claude ilə iş üçün layihə konteksti və qaydalar |
 
 ## Repo strukturu
@@ -34,17 +35,18 @@ Kosmosdan gələn həşərat və yaratıqlar Yer kürəsini işğal edib, sağ q
 └── docs/
     ├── GDD.md
     ├── DECISIONS.md
-    └── OPEN_QUESTIONS.md
+    ├── OPEN_QUESTIONS.md
+    └── UE5_LEARNING_PLAN.md
 ```
 
 Gələcəkdə əlavə olunacaq:
 - `prototype/` — növbəti build: mexanikanı yoxlamaq üçün 2D brauzer prototipi;
-- `unreal/` — Unreal Engine layihəsi (mühərrik hələ təsdiqlənməyib).
+- `unreal/` — Unreal Engine 5 layihəsi (öyrənmə planının 7 modulundan sonra yaradılacaq).
 
 ## Növbəti addımlar
 
 1. **Brauzer prototipi** (təsdiqlənib, D-23): səs → çağırışçı → dalğalar → extraction dövrünü oynayaraq yoxlamaq.
-2. Unreal Engine 5 üçün öyrənmə planı (təklif).
+2. Unreal Engine 5 öyrənmə planı: [docs/UE5_LEARNING_PLAN.md](docs/UE5_LEARNING_PLAN.md).
 3. Lore & Worldbuilding sənədi (təklif).
 
 ## İş qaydası
