@@ -1,0 +1,1099 @@
+// Raid simulation: player, rival squad, aliens, noise and the callers' waves. Nothing here draws.
+(function () {
+  'use strict';
+  const U = AF.U;
+  const C = AF.CONFIG;
+
+  const LOOT = [
+    { name: 'Mis kabel', cat: 'Material', value: 40, tier: 1 },
+    { name: 'Batareya', cat: 'Material', value: 60, tier: 1 },
+    { name: 'Elektron plata', cat: 'Material', value: 90, tier: 2 },
+    { name: 'Sursat qutusu', cat: 'Hərbi', value: 70, tier: 1 },
+    { name: 'Silah hissəsi', cat: 'Hərbi', value: 120, tier: 2 },
+    { name: 'Taktiki ratsiya', cat: 'Hərbi', value: 160, tier: 2 },
+    { name: 'Yadplanetli toxuması', cat: 'Yadplanetli', value: 150, tier: 2 },
+    { name: 'Spor kapsulu', cat: 'Yadplanetli', value: 210, tier: 3 },
+    { name: 'Enerji nüvəsi', cat: 'Yadplanetli', value: 260, tier: 3 },
+    { name: 'Naməlum cihaz', cat: 'Yadplanetli', value: 320, tier: 3 },
+    { name: 'Qızıl saat', cat: 'Dəyərli', value: 140, tier: 2 },
+    { name: 'Məlumat diski', cat: 'Dəyərli', value: 180, tier: 2 },
+    { name: 'Hərbi sənədlər', cat: 'Dəyərli', value: 220, tier: 3 },
+  ];
+  AF.LOOT = LOOT;
+
+  const stageOf = (threat) => (threat >= C.threat.hardAt ? 'HARD' : threat >= C.threat.normalAt ? 'NORMAL' : 'EASY');
+  AF.stageOf = stageOf;
+  const STAGE_RANK = { EASY: 1, NORMAL: 2, HARD: 3 };
+
+  const NOISE_NAMES = { shot: 'atəş', sprint: 'qaçış', walk: 'addım', sneak: 'ehtiyatlı addım', search: 'axtarış', heal: 'müalicə' };
+  const KIND_NAMES = { swarmling: 'Swarmling', stalker: 'Stalker', brute: 'Brute', caller: 'Çağırışçı' };
+  AF.KIND_NAMES = KIND_NAMES;
+
+  const itemsValue = (items) => items.reduce((s, it) => s + (it.gear ? 0 : it.value), 0);
+  AF.itemsValue = itemsValue;
+
+  AF.Game = function (opts) {
+    opts = opts || {};
+    const g = this;
+    const seed = opts.seed >>> 0 || 1;
+    const rng = U.rng(seed);
+    const map = AF.buildMap();
+    const nav = new AF.Nav(map, C.world.cell, 10);
+    let nextId = 1;
+
+    const aliens = [], rivals = [], containers = [];
+    const stats = {
+      shots: 0,
+      hits: 0,
+      kills: { swarmling: 0, stalker: 0, brute: 0, caller: 0, rival: 0 },
+      waves: { EASY: 0, NORMAL: 0, HARD: 0 },
+      wavesNearPlayer: 0,
+      damageTaken: 0,
+      loudest: 0,
+      searched: 0,
+      maxStage: null,
+      callerAlertedBy: null,
+      firstAlertAt: null,
+    };
+    const squad = { hostile: false, rolled: false, spaceT: 0, extracting: false, zone: null };
+
+    Object.assign(g, {
+      seed, rng, map, nav, aliens, rivals, containers, stats, squad,
+      time: 0,
+      timeLeft: C.raidSeconds,
+      phase: 'play', // play -> (ff: player dead, raid runs on) -> done
+      noises: [],
+      tracers: [],
+      decals: [],
+      messages: [],
+      timeline: [],
+      fx: { shake: 0, flash: 0, hit: 0 },
+      prompt: null,
+      results: null,
+      pathBudget: 0,
+    });
+
+    // ---------- helpers ----------
+    const active = (e) => e.alive && !e.extracted;
+    const dist = (a, b) => U.dist(a.x, a.y, b.x, b.y);
+    function msg(text, tone) {
+      g.messages.push({ text, tone: tone || 'info', t: 0, life: 4.5 });
+      if (g.messages.length > 6) g.messages.shift();
+    }
+    function log(text) {
+      g.timeline.push({ t: g.time, text });
+    }
+    function makeItem(name, cat, value, extra) {
+      return Object.assign({ id: nextId++, name, cat, value, gear: null, insured: false, extractedBy: null }, extra || {});
+    }
+    function rollItems(tier) {
+      const n = 1 + (rng.next() < 0.2 + 0.2 * tier ? 1 : 0);
+      const out = [];
+      for (let k = 0; k < n; k++) {
+        let total = 0;
+        const ws = LOOT.map((it) => {
+          const w = it.tier === tier ? 3 : it.tier < tier ? 1.5 : it.tier === tier + 1 ? 0.6 : 0.15;
+          total += w;
+          return w;
+        });
+        let r = rng.next() * total, pick = LOOT[0];
+        for (let i = 0; i < LOOT.length; i++) {
+          r -= ws[i];
+          if (r <= 0) {
+            pick = LOOT[i];
+            break;
+          }
+        }
+        out.push(makeItem(pick.name, pick.cat, pick.value));
+      }
+      return out;
+    }
+    function addContainer(kind, x, y, w, h, items, label) {
+      const c = { id: nextId++, kind, x, y, w, h, items, searched: false, claim: null, label };
+      containers.push(c);
+      return c;
+    }
+    function dropBag(x, y, items, kind, label) {
+      return addContainer(kind, x - 11, y - 9, 22, 18, items, label);
+    }
+    const cx = (c) => c.x + c.w / 2, cy = (c) => c.y + c.h / 2;
+
+    function canSee(o, t, range) {
+      if (t === g.player && t.mode === 'sneak') range *= C.player.sneakSightFactor;
+      if (U.dist2(o.x, o.y, t.x, t.y) > range * range) return false;
+      return map.los(o.x, o.y, t.x, t.y);
+    }
+    function nearestVisibleHuman(o, range) {
+      let best = null, bd = Infinity;
+      const p = g.player;
+      if (p.alive && canSee(o, p, range)) {
+        best = p;
+        bd = dist(o, p);
+      }
+      for (const r of rivals) {
+        if (!active(r)) continue;
+        const d = dist(o, r);
+        if (d < bd && canSee(o, r, range)) {
+          best = r;
+          bd = d;
+        }
+      }
+      return best;
+    }
+
+    // ---------- movement ----------
+    function navTo(e, x, y, force) {
+      if (!force && e.goal && Math.abs(e.goal.x - x) + Math.abs(e.goal.y - y) < 48 && e.path && e.path.length && e.repathT > 0) return;
+      e.goal = { x, y };
+      if (map.clearMove(e.x, e.y, x, y)) {
+        e.path = [{ x, y }];
+        e.repathT = 1;
+        return;
+      }
+      if (g.pathBudget <= 0) {
+        e.repathT = 0;
+        return;
+      }
+      g.pathBudget--;
+      e.path = nav.findPath(e.x, e.y, x, y) || [];
+      e.repathT = 1.2 + rng.next() * 0.4;
+    }
+    function followPath(e, speed, dt) {
+      const path = e.path;
+      if (!path || !path.length) return true;
+      const wp = path[0];
+      const dx = wp.x - e.x, dy = wp.y - e.y, d = Math.hypot(dx, dy), step = speed * dt;
+      if (d <= Math.max(step, 3)) {
+        e.x = wp.x;
+        e.y = wp.y;
+        path.shift();
+      } else {
+        e.x += (dx / d) * step;
+        e.y += (dy / d) * step;
+        e.face = Math.atan2(dy, dx);
+      }
+      map.collide(e);
+      return path.length === 0;
+    }
+    // If an agent has been pushing into a corner, drop its path so it plans again.
+    function checkStuck(e) {
+      if (e.path && e.path.length) {
+        if (U.dist(e.x, e.y, e.lastX, e.lastY) < 2) e.stuck = (e.stuck || 0) + 1;
+        else e.stuck = 0;
+        if (e.stuck >= 4) {
+          e.stuck = 0;
+          const goal = e.goal;
+          e.path = null;
+          e.repathT = 0;
+          e.x += rng.range(-4, 4);
+          e.y += rng.range(-4, 4);
+          map.collide(e);
+          if (goal) navTo(e, goal.x, goal.y, true);
+        }
+      }
+      e.lastX = e.x;
+      e.lastY = e.y;
+    }
+    function awayPoint(e, from, len) {
+      const a = Math.atan2(e.y - from.y, e.x - from.x) + rng.range(-0.5, 0.5);
+      return nav.freePoint(U.clamp(e.x + Math.cos(a) * len, 60, map.w - 60), U.clamp(e.y + Math.sin(a) * len, 60, map.h - 60));
+    }
+
+    // ---------- noise (GDD 8.1) ----------
+    function noise(x, y, r, kind, src) {
+      const team = src ? src.team : 'world';
+      g.noises.push({ x, y, r, t: 0, life: kind === 'shot' ? 0.55 : 0.7, kind, team });
+      const p = g.player;
+      if (src === p) {
+        p.noiseLevel = Math.max(p.noiseLevel, r);
+        if (r > stats.loudest) stats.loudest = r;
+      }
+      if (team !== 'player' && team !== 'rival') return;
+      for (const a of aliens) {
+        if (!a.alive) continue;
+        const d = U.dist(x, y, a.x, a.y);
+        const hr = a.kind === 'caller' ? r * C.threat.hearMultiplier : r;
+        if (d > hr) continue;
+        // Walls muffle sound: beyond 60% of the radius, a listener needs a clear line.
+        if (d > hr * 0.6 && !map.los(x, y, a.x, a.y)) continue;
+        if (a.kind === 'caller') callerHear(a, x, y, kind, src);
+        else if (a.state !== 'chase') investigate(a, x, y);
+      }
+    }
+    g.noise = noise;
+
+    // ---------- callers and waves (GDD 8.2-8.4) ----------
+    function callerHear(c, x, y, kind, src) {
+      c.zone = { x, y };
+      c.zoneTeam = src.team;
+      c.threat = Math.min(100, c.threat + (C.threat.add[kind] || 0));
+      if (!c.alert) {
+        c.alert = true;
+        c.callT = C.threat.firstCallDelay;
+        c.repoT = 0;
+        if (stats.firstAlertAt === null) stats.firstAlertAt = g.time;
+        if (src === g.player) {
+          stats.callerAlertedBy = stats.callerAlertedBy || 'player';
+          msg('Çağırışçı səni eşitdi (' + NOISE_NAMES[kind] + ')', 'caller');
+          log('Çağırışçı oyunçunu eşitdi: ' + NOISE_NAMES[kind]);
+        } else {
+          stats.callerAlertedBy = stats.callerAlertedBy || 'rival';
+          log('Çağırışçı rəqib squad-ı eşitdi: ' + NOISE_NAMES[kind]);
+        }
+      }
+      setStage(c);
+    }
+    function setStage(c) {
+      const s = stageOf(c.threat);
+      if (s === c.stage) return;
+      c.stage = s;
+      if (!stats.maxStage || STAGE_RANK[s] > STAGE_RANK[stats.maxStage]) stats.maxStage = s;
+      if (s !== 'EASY') {
+        msg('Təhlükə yüksəldi: ' + s, s === 'HARD' ? 'danger' : 'warn');
+        log('Təhlükə ' + s + ' oldu');
+      }
+    }
+    function pickHive(c) {
+      const p = g.player;
+      const focus = p.alive ? p : c.zone || c;
+      let best = null, bd = Infinity, far = null, fd = -1;
+      for (const h of map.hives) {
+        const dp = U.dist(h.x, h.y, focus.x, focus.y);
+        const dc = U.dist(h.x, h.y, c.x, c.y);
+        if (dp >= C.threat.minSpawnDistance && dc < bd) {
+          best = h;
+          bd = dc;
+        }
+        if (dp > fd) {
+          far = h;
+          fd = dp;
+        }
+      }
+      return best || far;
+    }
+    function callWave(c) {
+      const W = C.waves, stage = c.stage;
+      const mine = aliens.filter((a) => a.alive && a.owner === c);
+      let room = C.threat.maxAlivePerCaller - mine.filter((a) => a.kind !== 'brute').length;
+      const hive = pickHive(c);
+      const spawned = [];
+      const spawn = (kind, n) => {
+        for (let i = 0; i < n && (room > 0 || kind === 'brute'); i++, room--) {
+          const a = spawnAlien(kind, hive.x + rng.range(-30, 30), hive.y + rng.range(-30, 30), { summoned: true, owner: c });
+          spawned.push(a);
+        }
+      };
+      if (stage === 'EASY') {
+        spawn('swarmling', Math.min(W.EASY.swarmlingMax, W.EASY.swarmlingBase + W.EASY.swarmlingGrowth * c.waveN.EASY));
+      } else if (stage === 'NORMAL') {
+        spawn('stalker', W.NORMAL.stalkers);
+        spawn('swarmling', W.NORMAL.swarmlings);
+      } else {
+        const brutes = mine.filter((a) => a.kind === 'brute').length;
+        spawn('brute', Math.max(0, W.HARD.brutes - brutes));
+        spawn('stalker', W.HARD.escortStalkers);
+      }
+      c.waveN[stage]++;
+      stats.waves[stage]++;
+      g.noises.push({ x: c.x, y: c.y, r: 1100, t: 0, life: 1.6, kind: 'call', team: 'alien' });
+      g.lastCall = { x: c.x, y: c.y, t: g.time };
+      // Everything this caller has summoned converges on the latest noise.
+      for (const a of aliens) if (a.alive && a.owner === c && a.state !== 'chase') investigate(a, c.zone.x, c.zone.y);
+      const p = g.player;
+      const near = p.alive && c.zoneTeam === 'player';
+      if (near) stats.wavesNearPlayer++;
+      const counts = {};
+      for (const a of spawned) counts[a.kind] = (counts[a.kind] || 0) + 1;
+      if (!spawned.length) {
+        log(stage + ' çağırış: limit dolub, yeni yadplanetli gəlmədi');
+        return;
+      }
+      const what = Object.keys(counts).map((k) => counts[k] + ' ' + KIND_NAMES[k]).join(', ');
+      const text = stage + ' dalğa: ' + what;
+      const heard = !p.alive || U.dist(p.x, p.y, c.zone.x, c.zone.y) < 1500;
+      if (near || heard) msg((near ? '' : 'Uzaqda — ') + text, stage === 'HARD' ? 'danger' : stage === 'NORMAL' ? 'warn' : 'caller');
+      log(text + (near ? '' : ' (rəqiblərə)'));
+    }
+
+    function spawnAlien(kind, x, y, extra) {
+      const s = C.aliens[kind];
+      const p = nav.freePoint(x, y);
+      const a = Object.assign(
+        {
+          id: nextId++, kind, team: 'alien', x: p.x, y: p.y, radius: s.radius, hp: s.hp, maxHp: s.hp, alive: true,
+          state: 'wander', target: null, path: null, goal: null, repathT: 0, thinkT: rng.next() * 0.2, attackT: 0,
+          home: { x: p.x, y: p.y }, summoned: false, owner: null, hitT: 0, face: rng.range(-Math.PI, Math.PI), waitT: rng.range(0, 2),
+          lastX: p.x, lastY: p.y,
+        },
+        extra || {}
+      );
+      aliens.push(a);
+      return a;
+    }
+    function investigate(a, x, y) {
+      a.state = 'investigate';
+      a.target = null;
+      navTo(a, x + rng.range(-50, 50), y + rng.range(-50, 50), true);
+    }
+
+    function updateCaller(c, dt) {
+      const S = C.aliens.caller;
+      c.thinkT -= dt;
+      c.repathT -= dt;
+      if (c.thinkT <= 0) {
+        c.thinkT = 0.25;
+        checkStuck(c);
+        const h = nearestVisibleHuman(c, S.fleeDistance);
+        if (h) {
+          const p = awayPoint(c, h, 320);
+          navTo(c, p.x, p.y, true);
+          c.fleeT = 1.5;
+        } else if ((c.fleeT || 0) > 0) {
+          c.fleeT -= 0.25;
+        } else if (c.alert) {
+          c.repoT -= 0.25;
+          const dz = U.dist(c.x, c.y, c.zone.x, c.zone.y);
+          if (c.repoT <= 0 || dz < S.keepDistance - 100 || dz > S.keepDistance + 260) {
+            const a = Math.atan2(c.y - c.zone.y, c.x - c.zone.x) + rng.range(-0.9, 0.9);
+            const p = nav.freePoint(U.clamp(c.zone.x + Math.cos(a) * S.keepDistance, 60, map.w - 60), U.clamp(c.zone.y + Math.sin(a) * S.keepDistance, 60, map.h - 60));
+            navTo(c, p.x, p.y, true);
+            c.repoT = 6;
+          }
+        } else if (!c.path || !c.path.length) {
+          c.waitT -= 0.25;
+          if (c.waitT <= 0) {
+            navTo(c, c.home.x + rng.range(-140, 140), c.home.y + rng.range(-140, 140), true);
+            c.waitT = rng.range(2, 4);
+          }
+        }
+      }
+      if (c.alert) {
+        c.threat = U.clamp(c.threat + (C.threat.perSecondAlert - C.threat.decayPerSecond) * dt, 0, 100);
+        setStage(c);
+        c.callT -= dt;
+        if (c.callT <= 0) {
+          callWave(c);
+          c.callT = C.threat.callInterval[c.stage];
+        }
+      }
+      const speed = S.speed * ((c.fleeT || 0) > 0 ? 1.3 : c.alert ? 1 : 0.45);
+      followPath(c, speed, dt);
+    }
+
+    function updateAlien(a, dt) {
+      const S = C.aliens[a.kind];
+      a.attackT -= dt;
+      a.thinkT -= dt;
+      a.repathT -= dt;
+      if (a.hitT > 0) a.hitT -= dt;
+      if (a.thinkT <= 0) {
+        a.thinkT = 0.2 + rng.next() * 0.05;
+        checkStuck(a);
+        const seen = nearestVisibleHuman(a, S.sight);
+        const t = a.target && active(a.target) ? a.target : null;
+        if (seen) {
+          a.target = seen;
+          a.state = 'chase';
+          a.lastSeen = { x: seen.x, y: seen.y };
+          a.lostT = 0;
+        } else if (a.state === 'chase') {
+          if (t && dist(a, t) < 60) a.lastSeen = { x: t.x, y: t.y };
+          else {
+            a.lostT += 0.2;
+            if (!t || a.lostT > 3.5) investigate(a, a.lastSeen.x, a.lastSeen.y);
+          }
+        }
+        if (a.state === 'chase') {
+          const tg = a.target && active(a.target) ? a.target : a.lastSeen;
+          if (map.clearMove(a.x, a.y, tg.x, tg.y)) {
+            a.direct = true;
+            a.path = [{ x: tg.x, y: tg.y }];
+          } else {
+            a.direct = false;
+            navTo(a, tg.x, tg.y);
+          }
+        } else if (a.state === 'investigate') {
+          if (!a.path || !a.path.length) {
+            a.state = 'linger';
+            a.waitT = rng.range(2, 4);
+            if (a.summoned) a.home = { x: a.x, y: a.y };
+          }
+        } else if (!a.path || !a.path.length) {
+          a.waitT -= 0.2;
+          if (a.waitT <= 0) {
+            const r = a.state === 'linger' ? 120 : 220;
+            a.state = 'wander';
+            navTo(a, a.home.x + rng.range(-r, r), a.home.y + rng.range(-r, r), true);
+            a.waitT = rng.range(1.5, 4);
+          }
+        }
+      }
+      if (a.state === 'chase' && a.target && active(a.target)) {
+        const tg = a.target;
+        if (a.direct) a.path = [{ x: tg.x, y: tg.y }];
+        const reach = a.radius + tg.radius + 6;
+        if (U.dist2(a.x, a.y, tg.x, tg.y) < reach * reach) {
+          a.face = Math.atan2(tg.y - a.y, tg.x - a.x);
+          if (a.attackT <= 0) {
+            a.attackT = S.attackDelay;
+            a.lunge = 0.15;
+            damage(tg, S.damage, a);
+          }
+          return;
+        }
+      }
+      if (a.lunge > 0) a.lunge -= dt;
+      const mul = a.state === 'wander' || a.state === 'linger' ? 0.4 : a.state === 'investigate' ? 0.8 : 1;
+      followPath(a, S.speed * mul, dt);
+    }
+
+    function separate() {
+      const n = aliens.length;
+      for (let i = 0; i < n; i++) {
+        const a = aliens[i];
+        if (!a.alive) continue;
+        for (let j = i + 1; j < n; j++) {
+          const b = aliens[j];
+          if (!b.alive) continue;
+          const min = a.radius + b.radius;
+          const dx = b.x - a.x, dy = b.y - a.y;
+          if (dx > min || dx < -min || dy > min || dy < -min) continue;
+          const d2 = dx * dx + dy * dy;
+          if (d2 >= min * min || d2 < 1e-6) continue;
+          const d = Math.sqrt(d2), push = (min - d) / d;
+          const wa = b.radius / min, wb = a.radius / min;
+          a.x -= dx * push * wa;
+          a.y -= dy * push * wa;
+          b.x += dx * push * wb;
+          b.y += dy * push * wb;
+          a.pushed = b.pushed = true;
+        }
+        // Aliens do not stand inside humans.
+        for (const h of humans) {
+          if (!active(h)) continue;
+          const min = a.radius + h.radius;
+          const dx = a.x - h.x, dy = a.y - h.y, d2 = dx * dx + dy * dy;
+          if (d2 < min * min && d2 > 1e-6) {
+            const d = Math.sqrt(d2);
+            a.x = h.x + (dx / d) * min;
+            a.y = h.y + (dy / d) * min;
+            a.pushed = true;
+          }
+        }
+      }
+      for (const a of aliens) {
+        if (a.pushed) {
+          a.pushed = false;
+          map.collide(a);
+        }
+      }
+    }
+
+    // ---------- combat ----------
+    function fire(src, angle, w, spreadMul) {
+      const a = angle + (rng.next() * 2 - 1) * w.spread * spreadMul;
+      const dx = Math.cos(a), dy = Math.sin(a);
+      const ox = src.x + dx * (src.radius + 3), oy = src.y + dy * (src.radius + 3);
+      let best = map.rayFrac(ox, oy, ox + dx * w.range, oy + dy * w.range) * w.range, hit = null;
+      const test = (e) => {
+        if (!active(e) || e === src || (src.team === 'rival' && e.team === 'rival')) return;
+        const t = U.rayCircle(ox, oy, dx, dy, e.x, e.y, e.radius);
+        if (t >= 0 && t < best) {
+          best = t;
+          hit = e;
+        }
+      };
+      test(g.player);
+      rivals.forEach(test);
+      aliens.forEach(test);
+      g.tracers.push({ x1: ox, y1: oy, x2: ox + dx * best, y2: oy + dy * best, t: 0, team: src.team, hit: !!hit });
+      src.flash = 0.06;
+      noise(src.x, src.y, w.noise, 'shot', src);
+      if (hit) {
+        if (src === g.player) {
+          stats.hits++;
+          g.fx.hit = 0.15;
+        }
+        damage(hit, w.damage, src);
+      }
+    }
+
+    function damage(t, amount, src) {
+      if (!active(t)) return;
+      const p = g.player;
+      if (t === p) {
+        if (p.armor) amount *= 1 - C.player.armorReduction;
+        stats.damageTaken += amount;
+        g.fx.flash = Math.min(1, g.fx.flash + amount / 40);
+        g.fx.shake = Math.min(14, g.fx.shake + amount * 0.4);
+        if (p.search) p.search = null;
+      }
+      t.hp -= amount;
+      t.hitT = 0.12;
+      if (t.team === 'rival' && src === p && !squad.hostile) {
+        squad.hostile = true;
+        squad.rolled = true;
+        msg('Rəqib squad-ı vurdun — indi sənə düşməndir', 'danger');
+        log('Oyunçu rəqibə atəş açdı: squad düşmən oldu');
+      }
+      if (t.team === 'alien' && src && src.team !== 'alien') {
+        if (t.kind === 'caller') {
+          if (!t.alert) callerHear(t, src.x, src.y, 'shot', src);
+        } else {
+          t.target = src;
+          t.state = 'chase';
+          t.lastSeen = { x: src.x, y: src.y };
+          t.lostT = 0;
+        }
+      }
+      if (t.hp <= 0) kill(t, src);
+    }
+
+    function kill(t, src) {
+      t.alive = false;
+      t.hp = 0;
+      const p = g.player;
+      if (t.team === 'alien') {
+        stats.kills[t.kind] += src === p ? 1 : 0;
+        g.decals.push({ x: t.x, y: t.y, r: t.radius * 1.6, color: 'alien', rot: rng.next() * 6.28 });
+        if (t.kind === 'caller') {
+          dropBag(t.x, t.y, [makeItem('Çağırışçı səs vəzisi', 'Yadplanetli', 300)], 'remains', 'Çağırışçı qalığı');
+          const who = src === p ? 'Sən çağırışçını öldürdün' : 'Çağırışçı öldü';
+          msg(who + ' — onun dalğaları dayandı', 'good');
+          log(who + ' (dalğalar dayandı)');
+        } else if (!t.summoned && t.kind === 'stalker' && rng.next() < 0.5) {
+          dropBag(t.x, t.y, [makeItem('Yadplanetli toxuması', 'Yadplanetli', 150)], 'remains', 'Stalker qalığı');
+        } else if (t.summoned && C.threat.summonedDropLoot) {
+          dropBag(t.x, t.y, rollItems(1), 'remains', 'Qalıq');
+        }
+      } else if (t.team === 'rival') {
+        if (src === p) stats.kills.rival++;
+        g.decals.push({ x: t.x, y: t.y, r: 16, color: 'human', rot: rng.next() * 6.28 });
+        dropBag(t.x, t.y, t.items.concat([makeItem('Rəqib silahı', 'Hərbi', 180)]), 'bag', 'Rəqib çantası');
+        t.items = [];
+        if (t.searchC) t.searchC.claim = null;
+        msg(src === p ? 'Rəqibi öldürdün' : 'Rəqib öldü', src === p ? 'good' : 'info');
+        log(src === p ? 'Oyunçu rəqibi öldürdü' : 'Rəqib öldü (' + (src ? src.kind : '?') + ')');
+      } else if (t === p) {
+        g.decals.push({ x: t.x, y: t.y, r: 18, color: 'human', rot: rng.next() * 6.28 });
+        p.carriedAtDeath = p.items.slice();
+        g.playerBag = dropBag(p.x, p.y, p.items.concat(p.gearItems), 'playerBag', 'Sənin çantan');
+        p.items = [];
+        p.search = null;
+        log('Oyunçu öldü (' + (src ? KIND_NAMES[src.kind] || 'rəqib' : '?') + ')');
+        g.killedBy = src ? src.kind : null;
+        msg('Öldün', 'danger');
+        if (!p.gearItems.length || !rivals.some(active)) finish('dead');
+        else g.phase = 'ff';
+      }
+    }
+
+    // ---------- player ----------
+    const ps = map.playerSpawn;
+    const weaponKey = opts.weapon === 'rifle' ? 'rifle' : 'pistol';
+    const PW = C.weapons[weaponKey];
+    const player = {
+      id: nextId++, kind: 'player', team: 'player', x: ps.x, y: ps.y, radius: C.player.radius, hp: C.player.hp, maxHp: C.player.hp,
+      alive: true, armor: !!opts.armor, weaponKey, weapon: PW, ammo: PW.mag, reserve: PW.reserve, fireT: 0, reloadT: 0,
+      aim: -Math.PI / 4, mode: 'walk', moving: false, stepT: 0, medkits: C.player.medkits, healT: 0, search: null,
+      extractT: 0, extractZone: null, items: [], gearItems: [], hitT: 0, noiseLevel: 0, flash: 0,
+    };
+    const insure = opts.insure || {};
+    if (weaponKey === 'rifle') player.gearItems.push(makeItem('Avtomat', 'Təchizat', C.shop.rifle, { gear: 'rifle', insured: !!insure.rifle }));
+    if (player.armor) player.gearItems.push(makeItem('Zireh', 'Təchizat', C.shop.armor, { gear: 'armor', insured: !!insure.armor }));
+    g.player = player;
+
+    function nearestContainer(p) {
+      let best = null, bd = C.player.interactRange;
+      for (const c of containers) {
+        if (c.searched && !c.items.length) continue;
+        const d = U.pointRectDist(p.x, p.y, c);
+        if (d <= bd) {
+          best = c;
+          bd = d;
+        }
+      }
+      return best;
+    }
+    function startReload(e, W) {
+      if (e.reloadT > 0 || e.ammo >= W.mag || e.reserve <= 0) return false;
+      e.reloadT = W.reload;
+      return true;
+    }
+
+    function updatePlayer(dt, inp) {
+      const p = player;
+      p.aim = Math.atan2(inp.aimY - p.y, inp.aimX - p.x);
+      let mx = inp.mx || 0, my = inp.my || 0;
+      const len = Math.hypot(mx, my);
+      if (len > 1) {
+        mx /= len;
+        my /= len;
+      }
+      p.moving = len > 0.01;
+      let mode = inp.sneak ? 'sneak' : inp.sprint && p.moving && !inp.fire ? 'sprint' : 'walk';
+      if (p.healT > 0 && mode === 'sprint') mode = 'walk';
+      p.mode = mode;
+      if (p.moving) {
+        const speed = C.player.speed[mode] * (p.healT > 0 ? 0.6 : 1);
+        p.x += mx * speed * dt;
+        p.y += my * speed * dt;
+        map.collide(p);
+        p.stepT -= dt;
+        if (p.stepT <= 0) {
+          p.stepT = C.noise.stepInterval * (mode === 'sneak' ? 1.4 : mode === 'sprint' ? 0.8 : 1);
+          noise(p.x, p.y, C.noise.step[mode], mode, p);
+        }
+      } else p.stepT = Math.min(p.stepT, 0.12);
+      p.noiseLevel = Math.max(0, p.noiseLevel - 900 * dt);
+      if (p.hitT > 0) p.hitT -= dt;
+      if (p.flash > 0) p.flash -= dt;
+
+      // search
+      const near = nearestContainer(p);
+      g.prompt = null;
+      if (p.search) {
+        const c = p.search.c;
+        if (p.moving || inp.fire || U.pointRectDist(p.x, p.y, c) > C.player.interactRange) {
+          p.search = null;
+        } else {
+          p.search.t += dt;
+          p.search.noiseT -= dt;
+          if (p.search.noiseT <= 0) {
+            p.search.noiseT = 0.6;
+            noise(cx(c), cy(c), C.noise.search, 'search', p);
+          }
+          if (p.search.t >= C.player.searchTime) {
+            const got = c.items.splice(0);
+            c.searched = true;
+            if (c.claim) c.claim = null;
+            p.search = null;
+            stats.searched++;
+            const gear = got.filter((it) => it.gear);
+            const loot = got.filter((it) => !it.gear);
+            p.items.push(...loot);
+            for (const it of gear) p.items.push(it); // own gear recovered from a bag is just carried
+            if (got.length) msg('Tapdın: ' + got.map((it) => it.name + ' (' + it.value + ')').join(', '), 'good');
+            else msg(c.label + ': boşdur', 'info');
+          }
+        }
+      } else if (near) {
+        g.prompt = { text: '[E] Axtar — ' + near.label, c: near };
+        if (inp.interactEdge && !inp.fire) p.search = { c: near, t: 0, noiseT: 0 };
+      }
+
+      // heal
+      if (inp.healEdge && p.healT <= 0 && p.medkits > 0 && p.hp < p.maxHp) {
+        p.healT = C.player.healTime;
+        p.medkits--;
+        noise(p.x, p.y, C.noise.heal, 'heal', p);
+      }
+      if (p.healT > 0) {
+        p.hp = Math.min(p.maxHp, p.hp + (C.player.healAmount / C.player.healTime) * dt);
+        p.healT -= dt;
+      }
+
+      // weapon
+      const W = p.weapon;
+      p.fireT -= dt;
+      if (p.reloadT > 0) {
+        p.reloadT -= dt;
+        if (p.reloadT <= 0) {
+          const n = Math.min(W.mag - p.ammo, p.reserve);
+          p.ammo += n;
+          p.reserve -= n;
+        }
+      }
+      if (inp.reloadEdge) startReload(p, W);
+      const wantFire = W.auto ? inp.fire : inp.fireEdge;
+      if (wantFire && p.fireT <= 0 && p.reloadT <= 0 && p.healT <= 0 && !p.search) {
+        if (p.ammo > 0) {
+          p.ammo--;
+          p.fireT = W.fireDelay;
+          stats.shots++;
+          fire(p, p.aim, W, p.mode === 'sprint' ? 2.2 : p.moving ? 1.4 : p.mode === 'sneak' ? 0.8 : 1);
+        } else if (!startReload(p, W) && inp.fireEdge) msg('Sursat bitdi', 'warn');
+      }
+
+      // extraction
+      const z = map.extractAt(p.x, p.y);
+      if (z) {
+        if (p.extractZone !== z) {
+          p.extractZone = z;
+          p.extractT = 0;
+          msg(z.name + ': ' + C.player.extractTime + ' saniyə zonada qal', 'good');
+        }
+        p.extractT += dt;
+        if (p.extractT >= C.player.extractTime) finish('extracted', z);
+      } else {
+        p.extractZone = null;
+        p.extractT = 0;
+      }
+    }
+
+    // ---------- rival squad (GAME_BRIEF task 4) ----------
+    const RW = { damage: C.rivals.damage, range: C.rivals.range, spread: C.rivals.spread, noise: C.rivals.noise, fireDelay: C.rivals.fireDelay, mag: C.rivals.mag, reload: C.rivals.reload };
+    map.rivalSpawns.slice(0, C.rivals.count).forEach((s, i) => {
+      rivals.push({
+        id: nextId++, kind: 'rival', team: 'rival', name: i === 0 ? 'Rəqib-1' : 'Rəqib-' + (i + 1), x: s.x, y: s.y, radius: C.rivals.radius,
+        hp: C.rivals.hp, maxHp: C.rivals.hp, alive: true, extracted: false, ammo: C.rivals.mag, reserve: 999, fireT: 0, reloadT: 0,
+        state: 'loot', target: null, reactT: 0, path: null, goal: null, repathT: 0, thinkT: i * 0.1, items: [], searchC: null,
+        searching: false, searchT: 0, searchNoiseT: 0, extractT: 0, stepT: rng.next() * 0.4, face: Math.PI * 0.75, hitT: 0,
+        lastX: s.x, lastY: s.y, flash: 0,
+      });
+    });
+    const humans = [player].concat(rivals);
+    const squadLeader = () => rivals.find(active);
+
+    function rollStance(r) {
+      squad.rolled = true;
+      let chance = C.rivals.aggression;
+      const nearbyThreat = aliens.some((c) => c.alive && c.kind === 'caller' && c.alert && STAGE_RANK[c.stage] >= 2 && dist(c, r) < 1100);
+      if (nearbyThreat) chance *= C.rivals.calmFactorWhenThreat;
+      squad.hostile = rng.next() < chance;
+      if (squad.hostile) {
+        msg('Rəqib squad səni gördü və atəş açır!', 'danger');
+        log('Rəqiblər oyunçunu gördü: düşmən (şans ' + Math.round(chance * 100) + '%)');
+        rivals.forEach((x) => (x.reactT = C.rivals.reaction));
+      } else {
+        msg('Rəqib squad səni gördü — hələlik atəş açmır. Yaxınlaşma.', 'warn');
+        log('Rəqiblər oyunçunu gördü: neytral (düşmən şansı ' + Math.round(chance * 100) + '%)');
+      }
+    }
+    function startExtract(reason) {
+      if (squad.extracting) return;
+      squad.extracting = true;
+      const l = squadLeader();
+      let best = null, bd = Infinity;
+      for (const z of map.extracts) {
+        const d = U.dist(l.x, l.y, z.x + z.w / 2, z.y + z.h / 2);
+        if (d < bd) {
+          best = z;
+          bd = d;
+        }
+      }
+      squad.zone = best;
+      for (const r of rivals) if (r.searchC) r.searchC.claim = null;
+      log('Rəqib squad extraction-a gedir: ' + best.name + ' (' + reason + ')');
+    }
+    function updateSquad(dt) {
+      const act = rivals.filter(active);
+      if (!act.length) return;
+      const value = act.reduce((s, r) => s + itemsValue(r.items), 0);
+      if (!squad.extracting) {
+        if (value >= C.rivals.extractValue) startExtract('yük ' + value);
+        else if (g.timeLeft <= C.rivals.extractWhenSecondsLeft) startExtract('vaxt azdır');
+        else if (act.length < rivals.length) startExtract('itki verdi');
+      }
+      const p = player;
+      if (!squad.hostile && p.alive) {
+        const close = act.some((r) => dist(r, p) < C.rivals.personalSpace);
+        if (close) squad.spaceT += dt;
+        else squad.spaceT = Math.max(0, squad.spaceT - dt * 0.5);
+        if (squad.spaceT >= C.rivals.personalSpaceTime) {
+          squad.hostile = true;
+          squad.rolled = true;
+          msg('Rəqiblərə çox yaxınlaşdın — atəş açırlar!', 'danger');
+          log('Oyunçu rəqiblərə çox yaxınlaşdı: squad düşmən oldu');
+          act.forEach((x) => (x.reactT = C.rivals.reaction));
+        }
+      }
+    }
+    function pickContainer(r, anchor) {
+      let best = null, bd = Infinity;
+      for (const c of containers) {
+        if (c.searched && !c.items.length) continue;
+        if (c.claim && c.claim !== r && active(c.claim)) continue;
+        if (anchor && U.dist(cx(c), cy(c), anchor.x, anchor.y) > 320) continue;
+        const d = U.dist(cx(c), cy(c), r.x, r.y);
+        if (d < bd) {
+          best = c;
+          bd = d;
+        }
+      }
+      return best;
+    }
+
+    function rivalThink(r) {
+      const R = C.rivals, p = player;
+      checkStuck(r);
+      const pSeen = p.alive && canSee(r, p, R.sight);
+      if (pSeen) {
+        r.lastPlayer = { x: p.x, y: p.y };
+        r.lastPlayerT = g.time;
+        if (!squad.rolled) rollStance(r);
+      }
+      let target = null, td = Infinity;
+      if (pSeen && squad.hostile) {
+        target = p;
+        td = dist(r, p);
+      }
+      for (const a of aliens) {
+        if (!a.alive) continue;
+        const d = dist(r, a);
+        if (d >= td || d > R.sight) continue;
+        if (!(d < 330 || a.target === r)) continue;
+        if (!map.los(r.x, r.y, a.x, a.y)) continue;
+        target = a;
+        td = d;
+      }
+      if (target !== r.target) {
+        if (target && !r.target) r.reactT = R.reaction;
+        r.target = target;
+      }
+      if (!r.fled && r.hp < R.fleeHp) {
+        r.fled = true;
+        r.state = 'flee';
+        r.fleeT = 3;
+        startExtract('yaralı');
+      }
+
+      if (r.state === 'flee') {
+        r.fleeT -= 0.2;
+        const threat = r.target || p;
+        if (r.fleeT > 0 && threat) {
+          const pt = awayPoint(r, threat, 260);
+          navTo(r, pt.x, pt.y);
+        } else r.state = 'extract';
+        r.searching = false;
+        return;
+      }
+      if (r.target) {
+        r.searching = false;
+        if (r.target.team === 'alien' && td < 150) {
+          const pt = awayPoint(r, r.target, 160);
+          navTo(r, pt.x, pt.y);
+        } else r.path = null;
+        return;
+      }
+      if (squad.hostile && p.alive && r.lastPlayer && g.time - r.lastPlayerT < 8) {
+        r.searching = false;
+        navTo(r, r.lastPlayer.x, r.lastPlayer.y);
+        return;
+      }
+      if (squad.extracting) {
+        r.searching = false;
+        const z = squad.zone;
+        navTo(r, z.x + z.w / 2 + (r === squadLeader() ? -20 : 20), z.y + z.h / 2);
+        return;
+      }
+      const leader = squadLeader();
+      if (r !== leader && dist(r, leader) > 240) {
+        r.searching = false;
+        navTo(r, leader.x, leader.y);
+        return;
+      }
+      if (r.searchC && r.searchC.searched && !r.searchC.items.length) r.searchC = null;
+      if (!r.searchC) {
+        r.searchC = pickContainer(r, r === leader ? null : leader);
+        r.searchT = 0;
+      }
+      const c = r.searchC;
+      if (c) {
+        c.claim = r;
+        if (U.pointRectDist(r.x, r.y, c) <= C.player.interactRange - 6) {
+          r.path = null;
+          r.searching = true;
+        } else {
+          r.searching = false;
+          r.searchT = 0;
+          navTo(r, cx(c), cy(c));
+        }
+      } else if (r !== leader) {
+        if (dist(r, leader) > 80) navTo(r, leader.x + 30, leader.y + 30);
+        else r.path = null;
+      } else startExtract('loot qalmadı');
+    }
+
+    function updateRival(r, dt) {
+      const R = C.rivals;
+      r.fireT -= dt;
+      r.reactT -= dt;
+      r.repathT -= dt;
+      if (r.hitT > 0) r.hitT -= dt;
+      if (r.flash > 0) r.flash -= dt;
+      if (r.reloadT > 0) {
+        r.reloadT -= dt;
+        if (r.reloadT <= 0) r.ammo = R.mag;
+      }
+      r.thinkT -= dt;
+      if (r.thinkT <= 0) {
+        r.thinkT = 0.2;
+        rivalThink(r);
+      }
+      const t = r.target;
+      if (t && active(t)) {
+        r.face = Math.atan2(t.y - r.y, t.x - r.x);
+        if (r.reactT <= 0 && r.fireT <= 0 && r.reloadT <= 0 && dist(r, t) <= R.range) {
+          if (r.ammo > 0) {
+            r.ammo--;
+            r.fireT = R.fireDelay;
+            fire(r, r.face, RW, 1);
+          } else r.reloadT = R.reload;
+        }
+      }
+      if (r.searching && r.searchC && !t) {
+        const c = r.searchC;
+        r.searchT += dt;
+        r.searchNoiseT -= dt;
+        if (r.searchNoiseT <= 0) {
+          r.searchNoiseT = 0.6;
+          noise(cx(c), cy(c), C.noise.search, 'search', r);
+        }
+        if (r.searchT >= R.searchTime) {
+          const got = c.items.splice(0);
+          r.items.push(...got);
+          c.searched = true;
+          c.claim = null;
+          if (c.kind === 'playerBag') {
+            log('Rəqib sənin çantanı götürdü (' + got.length + ' əşya)');
+            if (g.phase === 'ff') msg('Rəqib sənin çantanı götürdü', 'danger');
+          }
+          r.searchC = null;
+          r.searching = false;
+          r.searchT = 0;
+        }
+      }
+      const ox = r.x, oy = r.y;
+      followPath(r, R.speed * (r.state === 'flee' ? 1.4 : 1), dt);
+      if (Math.abs(r.x - ox) + Math.abs(r.y - oy) > 0.5) {
+        r.stepT -= dt;
+        if (r.stepT <= 0) {
+          r.stepT = C.noise.stepInterval;
+          noise(r.x, r.y, C.noise.step.walk, 'walk', r);
+        }
+      }
+      if (squad.extracting && squad.zone && map.extractAt(r.x, r.y) === squad.zone) {
+        r.extractT += dt;
+        if (r.extractT >= C.player.extractTime) {
+          r.extracted = true;
+          for (const it of r.items) it.extractedBy = 'rival';
+          const v = itemsValue(r.items);
+          const gear = r.items.filter((it) => it.gear);
+          log(r.name + ' çıxdı: ' + squad.zone.name + ' (' + v + ' kredit' + (gear.length ? ', sənin ' + gear.map((x) => x.name).join(', ') : '') + ')');
+          msg('Rəqib çıxdı: ' + squad.zone.name, g.phase === 'ff' && gear.length ? 'danger' : 'info');
+        }
+      } else r.extractT = 0;
+    }
+
+    // ---------- world setup ----------
+    for (const c of map.containers) addContainer('crate', c.x, c.y, c.w, c.h, rollItems(c.tier), c.tier === 3 ? 'Laboratoriya qutusu' : 'Qutu');
+    for (const h of map.callerHomes) spawnAlien('caller', h.x, h.y, { threat: 0, alert: false, stage: null, callT: 0, zone: null, waveN: { EASY: 0, NORMAL: 0, HARD: 0 }, fleeT: 0, repoT: 0 });
+    for (const a of map.ambient) spawnAlien(a[0], a[1], a[2]);
+    log('Raid başladı (seed ' + seed + ')');
+
+    // ---------- end of raid ----------
+    function finish(outcome, zone) {
+      if (g.phase === 'done') return;
+      g.phase = 'done';
+      const p = player;
+      const carried = outcome === 'dead' ? p.carriedAtDeath || [] : p.items;
+      const loot = carried.filter((it) => !it.gear);
+      const gear = p.gearItems.map((it) => {
+        let fate, reason;
+        if (outcome === 'extracted') {
+          fate = 'kept';
+          reason = 'Sağ çıxdın';
+        } else if (it.extractedBy) {
+          fate = 'lost';
+          reason = 'Rəqib squad onu çıxardı — sığorta işləmir';
+        } else if (it.insured) {
+          fate = 'returned';
+          reason = 'Üsyançı yadplanetlilər geri gətirdi';
+        } else {
+          fate = 'lost';
+          reason = 'Sığortasız idi';
+        }
+        return { name: it.name, gear: it.gear, insured: it.insured, fate, reason };
+      });
+      const lootValue = itemsValue(loot);
+      log(outcome === 'extracted' ? 'Oyunçu çıxdı: ' + zone.name : outcome === 'mia' ? 'Vaxt bitdi: MIA' : 'Raid bitdi');
+      g.results = {
+        outcome,
+        zone: zone ? zone.name : null,
+        seed,
+        weapon: weaponKey,
+        armor: player.armor,
+        time: g.time,
+        loot,
+        lootValue,
+        earned: outcome === 'extracted' ? lootValue : 0,
+        gear,
+        killedBy: g.killedBy || null,
+        stats: JSON.parse(JSON.stringify(stats)),
+        rivals: rivals.map((r) => ({ name: r.name, state: !r.alive ? 'dead' : r.extracted ? 'extracted' : 'in raid', value: itemsValue(r.items) })),
+        timeline: g.timeline.slice(),
+      };
+    }
+    g.finish = finish;
+
+    // ---------- step ----------
+    let tick = 0;
+    g.update = function (dt, inp) {
+      if (g.phase === 'done') return;
+      tick++;
+      g.time += dt;
+      g.timeLeft -= dt;
+      g.pathBudget = 6;
+      if (g.phase === 'play') updatePlayer(dt, inp);
+      if (g.phase === 'done') return;
+      updateSquad(dt);
+      for (const r of rivals) if (active(r)) updateRival(r, dt);
+      for (let i = 0; i < aliens.length; i++) {
+        const a = aliens[i];
+        if (!a.alive) continue;
+        if (a.kind === 'caller') updateCaller(a, dt);
+        else updateAlien(a, dt);
+      }
+      separate();
+      for (const n of g.noises) n.t += dt;
+      for (const t of g.tracers) t.t += dt;
+      for (const m of g.messages) m.t += dt;
+      if (tick % 15 === 0) {
+        g.noises = g.noises.filter((n) => n.t < n.life);
+        g.tracers = g.tracers.filter((t) => t.t < 0.1);
+        g.messages = g.messages.filter((m) => m.t < m.life);
+        if (g.decals.length > 160) g.decals.splice(0, g.decals.length - 160);
+      }
+      if (tick % 120 === 0) {
+        for (let i = aliens.length - 1; i >= 0; i--) if (!aliens[i].alive) aliens.splice(i, 1);
+      }
+      const fx = g.fx;
+      fx.shake = Math.max(0, fx.shake - 40 * dt);
+      fx.flash = Math.max(0, fx.flash - 1.6 * dt);
+      fx.hit = Math.max(0, fx.hit - dt);
+      if (g.phase === 'play' && g.timeLeft <= 0) finish('mia');
+      else if (g.phase === 'ff' && (!rivals.some(active) || g.timeLeft <= 0)) finish('dead');
+    };
+
+    // ---------- read-only views for HUD and tests ----------
+    g.threatInfo = function () {
+      let best = null, alerted = 0, alive = 0;
+      for (const a of aliens) {
+        if (!a.alive || a.kind !== 'caller') continue;
+        alive++;
+        if (!a.alert) continue;
+        alerted++;
+        if (!best || a.threat > best.threat) best = a;
+      }
+      return best
+        ? { stage: best.stage, threat: best.threat, callIn: Math.max(0, best.callT), alerted, alive }
+        : { stage: null, threat: 0, callIn: 0, alerted, alive };
+    };
+    g.carriedValue = () => itemsValue(player.items);
+    g.snapshot = function () {
+      const p = player;
+      const count = (pred) => aliens.filter((a) => a.alive && pred(a)).length;
+      return {
+        seed, time: +g.time.toFixed(2), timeLeft: +g.timeLeft.toFixed(2), phase: g.phase,
+        player: { x: Math.round(p.x), y: Math.round(p.y), hp: Math.round(p.hp), alive: p.alive, ammo: p.ammo, reserve: p.reserve, mode: p.mode, items: p.items.length, value: itemsValue(p.items), extractT: +p.extractT.toFixed(2), searching: !!p.search },
+        threat: g.threatInfo(),
+        callers: aliens.filter((a) => a.kind === 'caller').map((c) => ({ alive: c.alive, alert: c.alert, threat: +c.threat.toFixed(1), stage: c.stage, x: Math.round(c.x), y: Math.round(c.y), waves: Object.assign({}, c.waveN) })),
+        aliens: { total: count(() => true), summoned: count((a) => a.summoned), swarmling: count((a) => a.kind === 'swarmling'), stalker: count((a) => a.kind === 'stalker'), brute: count((a) => a.kind === 'brute'), chasing: count((a) => a.state === 'chase') },
+        rivals: rivals.map((r) => ({ hp: Math.round(r.hp), alive: r.alive, extracted: r.extracted, state: r.state, target: r.target ? r.target.kind : null, value: itemsValue(r.items), x: Math.round(r.x), y: Math.round(r.y) })),
+        squad: { hostile: squad.hostile, rolled: squad.rolled, extracting: squad.extracting },
+        stats: JSON.parse(JSON.stringify(stats)),
+      };
+    };
+  };
+})();

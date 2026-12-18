@@ -12,7 +12,7 @@ Kosmosdan gələn həşərat və yaratıqlar Yer kürəsini işğal edib, sağ q
 
 ## Status
 
-**Pre-production.** Kod hələ yoxdur. Dizayn GDD v0.3 mərhələsindədir.
+**Pre-production.** Dizayn GDD v0.3 mərhələsindədir. Əsas dövrü yoxlamaq üçün 2D brauzer prototipi v0.1 hazırdır: [prototype/](prototype/README.md). Unreal layihəsi hələ yoxdur.
 
 ## Sənədlər
 
@@ -23,6 +23,7 @@ Kosmosdan gələn həşərat və yaratıqlar Yer kürəsini işğal edib, sağ q
 | [docs/DECISIONS.md](docs/DECISIONS.md) | Təsdiqlənmiş qərarlar jurnalı |
 | [docs/OPEN_QUESTIONS.md](docs/OPEN_QUESTIONS.md) | Açıq suallar, lore sualları, risklər, park edilmiş ideyalar |
 | [docs/UE5_LEARNING_PLAN.md](docs/UE5_LEARNING_PLAN.md) | Unreal Engine 5 öyrənmə planı: hər modul Afterfall-un bir hissəsini qurur |
+| [prototype/README.md](prototype/README.md) | Səs prototipi: necə oynamaq, nəyi yoxlayır, hansı fərziyyələrə əsaslanır |
 | [CLAUDE.md](CLAUDE.md) | Claude ilə iş üçün layihə konteksti və qaydalar |
 
 ## Repo strukturu
@@ -32,20 +33,23 @@ Kosmosdan gələn həşərat və yaratıqlar Yer kürəsini işğal edib, sağ q
 ├── README.md
 ├── GAME_BRIEF.md
 ├── CLAUDE.md
-└── docs/
-    ├── GDD.md
-    ├── DECISIONS.md
-    ├── OPEN_QUESTIONS.md
-    └── UE5_LEARNING_PLAN.md
+├── docs/
+│   ├── GDD.md
+│   ├── DECISIONS.md
+│   ├── OPEN_QUESTIONS.md
+│   └── UE5_LEARNING_PLAN.md
+└── prototype/          2D brauzer prototipi (index.html-i brauzerdə açın)
+    ├── index.html
+    ├── style.css
+    └── src/
 ```
 
 Gələcəkdə əlavə olunacaq:
-- `prototype/` — növbəti build: mexanikanı yoxlamaq üçün 2D brauzer prototipi;
 - `unreal/` — Unreal Engine 5 layihəsi (öyrənmə planının 7 modulundan sonra yaradılacaq).
 
 ## Növbəti addımlar
 
-1. **Brauzer prototipi** (təsdiqlənib, D-23): səs → çağırışçı → dalğalar → extraction dövrünü oynayaraq yoxlamaq.
+1. **Prototipi oynamaq** (D-23, v0.1 hazırdır): bir neçə raid oynayıb [prototype/README.md](prototype/README.md)-dəki suallara cavab vermək, sonra rəqəmləri tənzimləmək və fərziyyələr üzrə qərar vermək.
 2. Unreal Engine 5 öyrənmə planı: [docs/UE5_LEARNING_PLAN.md](docs/UE5_LEARNING_PLAN.md).
 3. Lore & Worldbuilding sənədi (təklif).
 

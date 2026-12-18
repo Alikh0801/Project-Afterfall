@@ -1,0 +1,238 @@
+// Camp (pre-raid) and results screens, plus the saved profile: credits, owned gear and raid history.
+(function () {
+  'use strict';
+  const C = AF.CONFIG;
+  const KEY = 'afterfall-proto-v1';
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+  const freshProfile = () => ({
+    credits: C.shop.startCredits,
+    owned: { rifle: false, armor: false },
+    pick: { weapon: 'pistol', armor: false, insureRifle: false, insureArmor: false },
+    seed: 1,
+    seedRandom: true,
+    stats: { raids: 0, extracted: 0, died: 0, mia: 0, earned: 0 },
+  });
+
+  const Profile = {
+    data: freshProfile(),
+    load(saved) {
+      let d = saved && saved.profile;
+      if (!d) {
+        try {
+          d = JSON.parse(localStorage.getItem(KEY) || 'null');
+        } catch (e) {
+          d = null;
+        }
+      }
+      const base = freshProfile();
+      if (d) {
+        Object.assign(base, d);
+        base.owned = Object.assign(freshProfile().owned, d.owned);
+        base.pick = Object.assign(freshProfile().pick, d.pick);
+        base.stats = Object.assign(freshProfile().stats, d.stats);
+      }
+      this.data = base;
+    },
+    save() {
+      try {
+        localStorage.setItem(KEY, JSON.stringify(this.data));
+      } catch (e) {
+        /* storage may be unavailable; the hot snapshot still keeps it */
+      }
+    },
+    reset() {
+      this.data = freshProfile();
+      this.save();
+    },
+  };
+  AF.Profile = Profile;
+
+  // What the next raid costs and carries, given the current picks.
+  function loadout() {
+    const d = Profile.data, pk = d.pick;
+    const weapon = pk.weapon === 'rifle' && d.owned.rifle ? 'rifle' : 'pistol';
+    const armor = !!(pk.armor && d.owned.armor);
+    const insure = { rifle: weapon === 'rifle' && pk.insureRifle, armor: armor && pk.insureArmor };
+    const cost = (insure.rifle ? C.shop.insurance : 0) + (insure.armor ? C.shop.insurance : 0);
+    return { weapon, armor, insure, cost };
+  }
+
+  const UI = {
+    onStart: null,
+    onBack: null,
+    onAgain: null,
+    onResume: null,
+    onAbandon: null,
+    loadout,
+
+    init(h) {
+      Object.assign(this, h);
+      const d = () => Profile.data;
+      $('btn-start').addEventListener('click', () => this.onStart && this.onStart(loadout()));
+      $('btn-back').addEventListener('click', () => this.onBack && this.onBack());
+      $('btn-again').addEventListener('click', () => this.onAgain && this.onAgain());
+      $('btn-resume').addEventListener('click', () => this.onResume && this.onResume());
+      $('btn-abandon').addEventListener('click', () => this.onAbandon && this.onAbandon());
+      $('seed').addEventListener('input', (e) => {
+        const v = parseInt(e.target.value, 10);
+        if (v > 0) d().seed = v;
+        this.changed();
+      });
+      $('seed-random').addEventListener('change', (e) => {
+        d().seedRandom = e.target.checked;
+        this.changed();
+      });
+      $('btn-reset').addEventListener('click', () => ($('reset-confirm').hidden = false));
+      $('btn-reset-no').addEventListener('click', () => ($('reset-confirm').hidden = true));
+      $('btn-reset-yes').addEventListener('click', () => {
+        Profile.reset();
+        $('reset-confirm').hidden = true;
+        this.changed();
+      });
+      // Slot buttons are redrawn often, so listen once on the container.
+      $('screen-base').addEventListener('click', (e) => {
+        const b = e.target.closest('[data-act]');
+        if (!b || b.disabled) return;
+        const p = d(), act = b.dataset.act;
+        if (act === 'weapon') p.pick.weapon = b.dataset.v;
+        else if (act === 'armor') p.pick.armor = b.dataset.v === '1';
+        else if (act === 'buy') {
+          const item = b.dataset.v, price = C.shop[item];
+          if (p.credits >= price && !p.owned[item]) {
+            p.credits -= price;
+            p.owned[item] = true;
+            if (item === 'rifle') p.pick.weapon = 'rifle';
+            else p.pick.armor = true;
+          }
+        }
+        this.changed();
+      });
+      $('screen-base').addEventListener('change', (e) => {
+        const t = e.target;
+        if (t.id === 'ins-rifle') d().pick.insureRifle = t.checked;
+        if (t.id === 'ins-armor') d().pick.insureArmor = t.checked;
+        this.changed();
+      });
+    },
+
+    changed() {
+      Profile.save();
+      this.renderBase();
+    },
+
+    show(which) {
+      $('screen-base').hidden = which !== 'base';
+      $('screen-results').hidden = which !== 'results';
+      $('screen-pause').hidden = which !== 'pause';
+      $('stage').classList.toggle('playing', which === null);
+      if (which === 'base') this.renderBase();
+    },
+
+    renderBase() {
+      const p = Profile.data, lo = loadout();
+      $('credits').textContent = p.credits;
+      const opt = (act, v, on, title, meta, price, disabled) =>
+        '<button type="button" class="opt" data-act="' + act + '" data-v="' + v + '" aria-pressed="' + on + '"' + (disabled ? ' disabled' : '') + '>' +
+        '<span><b>' + title + '</b><br><span class="meta">' + meta + '</span></span>' + (price ? '<span class="price">' + price + '</span>' : '') + '</button>';
+      const W = C.weapons;
+      const rifleBtn = p.owned.rifle
+        ? opt('weapon', 'rifle', lo.weapon === 'rifle', 'Avtomat', 'Avtomatik atəş, ' + W.rifle.damage + ' zərər, səs ' + W.rifle.noise, 'sənindir')
+        : opt('buy', 'rifle', false, 'Avtomat al', 'Avtomatik atəş, ' + W.rifle.mag + ' güllə daraq', C.shop.rifle + ' kr', p.credits < C.shop.rifle);
+      const insCheck = (id, on, enabled, label) =>
+        '<label class="check' + (enabled ? '' : ' off') + '"><input type="checkbox" id="' + id + '"' + (on ? ' checked' : '') + (enabled ? '' : ' disabled') + '> ' + label + '</label>';
+      $('slot-weapon').innerHTML =
+        '<h3>Silah</h3><div class="opts">' +
+        opt('weapon', 'pistol', lo.weapon === 'pistol', 'Tapança', 'Həmişə var, itmir. ' + W.pistol.damage + ' zərər, səs ' + W.pistol.noise, 'pulsuz') +
+        rifleBtn +
+        '</div>' +
+        insCheck('ins-rifle', lo.insure.rifle, lo.weapon === 'rifle', 'Avtomatı sığortala · ' + C.shop.insurance + ' kr');
+      const armorBtn = p.owned.armor
+        ? opt('armor', '1', lo.armor, 'Zireh', 'Zərəri ' + Math.round(C.player.armorReduction * 100) + '% azaldır', 'sənindir')
+        : opt('buy', 'armor', false, 'Zireh al', 'Zərəri ' + Math.round(C.player.armorReduction * 100) + '% azaldır', C.shop.armor + ' kr', p.credits < C.shop.armor);
+      $('slot-armor').innerHTML =
+        '<h3>Zireh</h3><div class="opts">' +
+        opt('armor', '0', !lo.armor, 'Zirehsiz', 'Heç nə itirmirsən', '') +
+        armorBtn +
+        '</div>' +
+        insCheck('ins-armor', lo.insure.armor, lo.armor, 'Zirehi sığortala · ' + C.shop.insurance + ' kr');
+      const atRisk = (lo.weapon === 'rifle' ? 1 : 0) + (lo.armor ? 1 : 0);
+      $('start-cost').textContent =
+        (lo.cost ? 'Sığorta: ' + lo.cost + ' kr. ' : '') + (atRisk ? 'Riskdə: ' + atRisk + ' təchizat.' : 'Riskdə təchizat yoxdur.');
+      $('btn-start').disabled = p.credits < lo.cost;
+      const s = p.stats;
+      $('profile-stats').innerHTML = [
+        [s.raids, 'raid'],
+        [s.extracted, 'çıxış'],
+        [s.died + s.mia, 'itki'],
+        [s.earned, 'qazanc'],
+      ].map((x) => '<div><strong>' + x[0] + '</strong><span>' + x[1] + '</span></div>').join('');
+      const seedEl = $('seed');
+      if (document.activeElement !== seedEl) seedEl.value = p.seed;
+      $('seed-random').checked = !!p.seedRandom;
+    },
+
+    // Applies a finished raid to the profile and shows the report.
+    showResults(res, sandbox) {
+      const p = Profile.data;
+      if (!sandbox) {
+        p.stats.raids++;
+        if (res.outcome === 'extracted') {
+          p.stats.extracted++;
+          p.credits += res.earned;
+          p.stats.earned += res.earned;
+        } else if (res.outcome === 'dead') p.stats.died++;
+        else p.stats.mia++;
+        for (const g of res.gear) if (g.fate === 'lost') p.owned[g.gear] = false;
+        if (p.seedRandom) p.seed = 1 + Math.floor(Math.random() * 999999);
+        Profile.save();
+      }
+      const titles = {
+        extracted: ['Sağ çıxdın', 'out-extracted'],
+        dead: ['Öldün', 'out-dead'],
+        mia: ['İtkin düşdün (MIA)', 'out-mia'],
+      };
+      const t = titles[res.outcome];
+      $('res-kicker').textContent = 'Raid hesabatı · seed ' + res.seed + ' · ' + AF.U.fmtTime(res.time);
+      $('res-title').textContent = t[0] + (res.zone ? ': ' + res.zone : '');
+      $('res-title').className = t[1];
+      const lede = {
+        extracted: 'Loot satıldı: +' + res.earned + ' kredit.',
+        dead: 'Daşıdığın loot itdi.' + (res.killedBy ? ' Səni öldürən: ' + (AF.KIND_NAMES[res.killedBy] || 'rəqib squad') + '.' : ''),
+        mia: 'Vaxt bitdi, extraction-a çatmadın. Daşıdığın loot itdi.',
+      }[res.outcome];
+      $('res-lede').textContent = lede;
+      const lost = res.outcome !== 'extracted';
+      $('res-loot').innerHTML = res.loot.length
+        ? res.loot.map((it) => '<li class="' + (lost ? 'lost' : '') + '"><span>' + esc(it.name) + '</span><span class="val">' + it.value + '</span></li>').join('') +
+          '<li class="total"><span>Cəmi' + (lost ? ' (itdi)' : '') + '</span><span class="val">' + res.lootValue + '</span></li>'
+        : '<li><span class="muted">Loot yox idi</span></li>';
+      const fateName = { kept: 'qaldı', returned: 'geri gəldi', lost: 'itdi' };
+      $('res-gear').innerHTML = res.gear.length
+        ? res.gear
+            .map(
+              (g) =>
+                '<li class="' + g.fate + '"><span>' + esc(g.name) + (g.insured ? ' · sığortalı' : '') + '<span class="why">' + esc(g.reason) + '</span></span><span class="val">' + fateName[g.fate] + '</span></li>'
+            )
+            .join('')
+        : '<li><span class="muted">Yalnız tapança: riskdə heç nə yox idi</span></li>';
+      const st = res.stats, k = st.kills;
+      const rows = [
+        ['Atəş / isabət', st.shots + ' / ' + st.hits],
+        ['Ən yüksək təhlükə', st.maxStage || 'yox'],
+        ['Dalğalar (E/N/H)', st.waves.EASY + ' / ' + st.waves.NORMAL + ' / ' + st.waves.HARD],
+        ['Çağırışçını ilk oyadan', st.callerAlertedBy === 'player' ? 'sən' : st.callerAlertedBy === 'rival' ? 'rəqiblər' : 'heç kim'],
+        ['Öldürülən', 'S ' + k.swarmling + ' · St ' + k.stalker + ' · B ' + k.brute + ' · Ç ' + k.caller],
+        ['Öldürülən rəqib', k.rival],
+        ['Alınan zərər', Math.round(st.damageTaken)],
+        ['Axtarılan qutu', st.searched],
+        ['Rəqiblər', res.rivals.map((r) => ({ dead: 'öldü', extracted: 'çıxdı', 'in raid': 'qaldı' })[r.state]).join(', ')],
+      ];
+      $('res-stats').innerHTML = rows.map((r) => '<dt>' + r[0] + '</dt><dd>' + esc(r[1]) + '</dd>').join('');
+      $('res-timeline').innerHTML = res.timeline.map((e) => '<li><time>' + AF.U.fmtTime(e.t) + '</time><span>' + esc(e.text) + '</span></li>').join('');
+      this.show('results');
+    },
+  };
+  AF.UI = UI;
+})();

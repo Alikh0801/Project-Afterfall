@@ -2,7 +2,7 @@
 
 ## Layihə
 
-Third-person multiplayer extraction looter shooter (sci-fi survival / horror). **Pre-production:** kod hələ yoxdur, dizayn GDD v0.3 mərhələsindədir.
+Third-person multiplayer extraction looter shooter (sci-fi survival / horror). **Pre-production:** dizayn GDD v0.3 mərhələsindədir, `prototype/`-da 2D brauzer prototipi v0.1 var, UE layihəsi hələ yoxdur.
 
 ## Dil
 
@@ -39,6 +39,8 @@ Hər dəyişiklikdən əvvəl `GAME_BRIEF.md`-ni oxu və dəyişikliyin hansı p
 - Platforma: PC (D-24).
 - Mühərrik: Unreal Engine 5 (D-26). Sahibin öyrənmə yolu və irəliləyişi: `docs/UE5_LEARNING_PLAN.md`. Hansı modulda olduğunu oradakı işarələrdən yoxla və izahları ona uyğun ver.
 - Növbəti build (D-23): `prototype/` qovluğunda 2D brauzer prototipi. UE5-dən əvvəl əsas dövrü (səs → çağırışçı → dalğalar → extraction) yoxlayır. Tapşırıqlar `GAME_BRIEF.md`-dədir.
+  - v0.1 qurulub: vanilla JS, build addımı yoxdur, `index.html` birbaşa açılır. Bütün rəqəmlər `prototype/src/config.js`-dədir; götürülmüş fərziyyələr `prototype/README.md`-dədir.
+  - Simulyasiya deterministdir (sabit addım, seed-li RNG). `index.html?test=1` + `AF.test` API ilə Playwright marşrutları qurulur; dəyişiklikdən sonra eyni marşrutları yenidən işlət və nəticəni müqayisə et.
 - UE layihəsi əlavə olunanda `unreal/` qovluğunda olacaq. Onda `.uasset` və `.umap` üçün Git LFS və Unreal-a uyğun `.gitignore` lazım olacaq.
 
 ## Game development plugin-ləri

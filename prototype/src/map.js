@@ -1,0 +1,137 @@
+// The Dead City block: buildings, cover, loot containers, extraction zones and hive holes.
+(function () {
+  'use strict';
+  const U = AF.U;
+  const WALL = 14;
+  const DOOR = 64;
+
+  // A building is a rect of walls with door gaps. doors: [side, offset]; inner: [x, y, w, h] relative.
+  function building(name, x, y, w, h, doors, inner) {
+    const make = {
+      n: (a, b) => ({ x: x + a, y, w: b - a, h: WALL }),
+      s: (a, b) => ({ x: x + a, y: y + h - WALL, w: b - a, h: WALL }),
+      w: (a, b) => ({ x, y: y + a, w: WALL, h: b - a }),
+      e: (a, b) => ({ x: x + w - WALL, y: y + a, w: WALL, h: b - a }),
+    };
+    const len = { n: w, s: w, w: h, e: h };
+    const walls = [];
+    for (const side of ['n', 's', 'w', 'e']) {
+      const gaps = doors.filter((d) => d[0] === side).map((d) => d[1]).sort((a, b) => a - b);
+      let pos = 0;
+      for (const at of gaps) {
+        if (at > pos) walls.push(make[side](pos, at));
+        pos = at + DOOR;
+      }
+      if (pos < len[side]) walls.push(make[side](pos, len[side]));
+    }
+    for (const r of inner) walls.push({ x: x + r[0], y: y + r[1], w: r[2], h: r[3] });
+    return { name, floor: { x, y, w, h }, walls };
+  }
+
+  AF.buildMap = function () {
+    const W = AF.CONFIG.world.w, H = AF.CONFIG.world.h;
+
+    const buildings = [
+      building('Mağaza', 300, 300, 480, 360, [['s', 200], ['e', 150]], [[240, 14, 14, 200]]),
+      building('Klinika', 1180, 140, 640, 440, [['s', 120], ['s', 460], ['n', 300]], [[14, 220, 260, 14], [330, 220, 14, 150]]),
+      building('Köşk', 1250, 720, 220, 170, [['e', 60]], []),
+      building('Anbar', 2250, 420, 580, 440, [['w', 200], ['n', 120]], [[290, 14, 14, 180]]),
+      building('Yaşayış binası', 300, 1320, 520, 420, [['s', 120], ['e', 260]], [[14, 200, 200, 14], [300, 14, 14, 160], [300, 260, 14, 146]]),
+      building('Tədqiqat ofisi', 1200, 1340, 600, 520, [['n', 180], ['w', 300]], [[14, 250, 220, 14], [300, 14, 14, 200], [300, 300, 14, 206], [380, 250, 206, 14]]),
+      building('Qaraj', 2220, 1300, 440, 360, [['w', 150], ['s', 260]], []),
+    ];
+
+    const border = [
+      { x: 0, y: 0, w: W, h: 40 },
+      { x: 0, y: H - 40, w: W, h: 40 },
+      { x: 0, y: 0, w: 40, h: H },
+      { x: W - 40, y: 0, w: 40, h: H },
+    ];
+
+    const obstacles = [
+      // cars
+      ['car', 120, 640, 90, 44], ['car', 560, 860, 44, 90], ['car', 940, 400, 44, 90], ['car', 1600, 1060, 90, 44],
+      ['car', 2000, 700, 44, 90], ['car', 2400, 1100, 90, 44], ['car', 1030, 1600, 44, 90], ['car', 2050, 1800, 44, 90],
+      ['car', 700, 1900, 90, 44], ['car', 2600, 1950, 90, 44], ['car', 2700, 300, 90, 44], ['car', 400, 1080, 90, 44],
+      // crates
+      ['crate', 2500, 560, 40, 40], ['crate', 2560, 560, 40, 40], ['crate', 2640, 740, 40, 40], ['crate', 2700, 740, 40, 40],
+      ['crate', 150, 1500, 40, 40], ['crate', 1700, 1950, 40, 40], ['crate', 2800, 1600, 40, 40],
+      // barricades
+      ['barricade', 1250, 1090, 150, 18], ['barricade', 2200, 1060, 150, 18], ['barricade', 980, 1700, 18, 150], ['barricade', 1960, 300, 18, 150],
+    ].map((o) => ({ kind: o[0], x: o[1], y: o[2], w: o[3], h: o[4] }));
+
+    const extracts = [
+      { name: 'Metro girişi', x: 70, y: 70, w: 180, h: 130 },
+      { name: 'Kanalizasiya lyuku', x: 2760, y: 1960, w: 170, h: 160 },
+    ];
+
+    // [x, y, tier]; tier 3 is the richest (Research office).
+    const containers = [
+      [330, 330, 1], [700, 600, 1], [560, 330, 2],
+      [1210, 170, 2], [1760, 170, 2], [1230, 520, 2], [1700, 520, 3],
+      [1290, 760, 1],
+      [2280, 450, 1], [2780, 450, 2], [2780, 800, 2], [2300, 800, 1],
+      [330, 1350, 1], [760, 1350, 1], [330, 1680, 2], [760, 1680, 1],
+      [1230, 1370, 3], [1740, 1370, 3], [1230, 1800, 3], [1740, 1800, 2], [1560, 1700, 3],
+      [2250, 1330, 1], [2600, 1330, 2], [2600, 1600, 1],
+      [2850, 700, 1], [150, 1850, 1],
+    ].map((c) => ({ x: c[0], y: c[1], w: 34, h: 26, tier: c[2] }));
+
+    const hives = [
+      [1700, 850], [1150, 2080], [2880, 1300], [600, 1110], [2500, 110],
+      [80, 1100], [1500, 960], [2300, 2080], [950, 120], [2050, 1450],
+    ].map((h) => ({ x: h[0], y: h[1] }));
+
+    const streets = [
+      { x: 900, y: 40, w: 200, h: H - 80 },
+      { x: 1900, y: 40, w: 200, h: H - 80 },
+      { x: 40, y: 1000, w: W - 80, h: 200 },
+    ];
+
+    const solids = border.concat(...buildings.map((b) => b.walls), obstacles);
+    const MOVE_PAD = 9;
+    const padded = solids.map((s) => ({ x: s.x - MOVE_PAD, y: s.y - MOVE_PAD, w: s.w + 2 * MOVE_PAD, h: s.h + 2 * MOVE_PAD }));
+
+    const map = {
+      w: W, h: H, buildings, obstacles, extracts, containers, hives, streets, solids,
+      playerSpawn: { x: 150, y: 2080 },
+      rivalSpawns: [{ x: 2850, y: 150 }, { x: 2890, y: 210 }],
+      callerHomes: [{ x: 1650, y: 820 }, { x: 2800, y: 1450 }],
+      ambient: [
+        ['stalker', 1500, 650], ['stalker', 2400, 950], ['stalker', 1500, 1950],
+        ['swarmling', 1000, 1500], ['swarmling', 1030, 1530], ['swarmling', 970, 1540],
+        ['swarmling', 2450, 1750], ['swarmling', 2480, 1780], ['swarmling', 2420, 1790],
+      ],
+    };
+
+    // Fraction along the segment where the first solid blocks it (1 = clear).
+    map.rayFrac = function (x1, y1, x2, y2) {
+      let best = 1;
+      for (let i = 0; i < solids.length; i++) {
+        const t = U.segRect(x1, y1, x2, y2, solids[i]);
+        if (t >= 0 && t < best) best = t;
+      }
+      return best;
+    };
+    map.los = (x1, y1, x2, y2) => map.rayFrac(x1, y1, x2, y2) >= 0.999;
+
+    // True if a small agent can walk straight from one point to another.
+    map.clearMove = function (x1, y1, x2, y2) {
+      for (let i = 0; i < padded.length; i++) if (U.segRect(x1, y1, x2, y2, padded[i]) >= 0) return false;
+      return true;
+    };
+
+    map.collide = function (e) {
+      for (let pass = 0; pass < 2; pass++) for (let i = 0; i < solids.length; i++) U.pushOut(e, solids[i]);
+      e.x = U.clamp(e.x, 40 + e.radius, W - 40 - e.radius);
+      e.y = U.clamp(e.y, 40 + e.radius, H - 40 - e.radius);
+    };
+
+    map.extractAt = function (x, y) {
+      for (const z of extracts) if (x >= z.x && x <= z.x + z.w && y >= z.y && y <= z.y + z.h) return z;
+      return null;
+    };
+
+    return map;
+  };
+})();

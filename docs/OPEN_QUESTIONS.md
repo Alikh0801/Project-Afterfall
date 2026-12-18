@@ -48,7 +48,7 @@ Növbəti addım kimi ayrıca **Lore & Worldbuilding** sənədi təklif olunub.
 | R-04 | **Dalğaların "farm" edilməsi** | Çağırışçı sağ qaldıqca dalğalar bitmirsə, oyunçular loot üçün mini-boss-ları təkrar-təkrar öldürə bilərlər. | Çağırılan düşmənlərin loot-unu azaltmaq və ya ümumiyyətlə verməmək |
 | R-05 | **Susdurucu (suppressor) meta** | Səs PvP-ni bahalı edirsə, susdurucu hamı üçün məcburi seçimə çevriləcək. | Susdurucu, melee və səssiz silahlar üçün ayrıca səs qaydaları |
 | R-06 | **İqtisadiyyat** | Valyutanın oyuna girdiyi və çıxdığı yerlər hesablanmayıb; sığortanın qiyməti də buna bağlıdır. | Sadə iqtisadiyyat simulyasiyası (faucet/sink) |
-| R-07 | **Hər şey kağız üzərindədir** | Səs və çağırışçı mexanikasının əyləncəli olub-olmadığı yalnız oynayaraq bilinə bilər. | UE5-dən əvvəl brauzer prototipi — növbəti build kimi təsdiqlənib (D-23) |
+| R-07 | **Hər şey kağız üzərindədir** | Səs və çağırışçı mexanikasının əyləncəli olub-olmadığı yalnız oynayaraq bilinə bilər. | UE5-dən əvvəl brauzer prototipi — növbəti build kimi təsdiqlənib (D-23). v0.1 qurulub (`prototype/`), sahibin playtest-i gözlənilir |
 
 ---
 

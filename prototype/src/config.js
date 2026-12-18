@@ -1,0 +1,94 @@
+// Every tunable number of the prototype lives here.
+// Values tagged [Balans] in docs/GDD.md are first guesses meant to be changed after playtests.
+window.AF = window.AF || {};
+
+AF.CONFIG = {
+  tick: 1 / 60,
+  raidSeconds: 480,
+  world: { w: 3000, h: 2200, cell: 32 },
+  view: { w: 1280, h: 720, vision: 430, hearing: 1500 },
+
+  player: {
+    radius: 12,
+    hp: 100,
+    speed: { sneak: 85, walk: 150, sprint: 245 },
+    armorReduction: 0.35,
+    interactRange: 46,
+    searchTime: 1.2,
+    extractTime: 8,
+    medkits: 2,
+    healAmount: 40,
+    healTime: 1.2,
+    sneakSightFactor: 0.65, // aliens and rivals see a sneaking player from this fraction of their sight range
+  },
+
+  // Noise radius in pixels: a listener inside the radius hears it (GDD 8.1).
+  noise: {
+    stepInterval: 0.42,
+    step: { sneak: 30, walk: 90, sprint: 260 },
+    search: 140,
+    heal: 60,
+  },
+
+  weapons: {
+    pistol: { name: 'Tapança', damage: 20, fireDelay: 0.28, mag: 12, reserve: 48, reload: 1.3, spread: 0.035, range: 720, auto: false, noise: 620 },
+    rifle: { name: 'Avtomat', damage: 24, fireDelay: 0.11, mag: 30, reserve: 90, reload: 2.0, spread: 0.06, range: 860, auto: true, noise: 760 },
+  },
+
+  shop: { startCredits: 1000, rifle: 400, armor: 250, insurance: 150 },
+
+  // Alien Reinforcement & Threat Escalation (GDD 8, D-18..D-20).
+  threat: {
+    hearMultiplier: 1.25, // callers hear further than other aliens
+    add: { shot: 1.2, sprint: 0.4, walk: 0.1, sneak: 0.02, search: 0.3, heal: 0.1 },
+    perSecondAlert: 0.15, // threat keeps rising slowly while a caller is alert
+    decayPerSecond: 0, // Q-06 is open: 0 means threat never falls while the caller lives
+    normalAt: 34,
+    hardAt: 67,
+    firstCallDelay: 1.5,
+    callInterval: { EASY: 9, NORMAL: 12, HARD: 15 },
+    maxAlivePerCaller: 26, // brutes do not count: HARD always brings its 2 mini-bosses (D-19)
+    minSpawnDistance: 520,
+    summonedDropLoot: false, // R-04: summoned aliens drop nothing, so waves cannot be farmed
+  },
+
+  waves: {
+    EASY: { swarmlingBase: 4, swarmlingGrowth: 2, swarmlingMax: 12 },
+    NORMAL: { stalkers: 3, swarmlings: 2 },
+    HARD: { brutes: 2, escortStalkers: 2 },
+  },
+
+  aliens: {
+    swarmling: { radius: 7, hp: 10, speed: 235, damage: 4, attackDelay: 0.55, sight: 260 },
+    stalker: { radius: 12, hp: 55, speed: 175, damage: 11, attackDelay: 0.85, sight: 320 },
+    brute: { radius: 24, hp: 520, speed: 118, damage: 32, attackDelay: 1.3, sight: 380 },
+    caller: { radius: 13, hp: 60, speed: 130, keepDistance: 380, fleeDistance: 260 },
+  },
+
+  // The rival bot squad (GAME_BRIEF task 4).
+  rivals: {
+    count: 2,
+    radius: 12,
+    hp: 100,
+    speed: 135,
+    sight: 430,
+    damage: 16,
+    fireDelay: 0.38,
+    mag: 20,
+    reload: 1.8,
+    spread: 0.09,
+    range: 650,
+    noise: 700,
+    reaction: 0.45,
+    aggression: 0.35, // chance to turn hostile on first sight of the player
+    calmFactorWhenThreat: 0.3, // aggression is multiplied by this when a caller nearby is at NORMAL or above
+    searchTime: 1.5,
+    extractValue: 1300,
+    extractWhenSecondsLeft: 120,
+    personalSpace: 110,
+    personalSpaceTime: 2,
+    fleeHp: 35,
+  },
+
+  fastForwardTicksPerFrame: 60,
+};
