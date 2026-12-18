@@ -19,9 +19,8 @@ Bir sual cavablananda: cavab [DECISIONS.md](DECISIONS.md)-yə yeni qərar kimi y
 | Q-09 | Temporary Alliance ayrıca sistem olacaq, yoxsa oyunçular səsli çat və jestlərlə razılaşacaqlar? | — | §5.3 |
 | Q-10 | Xəritə başına oyunçu sayı və raid müddəti nə qədərdir? | 20–30 oyunçu, 25–40 dəqiqə (fərziyyə) | §5.1 |
 | Q-11 | Oyunçular bir-birinin bazasını ziyarət edə bilərmi? | Hələ təsdiqlənməyib | §11 |
-| Q-12 | Hansı platforma: PC, konsol, mobil? | ChatGPT soruşmuşdu, cavab verilməyib | §1 |
-| Q-13 | Mühərrik: Unreal Engine 5, yoxsa başqa? | UE5 (təklif) | §14 |
-| Q-14 | Layihənin məqsədi: kommersiya, öyrənmə, yoxsa əvvəlcə ideyanı reallaşdırmaq? Komanda və büdcə necədir? | ChatGPT soruşmuşdu, cavab verilməyib | — |
+| Q-13 | Mühərrik: Unreal Engine 5, yoxsa başqa? | UE5 (təklif). Sahibinin Unity ilə qısa təcrübəsi var, Unreal ilə yoxdur. | §14 |
+| Q-14 | Komanda və büdcə necədir? Layihə üzərində kim işləyəcək? | Məqsəd D-25-də qərarlaşdırılıb, komanda və büdcə hələ açıqdır | — |
 
 ---
 

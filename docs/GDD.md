@@ -41,7 +41,8 @@ Yeraltında yaşayan insanlığın sağ qalmaq üçün yadplanetlilərin işğal
 | Alien Ecosystem | Hybrid (daimi ərazilər + dinamik yayılma) | [Təsdiq] |
 | Səs sistemi | Alien Reinforcement & Threat Escalation | [Təsdiq] |
 | Mühərrik | Unreal Engine 5 | [Təklif] |
-| Platforma | Müəyyən edilməyib | Açıq sual |
+| Platforma | PC | [Təsdiq] |
+| Layihənin məqsədi | İdeyanı mümkün qədər reallaşdırmaq | [Təsdiq] |
 
 **Pillars [Təsdiq]** (D-22, [GAME_BRIEF.md](../GAME_BRIEF.md)):
 1. **Hər raid risk qərarıdır** — daha çox loot, yoxsa sağ qayıtmaq?
@@ -398,3 +399,4 @@ Yuxarıda göstərilən UE5 miqyası oyun hazırlamaqda təcrübəsi olmayan bir
 | v0.3 | Insurance, Market + Direct Trade, Hybrid Alien Ecosystem; sahibin əlavələri: üsyançı yadplanetlilər ilə sığorta və Alien Reinforcement & Threat Escalation System |
 | v0.3 (repo) | Sənəd repoya köçürüldü; hər bənd [Təsdiq] / [Təklif] / [Balans] ilə işarələndi |
 | v0.3.1 | `GAME_BRIEF.md` təsdiqləndi: üç pillar (D-22) və növbəti build — 2D brauzer prototipi (D-23) |
+| v0.3.2 | Platforma: PC (D-24); layihənin məqsədi: ideyanı mümkün qədər reallaşdırmaq (D-25) |

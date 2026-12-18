@@ -35,5 +35,5 @@ Format: `prototype/` qovluğunda yuxarıdan görünüşlü 2D brauzer prototipi,
 ## Look and platform
 - **Oyun:** realistik qrafika, third-person kamera (D-04, D-05).
 - **Mühərrik:** Unreal Engine 5 — təklif, təsdiqlənməyib.
-- **Platforma:** açıq sual (Q-12).
+- **Platforma:** PC (D-24).
 - **Növbəti build:** 2D, yuxarıdan görünüş, brauzerdə işləyir; realistik qrafika onun məqsədi deyil.

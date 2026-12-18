@@ -8,7 +8,7 @@ Third-person multiplayer extraction looter shooter (sci-fi survival / horror). *
 
 - Layihə sahibi ilə **azərbaycanca** danış. Sənədlər azərbaycancadır; oyun terminləri (raid, loot, extraction, squad, PvPvE, crafting...) ingiliscə qalır.
 - Kod, identifikatorlar, kod şərhləri və commit mesajları **ingiliscədir**.
-- Sahibinin oyun hazırlamaq təcrübəsi yoxdur. Texniki anlayışları sadə dillə izah et, jarqonu açıqla.
+- Sahibinin Unity ilə qısa təcrübəsi var; Unreal Engine və ümumiyyətlə game development təcrübəsi yoxdur. Texniki anlayışları sadə dillə izah et, jarqonu açıqla.
 
 ## Əvvəlcə oxu
 
@@ -35,6 +35,15 @@ Hər dəyişiklikdən əvvəl `GAME_BRIEF.md`-ni oxu və dəyişikliyin hansı p
 
 ## Texniki status
 
+- Platforma: PC (D-24).
 - Mühərrik: Unreal Engine 5 — **təklif**, təsdiqlənməyib.
 - Növbəti build (D-23): `prototype/` qovluğunda 2D brauzer prototipi. UE5-dən əvvəl əsas dövrü (səs → çağırışçı → dalğalar → extraction) yoxlayır. Tapşırıqlar `GAME_BRIEF.md`-dədir.
 - UE layihəsi əlavə olunanda `unreal/` qovluğunda olacaq. Onda `.uasset` və `.umap` üçün Git LFS və Unreal-a uyğun `.gitignore` lazım olacaq.
+
+## Game development plugin-ləri
+
+Sahib bu plugin-ləri əlavə edib:
+
+- **makegames-studio** — skill-lər: `game-brief`, `scope-guard`, `playtest-loop`, `game-feel-pass`. Skill-lər hər yerdə işləyir; MCP alətləri yalnız Mac tətbiqi ilə işləyir. Brauzer prototipində `playtest-loop` və `game-feel-pass`-dan, yeni ideyalarda `scope-guard`-dan istifadə et.
+- **mojulo-3d-studio** — 3D personaj, obyekt, səviyyə; GLB, Godot və s. ixrac. `mojulo` CLI (3.3.0+) tələb edir. Əvvəlcə `mojulo --version` ilə yoxla.
+- **unreal-engine-skills-for-claude-code** — Unreal Editor-u MCP ilə idarə edir. Editor işləməli, layihədə `ModelContextProtocol` və `AllToolsets` plugin-ləri aktiv olmalıdır. Buna görə yalnız sahibin öz PC-sində işləyən Claude Code sessiyasında istifadə oluna bilər; bulud sessiyası ona qoşula bilmir.
