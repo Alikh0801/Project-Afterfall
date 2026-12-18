@@ -59,7 +59,7 @@ AF.CONFIG = {
   },
 
   aliens: {
-    swarmling: { radius: 7, hp: 10, speed: 235, damage: 4, attackDelay: 0.55, sight: 260 },
+    swarmling: { radius: 7, hp: 10, speed: 205, damage: 4, attackDelay: 0.55, sight: 260 },
     stalker: { radius: 12, hp: 55, speed: 175, damage: 11, attackDelay: 0.85, sight: 320 },
     brute: { radius: 24, hp: 520, speed: 118, damage: 32, attackDelay: 1.3, sight: 380 },
     caller: { radius: 13, hp: 60, speed: 130, keepDistance: 380, fleeDistance: 260 },

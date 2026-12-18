@@ -1,4 +1,4 @@
-# Səs prototipi v0.1 (2D brauzer)
+# Səs prototipi v0.1.1 (2D brauzer)
 
 Növbəti build (D-23). Yuxarıdan görünən 2D raid: bir ölü şəhər bloku, loot, iki extraction nöqtəsi, iki çağırışçı, yadplanetli dalğaları, rəqib bot squad və sığorta. Qrafika müvəqqətidir.
 
@@ -98,3 +98,9 @@ Bu yoxlamalar sistemlərin işlədiyini göstərir, **əyləncəli olub-olmadı�
 2. Dalğa gələndə qaçmaq, vuruşmaq və ya çağırışçını axtarmaq arasında real seçim hiss etdinmi?
 3. Sığorta almaq qərarı mənalı idimi?
 4. Rəqib squad-ı görəndə nə hiss etdin: qorxu, maraq, yoxsa heç nə?
+
+## Dəyişikliklər
+
+| Versiya | Dəyişiklik | Səbəb və yoxlama |
+|---|---|---|
+| v0.1.1 | Swarmling sürəti 235 → 205 (EASY dalğa və adi swarmling-lər) | Sahibin playtest-i: EASY yaratıqlar çox sürətli idi. Eyni marşrut köhnə və yeni versiyada: dayanan oyunçuya çatma vaxtı 3,8 → 4,3 san; 200 px-dən qaçışla (Shift) uzaqlaşanda 6 saniyədə aradakı məsafə 199 → 206 əvəzinə 200 → 354 px oldu; adi addımla qaçanda alınan zərər 76 → 44. Swarmling-lər hələ də adi addımdan sürətlidir |
