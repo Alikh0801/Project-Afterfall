@@ -421,6 +421,10 @@ Prototip əsas dövrün yuxarıdan görünüşdə işlədiyini göstərdi. Növb
 
 **Greybox məhəllə planı [Təsdiq] (D-30):** 80×60 m, əsas küçə boyunca 4 bina: yaşayış binası, xaraba ev, mağaza/anbar və ən qiymətli loot-un olduğu Laboratoriya. Laboratoriyadan iki yol var: yaxın Kanalizasiya lyuku dar keçiddən, uzaq Metro girişi isə açıq küçə ilə (pillar 1). **[Balans]:** binaların ölçüləri və aralarındakı məsafələr Play ilə yoxlanıb dəyişəcək.
 
+**Binaların içi [Təsdiq] (D-33):** greybox binalarına içəri girmək olur. Hər bina 20 sm-lik divarlardan və damdan ibarətdir, qapılar 2×3 m-dir. A, B və D-də 2 qapı var (küçəyə və arxaya), Laboratoriyada 3 qapı var (küçəyə, dar keçidə və arxaya). Mərtəbə və pilləkən yoxdur. İçəridə oyunçu görünmür, amma çıxış yalnız qapılardandır (pillar 1). Modul 3-də divarlar səsi və görünüşü də kəsəcək (pillar 2).
+
+**Greybox loot nöqtələri [Təsdiq] (D-32, D-33):** 10 nöqtə, 3 səviyyə. Dəyər başlanğıcdan Laboratoriyaya doğru artır. 9 nöqtə binaların içindədir: ön qapıya yaxın olanlar daha ucuz, arxa və yan qapılara yaxın olanlar daha qiymətlidir. Bir nöqtə qəsdən küçənin ortasında açıqdadır. Ən qiymətli iki nöqtə Laboratoriyanın içindədir: biri dar keçid qapısına, biri Kanalizasiyaya baxan arxa qapıya yaxındır (pillar 1). Yerlərin cədvəli [UE5_LEARNING_PLAN.md](UE5_LEARNING_PLAN.md)-də, Modul 1-dədir. **[Balans]:** nöqtələrin sayı, səviyyələri və yerləri Play ilə yoxlanıb dəyişəcək.
+
 ---
 
 ## Dəyişiklik tarixçəsi

@@ -1,7 +1,7 @@
 # Unreal Engine 5 öyrənmə planı — Project: Afterfall
 
 **Status:** sahib bu planla Modul 0-dan başlayır (D-29). Tapşırıqlar **[Təklif]**-dir və sahib irəlilədikcə yenilənir.
-**Hazırkı modul:** Modul 1 (Modul 0 2026-12-18-də bitdi).
+**Hazırkı modul:** Modul 2 (Modul 0 və Modul 1 2026-12-18-də bitdi).
 **Son yenilənmə:** 2026-12-18
 **Kimin üçün:** Unity ilə qısa təcrübəsi olan, Unreal Engine və game development təcrübəsi olmayan layihə sahibi.
 
@@ -79,11 +79,36 @@
   - UE EULA (Section 6(e)): plugin vasitəsilə göndərilən məlumat model təlimində istifadə olunmamalıdır. Sahibə tövsiyə olunub: Claude-da **Settings → Privacy** bölməsində model təlimi üçün məlumat paylaşımını söndürmək.
   - Lokal sessiya sandbox qovluğunda açılır (`.mcp.json` oradadır). Repo `C:\UnrealProjects\Project-Afterfall`-a klonlanır, sandbox-dakı `CLAUDE.md` isə `@../Project-Afterfall/CLAUDE.md` ilə layihə qaydalarını idxal edir. Belə olanda hər yeni sessiya onları özü oxuyur.
   - Nəticə (2026-12-18): ✅ lokal sessiya D-30 cədvəlindəki 4 binanı MCP ilə qoydu. Hər bina `/Engine/BasicShapes/Cube`-dur və Outliner-də `Greybox/Buildings` qovluğundadır: `Bldg_A_Residential`, `Bldg_D_Ruin`, `Bldg_B_Warehouse`, `Bldg_C_Lab`. Ölçülər editordan oxunaraq yoxlandı: B–C keçidi 3 m, küçə boyunca binalar arasında 14 m. Sahib Play ilə gəzdi, problem yoxdur.
+  - Binaların içi (D-33, 2026-12-18): içi dolu kublar silindi. Hər bina 20 sm-lik divarlardan və damdan yenidən quruldu, cəmi 38 parça, xarici ölçülər D-30-dakı kimidir. Outliner-də `Greybox/Buildings/<bina>` qovluqlarındadır, adları `Bldg_<bina>_Wall<tərəf>` (qapılı divarda `_L`, `_R`, `_Top`) və `Bldg_<bina>_Roof`-dur. Tərəflər: S kiçik Y (A və D-də arxa, B və C-də küçə tərəfi), N böyük Y, W kiçik X, E böyük X. Qapılar 2 m enində və 3 m hündürlüyündədir:
+
+    | Bina | Qapılar (tərəf: qapının mərkəzi) |
+    |---|---|
+    | A | N (küçə): X -1500; S (arxa): X -1500 |
+    | D | N (küçə): X 2000; E (Metroya): Y -1200 |
+    | B | S (küçə): X 250; N (arxa): X 250 |
+    | C | S (küçə): X 2550; W (dar keçid): Y 1300; N (arxa): X 2550 |
 - [x] 2 çıxış nöqtəsinin yeri (hələlik sadə işarə).
   - Nəticə (2026-12-18): ✅ hər çıxışda `/Engine/BasicShapes/Cylinder`-dən iki hissə var: platforma (diametri 4 m, hündürlüyü 10 sm, üstünə çıxmaq olur) və ortasında dirək (diametri 0,5 m, hündürlüyü 8 m, uzaqdan görünür). Outliner-də `Greybox/Exits`: `Exit_M_Metro_Pad/Pole` (3500, -2500) və `Exit_K_Sewer_Pad/Pole` (3600, 2600). Hər şey boz rəngdədir. Sahib Play ilə yoxladı: dirəklər aydın görünür.
-- [ ] Loot qoyulacaq 8–10 nöqtə.
+- [x] Loot qoyulacaq 8–10 nöqtə.
+  - Plan (D-32, yerlər D-33-ə görə). Hər nöqtə yerdə dayanan 0,6 m-lik kubdur (Location Z = 30). Outliner-də `Greybox/LootPoints`-dadır, adı `LootPt_<nömrə>_T<səviyyə>` formasındadır. Səviyyə 1 adi, 3 ən qiymətlidir.
+
+    | # | Yer | Location (X, Y) | Səviyyə |
+    |---|---|---|---|
+    | 1 | A, içəridə ön divarın yanında | -2000, -850 | 1 |
+    | 2 | A, içəridə arxa divarın yanında | -1000, -2050 | 2 |
+    | 3 | Küçənin ortası (qəsdən açıqda) | 500, 0 | 1 |
+    | 4 | B, içəridə ön divarın yanında | -500, 850 | 1 |
+    | 5 | B, içəridə arxa divarın yanında | 1000, 1750 | 2 |
+    | 6 | D, içəridə ön divarın yanında | 1700, -850 | 1 |
+    | 7 | D, içəridə Metro qapısına yaxın | 2300, -1500 | 2 |
+    | 8 | C, içəridə ön divarın yanında | 3000, 850 | 2 |
+    | 9 | C, içəridə dar keçid qapısına yaxın | 1950, 1700 | 3 |
+    | 10 | C, içəridə arxa divarın yanında (Kanalizasiyaya yaxın) | 3050, 2050 | 3 |
+  - Nəticə (2026-12-18): ✅ 10 nöqtə qoyuldu, yerləri editordan oxunaraq yoxlandı. Sahib Play ilə yoxladı: binalara qapılardan girmək olur və loot nöqtələri tapılır.
 
 **Hazırdır, əgər:** Third Person personajı ilə bu məhəllədə gəzə bilirsən və çıxışların harada olduğu aydındır.
+
+**Nəticə (2026-12-18): ✅ hazırdır.** Sahib məhəllədə Play ilə gəzdi: binalara qapılardan girmək olur, çıxış dirəkləri uzaqdan aydın görünür, loot nöqtələri tapılır. Hər şey hələ boz greybox-dur.
 
 ---
 
