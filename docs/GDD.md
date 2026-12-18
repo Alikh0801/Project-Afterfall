@@ -364,6 +364,8 @@ Common → Uncommon → Rare → Biological → Legendary (unikal artefaktlar).
 
 **UE5-ə keçid [Təsdiq] (D-29):** 2D prototip v0.2.1-də dayandırılıb. Sahib öyrənmə planına Modul 0-dan başlayır, ayrıca sandbox layihəsində. Əsl layihə Modul 7-dən sonra `unreal/` qovluğunda yaradılır.
 
+**İş bölgüsü [Təsdiq] (D-31):** editorda texniki işi Claude MCP plugin-i ilə görür, sahib Play ilə yoxlayır və qərar verir.
+
 **Multiplayer arxitekturası [Təklif]:**
 - Dedicated serverlər.
 - Server-authoritative gameplay: loot, damage, inventar və extraction-u server təsdiqləyir.
@@ -437,3 +439,4 @@ Prototip əsas dövrün yuxarıdan görünüşdə işlədiyini göstərdi. Növb
 | v0.3.6 | Təhlükə səs kəsiləndə azalmır (D-28); Q-06-nın yalnız çağırışçının ölümü ilə bağlı hissəsi açıq qalır |
 | v0.3.7 | UE5-ə keçid (D-29): 2D prototip v0.2.1-də dayandırıldı; növbəti build öyrənmə planının Modul 1–3-üdür |
 | v0.3.8 | Greybox məhəllə planı (D-30) |
+| v0.3.9 | Editorda texniki işi Claude MCP plugin-i ilə görür (D-31) |

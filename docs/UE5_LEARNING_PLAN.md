@@ -180,4 +180,4 @@
 - **Hər modulda:** anlayışları sadə dillə izah etmək, addım-addım təlimat vermək, Blueprint məntiqini sözlə və ya sxemlə göstərmək.
 - **Problem olanda:** ekran görüntüsü və ya xəta logu göndər, səbəbi birlikdə tapaq.
 - **C++:** kodu yazmaq və hər sətri izah etmək.
-- **Unreal plugin-i ilə:** PC-ndə Claude Code və `unreal-engine-skills-for-claude-code` qurulandan, layihədə `ModelContextProtocol` və `AllToolsets` plugin-ləri aktivləşdiriləndən sonra Claude editorda actor yerləşdirə, Blueprint yarada və xassələri dəyişə bilər. **Tövsiyə:** Modul 1–2-də hər şeyi əl ilə et ki, editoru öyrənəsən; plugin-i təkrarlanan işlər üçün Modul 3-dən sonra istifadə et.
+- **Unreal plugin-i ilə (D-31):** texniki işi Claude editorda özü görür: actor qoyur, ölçüləri verir, Blueprint yaradır və xassələri dəyişir. Sahib Play ilə yoxlayır və qərar verir. Şərtlər: sahibin noutbukunda lokal Claude sessiyası (bulud sessiyası editora çata bilmir), layihədə `ModelContextProtocol` və `AllToolsets` plugin-ləri, editorda işləyən MCP server (`localhost:8000`). Qurulum: plugin readme-sindəki `references/setup.md`.
