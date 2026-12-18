@@ -73,7 +73,7 @@ Gələcəkdə əlavə olunacaq:
 
 ## Növbəti addımlar
 
-1. **UE5 Modul 0:** kompüteri yoxlamaq, Unreal Engine 5.8-i quraşdırmaq, Third Person sandbox layihəsi yaratmaq ([plan](docs/UE5_LEARNING_PLAN.md)).
+1. **UE5 Modul 0:** kompüteri yoxlamaq, Unreal Engine 5.9-u quraşdırmaq, Third Person sandbox layihəsi yaratmaq ([plan](docs/UE5_LEARNING_PLAN.md)).
 2. **Modul 1–3 — növbəti oynanıla bilən build:** greybox məhəllə, loot və extraction, səs → çağırışçı → dalğalar third-person 3D-də.
 3. Lore & Worldbuilding sənədi (təklif).
 
