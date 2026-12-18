@@ -122,8 +122,9 @@
       const p = AF.Profile.data;
       if (p.credits < lo.cost) return;
       p.credits -= lo.cost;
+      p.ammo[lo.weapon] = 0; // the stash goes into the raid
       AF.Profile.save();
-      startRaid({ seed: p.seed, weapon: lo.weapon, armor: lo.armor, insure: lo.insure }, false);
+      startRaid({ seed: p.seed, weapon: lo.weapon, armor: lo.armor, insure: lo.insure, extraAmmo: lo.extraAmmo }, false);
     },
     onBack() {
       app.mode = 'menu';
@@ -138,8 +139,9 @@
         return;
       }
       p.credits -= lo.cost;
+      p.ammo[lo.weapon] = 0;
       AF.Profile.save();
-      startRaid({ seed: o.seed, weapon: lo.weapon, armor: lo.armor, insure: lo.insure }, false);
+      startRaid({ seed: o.seed, weapon: lo.weapon, armor: lo.armor, insure: lo.insure, extraAmmo: lo.extraAmmo }, false);
     },
     onResume() {
       setPaused(false);

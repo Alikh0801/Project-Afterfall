@@ -35,7 +35,18 @@ AF.CONFIG = {
     rifle: { name: 'Avtomat', damage: 24, fireDelay: 0.11, mag: 30, reserve: 90, reload: 2.0, spread: 0.06, range: 860, auto: true, noise: 760 },
   },
 
-  shop: { startCredits: 1000, rifle: 400, armor: 250, insurance: 150 },
+  shop: {
+    startCredits: 1000,
+    rifle: 400,
+    armor: 250,
+    insurance: 150,
+    // Extra ammo bought in camp, on top of the free load (mag + reserve) every raid brings.
+    // Unused extra ammo returns to the stash after extraction and is lost on death (GDD 7.1).
+    ammo: {
+      pistol: { rounds: 24, price: 40, max: 96 },
+      rifle: { rounds: 30, price: 60, max: 180 },
+    },
+  },
 
   // Alien Reinforcement & Threat Escalation (GDD 8, D-18..D-20).
   threat: {

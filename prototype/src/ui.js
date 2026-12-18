@@ -9,6 +9,7 @@
   const freshProfile = () => ({
     credits: C.shop.startCredits,
     owned: { rifle: false, armor: false },
+    ammo: { pistol: 0, rifle: 0 },
     pick: { weapon: 'pistol', armor: false, insureRifle: false, insureArmor: false },
     seed: 1,
     seedRandom: true,
@@ -30,6 +31,7 @@
       if (d) {
         Object.assign(base, d);
         base.owned = Object.assign(freshProfile().owned, d.owned);
+        base.ammo = Object.assign(freshProfile().ammo, d.ammo);
         base.pick = Object.assign(freshProfile().pick, d.pick);
         base.stats = Object.assign(freshProfile().stats, d.stats);
       }
@@ -56,7 +58,7 @@
     const armor = !!(pk.armor && d.owned.armor);
     const insure = { rifle: weapon === 'rifle' && pk.insureRifle, armor: armor && pk.insureArmor };
     const cost = (insure.rifle ? C.shop.insurance : 0) + (insure.armor ? C.shop.insurance : 0);
-    return { weapon, armor, insure, cost };
+    return { weapon, armor, insure, cost, extraAmmo: d.ammo[weapon] || 0 };
   }
 
   const UI = {
@@ -98,7 +100,17 @@
         const p = d(), act = b.dataset.act;
         if (act === 'weapon') p.pick.weapon = b.dataset.v;
         else if (act === 'armor') p.pick.armor = b.dataset.v === '1';
-        else if (act === 'buy') {
+        else if (act === 'ammo+' || act === 'ammo-') {
+          const w = b.dataset.v, A = C.shop.ammo[w];
+          if (act === 'ammo+' && p.credits >= A.price && p.ammo[w] + A.rounds <= A.max) {
+            p.credits -= A.price;
+            p.ammo[w] += A.rounds;
+          } else if (act === 'ammo-' && p.ammo[w] > 0) {
+            const n = Math.min(A.rounds, p.ammo[w]);
+            p.ammo[w] -= n;
+            p.credits += Math.round((A.price * n) / A.rounds);
+          }
+        } else if (act === 'buy') {
           const item = b.dataset.v, price = C.shop[item];
           if (p.credits >= price && !p.owned[item]) {
             p.credits -= price;
@@ -140,6 +152,14 @@
       const rifleBtn = p.owned.rifle
         ? opt('weapon', 'rifle', lo.weapon === 'rifle', 'Avtomat', 'Avtomatik atəş, ' + W.rifle.damage + ' zərər, səs ' + W.rifle.noise, 'sənindir')
         : opt('buy', 'rifle', false, 'Avtomat al', 'Avtomatik atəş, ' + W.rifle.mag + ' güllə daraq', C.shop.rifle + ' kr', p.credits < C.shop.rifle);
+      const ammoRow = (w) => {
+        const A = C.shop.ammo[w], have = p.ammo[w], free = W[w].mag + W[w].reserve;
+        return (
+          '<div class="ammo"><div><b>Əlavə sursat: ' + have + ' güllə</b><br><span class="meta">Pulsuz yük: ' + free + ' güllə. Əlavəsi ölsən itir, sağ çıxsan qalanı anbara qayıdır.</span></div>' +
+          '<div class="ammo-btns"><button type="button" data-act="ammo-" data-v="' + w + '" aria-label="Sursatı azalt"' + (have > 0 ? '' : ' disabled') + '>−' + A.rounds + '</button>' +
+          '<button type="button" data-act="ammo+" data-v="' + w + '"' + (p.credits >= A.price && have + A.rounds <= A.max ? '' : ' disabled') + '>+' + A.rounds + ' · ' + A.price + ' kr</button></div></div>'
+        );
+      };
       const insCheck = (id, on, enabled, label) =>
         '<label class="check' + (enabled ? '' : ' off') + '"><input type="checkbox" id="' + id + '"' + (on ? ' checked' : '') + (enabled ? '' : ' disabled') + '> ' + label + '</label>';
       $('slot-weapon').innerHTML =
@@ -147,6 +167,7 @@
         opt('weapon', 'pistol', lo.weapon === 'pistol', 'Tapança', 'Həmişə var, itmir. ' + W.pistol.damage + ' zərər, səs ' + W.pistol.noise, 'pulsuz') +
         rifleBtn +
         '</div>' +
+        ammoRow(lo.weapon) +
         insCheck('ins-rifle', lo.insure.rifle, lo.weapon === 'rifle', 'Avtomatı sığortala · ' + C.shop.insurance + ' kr');
       const armorBtn = p.owned.armor
         ? opt('armor', '1', lo.armor, 'Zireh', 'Zərəri ' + Math.round(C.player.armorReduction * 100) + '% azaldır', 'sənindir')
@@ -157,9 +178,12 @@
         armorBtn +
         '</div>' +
         insCheck('ins-armor', lo.insure.armor, lo.armor, 'Zirehi sığortala · ' + C.shop.insurance + ' kr');
-      const atRisk = (lo.weapon === 'rifle' ? 1 : 0) + (lo.armor ? 1 : 0);
+      const risk = [];
+      if (lo.weapon === 'rifle') risk.push('avtomat');
+      if (lo.armor) risk.push('zireh');
+      if (lo.extraAmmo) risk.push(lo.extraAmmo + ' əlavə güllə');
       $('start-cost').textContent =
-        (lo.cost ? 'Sığorta: ' + lo.cost + ' kr. ' : '') + (atRisk ? 'Riskdə: ' + atRisk + ' təchizat.' : 'Riskdə təchizat yoxdur.');
+        (lo.cost ? 'Sığorta: ' + lo.cost + ' kr. ' : '') + (risk.length ? 'Riskdə: ' + risk.join(', ') + '.' : 'Riskdə heç nə yoxdur.');
       $('btn-start').disabled = p.credits < lo.cost;
       const s = p.stats;
       $('profile-stats').innerHTML = [
@@ -185,6 +209,7 @@
         } else if (res.outcome === 'dead') p.stats.died++;
         else p.stats.mia++;
         for (const g of res.gear) if (g.fate === 'lost') p.owned[g.gear] = false;
+        if (res.ammo) p.ammo[res.weapon] += res.ammo.returned;
         if (p.seedRandom) p.seed = 1 + Math.floor(Math.random() * 999999);
         Profile.save();
       }
@@ -209,8 +234,16 @@
           '<li class="total"><span>Cəmi' + (lost ? ' (itdi)' : '') + '</span><span class="val">' + res.lootValue + '</span></li>'
         : '<li><span class="muted">Loot yox idi</span></li>';
       const fateName = { kept: 'qaldı', returned: 'geri gəldi', lost: 'itdi' };
-      $('res-gear').innerHTML = res.gear.length
-        ? res.gear
+      const rows0 = res.gear.slice();
+      const am = res.ammo;
+      if (am && am.bought) {
+        const used = am.bought - am.returned;
+        if (res.outcome !== 'extracted') rows0.push({ name: 'Əlavə sursat · ' + am.bought + ' güllə', fate: 'lost', reason: 'Ölüm və MIA-da sursat itir' });
+        else if (am.returned) rows0.push({ name: 'Əlavə sursat · ' + am.bought + ' güllə', fate: 'kept', reason: am.returned + ' güllə anbara qayıtdı' + (used ? ', ' + used + ' işlədildi' : '') });
+        else rows0.push({ name: 'Əlavə sursat · ' + am.bought + ' güllə', fate: 'lost', reason: 'Hamısı işlədildi' });
+      }
+      $('res-gear').innerHTML = rows0.length
+        ? rows0
             .map(
               (g) =>
                 '<li class="' + g.fate + '"><span>' + esc(g.name) + (g.insured ? ' · sığortalı' : '') + '<span class="why">' + esc(g.reason) + '</span></span><span class="val">' + fateName[g.fate] + '</span></li>'

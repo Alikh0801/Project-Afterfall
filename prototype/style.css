@@ -171,3 +171,7 @@ summary { cursor: pointer; min-height: 44px; display: flex; align-items: center;
 .box { background: var(--panel); border: 1px solid var(--line); padding: 28px 32px; max-width: 460px; }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+.ammo { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; margin-top: 10px; padding: 10px 12px; background: var(--panel2); border: 1px solid var(--line); }
+.ammo .meta { color: var(--muted); font-size: 13px; }
+.ammo-btns { display: flex; gap: 6px; }
+.ammo-btns button { font-family: var(--head); font-size: 16px; }

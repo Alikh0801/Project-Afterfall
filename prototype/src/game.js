@@ -598,6 +598,8 @@
       aim: -Math.PI / 4, mode: 'walk', moving: false, stepT: 0, medkits: C.player.medkits, healT: 0, search: null,
       extractT: 0, extractZone: null, items: [], gearItems: [], hitT: 0, noiseLevel: 0, flash: 0,
     };
+    const extraAmmo = Math.max(0, Math.floor(opts.extraAmmo || 0));
+    player.reserve += extraAmmo;
     const insure = opts.insure || {};
     if (weaponKey === 'rifle') player.gearItems.push(makeItem('Avtomat', 'Təchizat', C.shop.rifle, { gear: 'rifle', insured: !!insure.rifle }));
     if (player.armor) player.gearItems.push(makeItem('Zireh', 'Təchizat', C.shop.armor, { gear: 'armor', insured: !!insure.armor }));
@@ -1019,6 +1021,8 @@
         lootValue,
         earned: outcome === 'extracted' ? lootValue : 0,
         gear,
+        // Free rounds are spent first, so up to all of the bought ammo can come back.
+        ammo: { bought: extraAmmo, left: p.ammo + p.reserve, returned: outcome === 'extracted' ? Math.min(extraAmmo, p.ammo + p.reserve) : 0 },
         killedBy: g.killedBy || null,
         stats: JSON.parse(JSON.stringify(stats)),
         rivals: rivals.map((r) => ({ name: r.name, state: !r.alive ? 'dead' : r.extracted ? 'extracted' : 'in raid', value: itemsValue(r.items) })),

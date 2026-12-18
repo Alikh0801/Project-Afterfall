@@ -1,4 +1,4 @@
-# Səs prototipi v0.1.1 (2D brauzer)
+# Səs prototipi v0.1.2 (2D brauzer)
 
 Növbəti build (D-23). Yuxarıdan görünən 2D raid: bir ölü şəhər bloku, loot, iki extraction nöqtəsi, iki çağırışçı, yadplanetli dalğaları, rəqib bot squad və sığorta. Qrafika müvəqqətidir.
 
@@ -57,6 +57,7 @@ Bunlar qərar deyil, prototipin işləməsi üçün götürülüb. Hamısı `src
 | Sığorta əşya başına 150 kredit, limit yoxdur. MIA olanda da işləyir | Q-02, Q-03 |
 | Təhlükə göstəricisi bütün çağırışçılardan ən yüksəyini göstərir, hətta onu rəqiblər oyadıbsa da | — |
 | Raid 8 dəqiqə, 1 oyunçu + 2 bot (real oyunda 20–30 oyunçu və 25–40 dəqiqə fərz olunur) | Q-10 |
+| Əlavə sursat düşərgədə sabit qiymətə alınır: tapança +24 güllə 40 kr, avtomat +30 güllə 60 kr. Tam oyunda bunun yerini Player Market və ya crafting tuta bilər | D-14, R-06 |
 
 ## Fayllar
 
@@ -103,4 +104,5 @@ Bu yoxlamalar sistemlərin işlədiyini göstərir, **əyləncəli olub-olmadı�
 
 | Versiya | Dəyişiklik | Səbəb və yoxlama |
 |---|---|---|
+| v0.1.2 | Düşərgədə əlavə sursat almaq olur. Pulsuz yük (tapança 60, avtomat 120 güllə) qalır. Əlavə sursat raidə gedir: sağ çıxsan qalanı anbara qayıdır (əvvəlcə pulsuz güllələr işlənir), ölüm və MIA-da itir (GDD §7.1) | Sahibin playtest-i: güllələr tez bitirdi. Əlavə sursat almadan eyni marşrutlar köhnə versiya ilə tam eyni nəticə verdi. +60 güllə ilə avtomat 120 əvəzinə 180 atəş açdı. Düşərgə → raid → çıxış → anbar və MIA axını real düymələrlə yoxlandı |
 | v0.1.1 | Swarmling sürəti 235 → 205 (EASY dalğa və adi swarmling-lər) | Sahibin playtest-i: EASY yaratıqlar çox sürətli idi. Eyni marşrut köhnə və yeni versiyada: dayanan oyunçuya çatma vaxtı 3,8 → 4,3 san; 200 px-dən qaçışla (Shift) uzaqlaşanda 6 saniyədə aradakı məsafə 199 → 206 əvəzinə 200 → 354 px oldu; adi addımla qaçanda alınan zərər 76 → 44. Swarmling-lər hələ də adi addımdan sürətlidir |
