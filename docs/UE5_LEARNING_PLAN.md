@@ -38,7 +38,8 @@
 
 **Öyrən:** Epic Games Launcher, layihə şablonları, editorun əsas pəncərələri.
 
-- [ ] Kompüterin Epic-in rəsmi tələblərinə ("Hardware and Software Specifications" səhifəsi) cavab verdiyini yoxla. Təxminən: 32 GB RAM, 8 GB yaddaşlı DirectX 12 videokart, 4 nüvəli prosessor, SSD-də 100 GB-dan çox boş yer.
+- [x] Kompüterin Epic-in rəsmi tələblərinə ("Hardware and Software Specifications" səhifəsi) cavab verdiyini yoxla. Təxminən: 32 GB RAM, 8 GB yaddaşlı DirectX 12 videokart, 4 nüvəli prosessor, SSD-də 100 GB-dan çox boş yer.
+  - Nəticə (2026-12-18): prosessor (12-ci nəsil Intel i5, 12 nüvə) və disk (~200 GB boş) kifayətdir. 16 GB RAM və 4 GB yaddaşlı RTX 3050 Laptop GPU tövsiyədən aşağıdır: öyrənmə üçün işləyəcək, amma editor ayarları orta səviyyədə saxlanılmalıdır. Noutbukda iki GPU var (Intel və NVIDIA), Unreal NVIDIA-da işləməlidir.
 - [ ] Epic Games Launcher-i və Unreal Engine 5-in ən son stabil versiyasını quraşdır. 2026-12-18 vəziyyəti: bu, **5.8**-dir (iyun 2026). Epic onu UE5-in son planlaşdırılmış böyük versiyası adlandırır; UE6-nı gözləmək lazım deyil: onun early access versiyası 2027-nin sonuna, tam versiyası daha gecə hədəflənib.
   - Quraşdırmada **Options** düyməsi ilə yer qənaət et: "Editor symbols for debugging" (çox böyükdür) və lazım olmayan platformaları (Android, iOS, Linux) seçmə. "Starter Content" və "Templates and Feature Packs" qalsın.
 - [ ] Sandbox layihəsi yarat: **Games → Third Person**, **Blueprint**, Starter Content ilə. Layihəni repo qovluğundan **kənarda** saxla (məsələn, `Documents\Unreal Projects\AfterfallSandbox`). İlk açılışda shader-lərin hazırlanması uzun çəkə bilər, bu normaldır.
