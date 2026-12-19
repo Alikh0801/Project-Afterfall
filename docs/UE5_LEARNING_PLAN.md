@@ -140,7 +140,14 @@
     - `Camera` kateqoriyasındakı dəyişənlər: `ShoulderOffset`, `ShoulderHeight`, `ShoulderSwapSpeed`, `bLeftShoulder`, `ShoulderY`.
 
     İlk variantda personaj həmişə kameranın baxdığı tərəfə baxırdı (`Use Controller Rotation Yaw`). Sahib Play-dən sonra bunu rədd etdi, çünki geri-geri yeriş qaçan oyunçunu ləngidir. İndi şablondakı kimi `Orient Rotation to Movement` işləyir. Claude PIE-də yoxladı: X kameranı +60-dan −60-a keçirib geri qaytardı. Kamera arxaya çevrilib S basılanda personaj üzü kameraya tərəf tam sürətlə qaçdı (2 saniyədə 11,6 m). Sahib Play ilə yoxladı: ilkin mərhələ üçün qaydasındadır, xırda dəyişikliklər sonra edilə bilər. Nişan rejimi (sağ siçan) park edildi, silahlarla gələcək.
-- [ ] HUD: toplanan loot sayı və extraction geri sayımı.
+- [x] HUD: toplanan loot sayı və extraction geri sayımı. Düzülüş prototipdəki kimidir, son ekranda əşya siyahısı var (D-37).
+  - Nəticə (2026-12-19, D-37): ✅ Yeni `/Game/Afterfall_Blueprints/UI/WBP_HUD` widget-i ekranı yalnız göstərir, oyunun qaydasına toxunmur. Onun dörd hissəsi var:
+    - `LootPanel` (yuxarı sol): `LootCountText` və `LootValueText`, həmişə görünür.
+    - `ExtractPanel` (yuxarı orta): `ExtractTitle` (çıxışın adı) və `ExtractLine` (geri sayım), yalnız siqnaldan sonra görünür.
+    - `PromptBox` (aşağı orta): `PromptText` və axtarış zolağı `SearchBar`. Onun üstündə qısa mesajlar üçün `MessageText` var.
+    - `ExtractedScreen`: bütün ekranı tündləşdirir, içində EXTRACTED, çıxışın adı, əşya siyahısı (`ExtractedList`) və cəmi (`ExtractedTotal`) var.
+
+    Funksiyalar: `SetLoot`, `SetPrompt`, `SetSearchProgress`, `ShowMessage`, `SetExtract`, `ShowExtracted`. Qısa mesaj oyun saatına baxıb gizlənir (`MessageHideTime`), çünki editor pəncərəsi önə çıxarılmayanda widget-in `Tick`-i seyrək gəlir. `BP_ThirdPersonCharacter` `BeginPlay`-də HUD-u yaradıb ekrana çıxarır (`HUD` dəyişəni) və hər əşyanı dəyəri ilə `LootLines`-a yazır. `BP_ExtractionZone` HUD-a `Player.HUD` vasitəsilə yazır. Bütün `Print String` mesajları silindi. Standart şriftdə böyük **Ə** yoxdur, ona görə mətnlərdə işlədilmir (park edildi). Claude PIE-də yoxladı: ipucu, axtarış zolağı, "Tapdın" və "Axtarış dayandı" mesajları, loot panelinin sayı (3 əşya, 460 kr), hər iki geri sayım, "gecikdin" mesajı, əşya siyahılı və boş EXTRACTED ekranı. Sahib Play ilə yoxladı: başlanğıc üçün yaxşıdır, UI və dizayn sonrakı mərhələlərdə işlənəcək.
 - [ ] Raid taymeri: vaxt bitəndə çıxa bilməyən oyunçu loot-unu itirir.
 
 **Hazırdır, əgər:** loot toplayıb çıxışa çatırsan və "Extracted" ekranını görürsən.
