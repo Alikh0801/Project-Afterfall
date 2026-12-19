@@ -1,7 +1,7 @@
 # Project: Afterfall — Game Design Document v0.3
 
 **Mərhələ:** Pre-production
-**Son yenilənmə:** 2026-12-18
+**Son yenilənmə:** 2026-12-19
 **Mənbə:** ChatGPT ilə aparılmış dizayn sessiyası (dekabr 2026), bu repoya köçürülüb və təmizlənib.
 
 > **İşarələr**
@@ -429,7 +429,9 @@ Prototip əsas dövrün yuxarıdan görünüşdə işlədiyini göstərdi. Növb
 
 **Çiyin kamerası [Təsdiq] (D-36):** kamera personajın sağ çiynindən baxır. **X** hər basılanda kamera yumşaq keçidlə o biri çiyinə keçir. Personaj getdiyi tərəfə dönür, kamera isə sərbəst fırlanır. Qaçarkən kameranı arxaya çevirib geri basanda personaj üzü kameraya tərəf tam sürətlə qaçır, oyunçu isə arxasındakı təhlükəni görür (pillar 1). Nişan rejimi (sağ siçan) silahlarla gəlir. Çiyni dəyişib künc arxasına özünü az göstərərək baxmaq olur (pillar 1). **[Balans]:** kameranın məsafəsi (təxminən 2,5 m) və çiyindən yana sürüşməsi (təxminən 60 sm) Play ilə yoxlanıb dəyişəcək.
 
-**HUD [Təsdiq] (D-37):** düzülüş prototipdəki kimidir. Yuxarı solda loot paneli həmişə görünür: neçə əşya və cəmi neçə kr daşıdığını göstərir, yəni oyunçu nəyi itirə biləcəyini daim görür (pillar 1). Raid taymeri sonra bu panelə əlavə olunacaq. Yuxarı ortada extraction paneli yalnız siqnal veriləndən sonra çıxır: çıxışın adı və geri sayım. Aşağı ortada "[E]" ipucu, axtarış zolağı və qısa mesajlar var. Çıxanda son ekranda böyük EXTRACTED yazısı, çıxışın adı, hər əşya öz dəyəri ilə və cəmi göstərilir. **[Balans]:** panellərin yeri və ölçüsü, mesajların ekranda qalma vaxtı (2–4 s) Play ilə yoxlanıb dəyişəcək.
+**HUD [Təsdiq] (D-37):** düzülüş prototipdəki kimidir. Yuxarı solda loot paneli həmişə görünür: neçə əşya və cəmi neçə kr daşıdığını göstərir, yəni oyunçu nəyi itirə biləcəyini daim görür (pillar 1). Raid taymeri də bu paneldədir (D-38). Yuxarı ortada extraction paneli yalnız siqnal veriləndən sonra çıxır: çıxışın adı və geri sayım. Aşağı ortada "[E]" ipucu, axtarış zolağı və qısa mesajlar var. Çıxanda son ekranda böyük EXTRACTED yazısı, çıxışın adı, hər əşya öz dəyəri ilə və cəmi göstərilir. **[Balans]:** panellərin yeri və ölçüsü, mesajların ekranda qalma vaxtı (2–4 s) Play ilə yoxlanıb dəyişəcək.
+
+**Raid taymeri [Təsdiq] (D-38):** raid 5 dəqiqə çəkir. Taymer loot panelinin başında görünür və son dəqiqədə qırmızı olur. Vaxt bitəndə çıxmamış oyunçu itkin düşür (MIA) və daşıdığı bütün loot-u itirir: qırmızı son ekranda itən hər əşya öz dəyəri ilə və cəmi yazılır. Vaxt bitən an qəti sərhəddir: siqnal verilibsə və ya oyunçu yaşıl işıqda platformadadırsa belə, MIA olur. Beləliklə hər əlavə qutu daha çox loot ilə hamısını itirmək riski arasında seçimdir və çıxışa gec qalmağın da qiyməti var (pillar 1). Vaxtında çıxanın taymeri dayanır. **[Balans]:** 5 dəqiqə və 60 saniyəlik qırmızı xəbərdarlıq kiçik greybox məhəlləsi üçündür (prototipdə 8 dəqiqə və 90 saniyə idi). Modul 3-də təhlükə gələndə yoxlanıb dəyişəcək. Tam oyunun raid müddəti açıq sualdır (Q-10, §5.1).
 
 **Greybox loot nöqtələri [Təsdiq] (D-32, D-33):** 10 nöqtə, 3 səviyyə. Dəyər başlanğıcdan Laboratoriyaya doğru artır. 9 nöqtə binaların içindədir: ön qapıya yaxın olanlar daha ucuz, arxa və yan qapılara yaxın olanlar daha qiymətlidir. Bir nöqtə qəsdən küçənin ortasında açıqdadır. Ən qiymətli iki nöqtə Laboratoriyanın içindədir: biri dar keçid qapısına, biri Kanalizasiyaya baxan arxa qapıya yaxındır (pillar 1). Yerlərin cədvəli [UE5_LEARNING_PLAN.md](UE5_LEARNING_PLAN.md)-də, Modul 1-dədir. **[Balans]:** nöqtələrin sayı, səviyyələri və yerləri Play ilə yoxlanıb dəyişəcək.
 

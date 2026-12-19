@@ -1,8 +1,8 @@
 # Unreal Engine 5 öyrənmə planı — Project: Afterfall
 
 **Status:** sahib bu planla Modul 0-dan başlayır (D-29). Tapşırıqlar **[Təklif]**-dir və sahib irəlilədikcə yenilənir.
-**Hazırkı modul:** Modul 2 (Modul 0 və Modul 1 2026-12-18-də bitdi).
-**Son yenilənmə:** 2026-12-18
+**Hazırkı modul:** Modul 3 (Modul 0 və Modul 1 2026-12-18-də, Modul 2 isə 2026-12-19-da bitdi).
+**Son yenilənmə:** 2026-12-19
 **Kimin üçün:** Unity ilə qısa təcrübəsi olan, Unreal Engine və game development təcrübəsi olmayan layihə sahibi.
 
 ## Necə işləyir
@@ -148,9 +148,23 @@
     - `ExtractedScreen`: bütün ekranı tündləşdirir, içində EXTRACTED, çıxışın adı, əşya siyahısı (`ExtractedList`) və cəmi (`ExtractedTotal`) var.
 
     Funksiyalar: `SetLoot`, `SetPrompt`, `SetSearchProgress`, `ShowMessage`, `SetExtract`, `ShowExtracted`. Qısa mesaj oyun saatına baxıb gizlənir (`MessageHideTime`), çünki editor pəncərəsi önə çıxarılmayanda widget-in `Tick`-i seyrək gəlir. `BP_ThirdPersonCharacter` `BeginPlay`-də HUD-u yaradıb ekrana çıxarır (`HUD` dəyişəni) və hər əşyanı dəyəri ilə `LootLines`-a yazır. `BP_ExtractionZone` HUD-a `Player.HUD` vasitəsilə yazır. Bütün `Print String` mesajları silindi. Standart şriftdə böyük **Ə** yoxdur, ona görə mətnlərdə işlədilmir (park edildi). Claude PIE-də yoxladı: ipucu, axtarış zolağı, "Tapdın" və "Axtarış dayandı" mesajları, loot panelinin sayı (3 əşya, 460 kr), hər iki geri sayım, "gecikdin" mesajı, əşya siyahılı və boş EXTRACTED ekranı. Sahib Play ilə yoxladı: başlanğıc üçün yaxşıdır, UI və dizayn sonrakı mərhələlərdə işlənəcək.
-- [ ] Raid taymeri: vaxt bitəndə çıxa bilməyən oyunçu loot-unu itirir.
+- [x] Raid taymeri: vaxt bitəndə çıxa bilməyən oyunçu loot-unu itirir. Raid 5 dəqiqədir, vaxt bitəndə qırmızı MIA ekranı açılır, vaxt bitən an qəti sərhəddir (D-38).
+  - Nəticə (2026-12-19, D-38): ✅ Üç Blueprint dəyişdi:
+    - `WBP_HUD`: loot panelinin başına `RaidTimeText` (28 pt) əlavə olundu. `SetRaidTime` saniyəni dəqiqə:saniyə kimi yazır (saniyə həmişə iki rəqəmlidir, məsələn 4:05) və `RaidWarnTime` (60 s) qalanda mətni qırmızı edir. `ShowMIA` eyni son ekranı (`ExtractedScreen`) MIA üçün doldurur: qırmızı başlıq, "Vaxt bitdi, çıxışa çatmadın" sətri, itən əşyalar və "İtirildi: ..." cəmi.
+    - `BP_ThirdPersonCharacter`: yeni `Raid` kateqoriyasında `RaidTime` (300 s), `RaidTimeLeft` və `bRaidOver` var. Sayım `BeginPlay`-də başlayır, `Tick`-də azalır. Sıfıra çatanda `bRaidOver` doğru olur, axtarış dayanır, idarə bağlanır və `ShowMIA` çağırılır.
+    - `BP_ExtractionZone`: oyunçu çıxanda onun `bRaidOver`-ini doğru edir, taymer dayanır. `Tick`-in əvvəlində yoxlayır: oyunçunun raidi bitibsə, zona `Phase` 3-ə keçir, işığı söndürür və **E**-ni artıq dinləmir.
+
+    Claude PIE-də yoxladı, gözləməmək üçün oyunu `slomo` ilə sürətləndirdi:
+    - Taymer sayır, axtarış da onunla birlikdə işləyir (4:43-də 1 əşya, 120 kr). 0:09-da taymer qırmızıdır.
+    - Metro siqnalının geri sayımı gedərkən vaxt bitdi: siqnal dayandı, işıq söndü və MIA ekranı itən əşya ilə açıldı. W basılanda personaj tərpənmədi.
+    - Metrodan çıxanda taymer 4:33-də dayandı və bir daha azalmadı.
+    - Əliboş oyunçunun MIA ekranında "Heç bir əşya daşımırdın" və "İtirildi: 0 əşya · 0 kr" yazıldı.
+
+    Sahib Play ilə yoxladı: qaydasındadır.
 
 **Hazırdır, əgər:** loot toplayıb çıxışa çatırsan və "Extracted" ekranını görürsən.
+
+**Nəticə (2026-12-19): ✅ hazırdır.** Bir raid əvvəldən axıra qədər oynanılır: qutuları axtarırsan, loot paneli böyüyür, taymer 5 dəqiqədən geri sayır, çıxışda siqnal verib yaşıl işığı gözləyirsən. Sonda ya əşya siyahısı ilə EXTRACTED, ya da vaxt bitəndə qırmızı MIA ekranı açılır. Hər tapşırığı sahib Play ilə yoxladı. Hər şey hələ greybox-dur, UI və dizayn sonrakı mərhələlərdə işlənəcək.
 
 ---
 
