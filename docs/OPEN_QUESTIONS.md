@@ -60,3 +60,4 @@ Müzakirə zamanı yaranan, amma hələ qurulmayacaq ideyalar buraya yazılır. 
 |---|---|---|---|
 | 2026-12-18 | **Səs-küylü extraction** (prototipdə): daha yaxın çıxış, amma işə salanda sirena çalır və çağırışçını oyadır | Eyni səbəb (D-27). Q-08 ilə bağlıdır: çıxış da risk qərarına çevrilirmi? | Prototip dayandırılıb (D-29). UE5-də, Modul 3-dən sonra: extraction "çox asan" hiss olunanda |
 | 2026-12-18 | **Canlı ekosistem** (prototipdə): yuvalar raid boyu yayılır, yaratıqlar səs-küylü yerlərə toplaşır | Böyük işdir; D-15-in (Hybrid Alien Ecosystem) 2D sınağı olardı | Sahib bunu prototipdə sınamadan UE5-ə keçdi (D-29). UE5-də, Modul 3-dən sonra |
+| 2026-12-19 | **Nişan rejimi**: sağ siçan basılı ikən kamera çiyinə yaxınlaşır, personaj kameranın baxdığı tərəfə dönür və yana addımlayır (ARC Raiders-dəki kimi) | Silah hələ yoxdur, silahsız nişanın faydası azdır (D-36) | Silahlar qurulanda |

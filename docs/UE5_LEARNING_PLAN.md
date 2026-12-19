@@ -132,6 +132,14 @@
     - `Light`: yaşıl `PointLight`, 80 cd. Əvvəl 1000 cd idi və yaşılı ağardırdı.
 
     Dəyişənlər: `ExitName`, `Player`, `SignalTime` (10), `WindowTime` (8), `Phase` (0 siqnal gözləyir, 1 geri sayım, 2 yaşıl işıq, 3 çıxdı), `PhaseTime` və `bPlayerOnPad`. Oyunçu platformaya çıxanda zona `EnableInput` ilə **E**-ni özü dinləyir, düşəndə isə `DisableInput` edir. `Tick` mərhələləri sayır. Pəncərənin sonunda `bPlayerOnPad` doğrudursa, personajın idarəsi bağlanır və "EXTRACTED" yazısı çıxır. Əks halda işıq sönür və `Phase` 0-a qayıdır. Outliner-də `Greybox/Exits` qovluğunda `Exit_M_Metro_Zone` və `Exit_K_Sewer_Zone` var. İlk variantda zonada 10 saniyə dayanmaq lazım idi, sahib onu Play-dən sonra öz qaydası ilə əvəz etdi. Claude PIE-də yoxladı: həm qaçırılan pəncərə, həm də vaxtında qayıdış düzgün işlədi, hər iki çıxışda. Sahib Play ilə yoxladı, problem yoxdur.
+- [x] Çiyin kamerası (D-36, sahibin əlavəsi): kamera sağ çiyindən baxır, **X** ilə o biri çiyinə keçir. Personaj getdiyi tərəfə dönür, kamera sərbəst fırlanır.
+  - Nəticə (2026-12-19, D-36): ✅ `BP_ThirdPersonCharacter` dəyişdi:
+    - `CameraBoom`: məsafə (`Target Arm Length`) 400-dən 250-yə endi, `SocketOffset` (0, 60, 60) oldu.
+    - Yeni `IA_SwapShoulder` (Boolean) action-u `IMC_Default`-da **X**-ə bağlandı. Hər basılış `bLeftShoulder`-i tərsinə çevirir.
+    - `Tick`-də `ShoulderY` `FInterpTo` ilə seçilən çiyinə (+60 və ya −60) yumşaq yaxınlaşır (`ShoulderSwapSpeed` 12 ≈ 0,25 s) və `CameraBoom`-un `SocketOffset`-inə yazılır.
+    - `Camera` kateqoriyasındakı dəyişənlər: `ShoulderOffset`, `ShoulderHeight`, `ShoulderSwapSpeed`, `bLeftShoulder`, `ShoulderY`.
+
+    İlk variantda personaj həmişə kameranın baxdığı tərəfə baxırdı (`Use Controller Rotation Yaw`). Sahib Play-dən sonra bunu rədd etdi, çünki geri-geri yeriş qaçan oyunçunu ləngidir. İndi şablondakı kimi `Orient Rotation to Movement` işləyir. Claude PIE-də yoxladı: X kameranı +60-dan −60-a keçirib geri qaytardı. Kamera arxaya çevrilib S basılanda personaj üzü kameraya tərəf tam sürətlə qaçdı (2 saniyədə 11,6 m). Sahib Play ilə yoxladı: ilkin mərhələ üçün qaydasındadır, xırda dəyişikliklər sonra edilə bilər. Nişan rejimi (sağ siçan) park edildi, silahlarla gələcək.
 - [ ] HUD: toplanan loot sayı və extraction geri sayımı.
 - [ ] Raid taymeri: vaxt bitəndə çıxa bilməyən oyunçu loot-unu itirir.
 
