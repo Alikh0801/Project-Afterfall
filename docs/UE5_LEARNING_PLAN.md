@@ -2,7 +2,7 @@
 
 **Status:** sahib bu planla Modul 0-dan başlayır (D-29). Tapşırıqlar **[Təklif]**-dir və sahib irəlilədikcə yenilənir.
 **Hazırkı modul:** Modul 3 (Modul 0 və Modul 1 2026-12-18-də, Modul 2 isə 2026-12-19-da bitdi).
-**Son yenilənmə:** 2026-12-19
+**Son yenilənmə:** 2026-12-20
 **Kimin üçün:** Unity ilə qısa təcrübəsi olan, Unreal Engine və game development təcrübəsi olmayan layihə sahibi.
 
 ## Necə işləyir
@@ -176,7 +176,40 @@
 
 > Rəqəmlər üçün başlanğıc nöqtəsi 2D prototipdir: `prototype/src/config.js` (eşitmə radiusları, təhlükə artımı, mərhələ həddləri, dalğa tərkibi, mühafizə). 2D piksellər Unreal-ın santimetrlərinə birbaşa keçmir, ona görə nisbətləri götür və oynayaraq tənzimlə.
 
-- [ ] Hərəkət və səs: qaçmaq və atəş açmaq səs hadisəsi yaradır, yavaş yerimək isə demək olar ki, səssizdir.
+- [x] Hərəkət və səs: qaçmaq və atəş açmaq səs hadisəsi yaradır, yavaş yerimək isə demək olar ki, səssizdir. Yeriş, Shift ilə qaçış, C ilə əyilmə, sadə atəş və nişan; səs ekranda görünmür (D-39).
+  - Nəticə (2026-12-20, D-39): ✅ Dəyişən və yeni hissələr:
+    - Yeni input-lar `IMC_Default`-dadır: `IA_Sprint` (Left Shift), `IA_Crouch` (C), `IA_Fire` (sol siçan), `IA_Aim` (sağ siçan).
+    - `BP_ThirdPersonCharacter`, `Movement` kateqoriyası:
+      - Sürətlər: `WalkSpeed` 450, `SprintSpeed` 700, `CrouchSpeed` 250.
+      - `CrouchHoldTime` 0,3 s: C bundan uzun basılı qalsa, buraxanda qalxırsan.
+      - Tullanma: `JumpVelocity` 500, `JumpGravityScale` 1,2.
+      - `BeginPlay` bunları CharacterMovement-ə yazır. Hava idarəsi (`AirControl`) və havada əyləc (`BrakingDecelerationFalling`) 0-dır. Şablonun 1500-lük havada əyləci qaçıb tullanan personajı havada saxlayırdı.
+      - `Tick` havada dönmə sürətini 0 edir.
+      - CharacterMovement-də `Can Crouch` açıqdır, əyilmiş kapsulun yarı hündürlüyü 60 sm-dir.
+      - Əyiləndə gövdə 30 sm qısalır. `K2_OnStartCrouch` / `K2_OnEndCrouch` hadisələri və `CrouchCamOffset` kameranı (`CameraBoom`-un `TargetOffset`-i) bu 30 sm-i yumşaq keçirir.
+    - `BP_ThirdPersonCharacter`, `Combat` kateqoriyası:
+      - `Shoot` əvvəlcə kameradan ekranın ortasına Line Trace atır, sonra personajın sinəsindən (50 sm yuxarı) həmin nöqtəyə ikinci trace.
+      - Güllə dəyəndə `BP_ImpactMark` qoyulur və `ApplyDamage` (`ShotDamage` 20) göndərilir.
+      - `FireDelay` 0,28 s, `ShotRange` 24 m.
+      - Nişanda (`bAiming`) `CameraBoom` 250 → 150 sm, FOV isə 90° → 70° yumşaq keçir və personaj kameranın tərəfinə dönür. Nişanda qaçmaq olmur.
+    - `BP_ThirdPersonCharacter`, `Noise` kateqoriyası:
+      - `MakeNoiseAt` `Report Noise Event` göndərir. Son səsi `LastNoiseTag`, `LastNoiseRadius` və `NoiseCount`-a yazır: bunlar yalnız yoxlamaq üçündür, ekranda görünmür.
+      - Addım səsinin aralığı `StepInterval` 0,42 s-dir: əyilmədə ×1,4, qaçışda ×0,8.
+      - Radiuslar: `NoiseSneak` 100, `NoiseWalk` 300, `NoiseSprint` 850, `NoiseSearch` 470 (hər 0,6 s), `NoiseShot` 2000 sm.
+    - `BP_ImpactMark`: 6 sm-lik tünd kürə, 6 saniyə sonra itir.
+    - `WBP_HUD`: ekranın ortasında `Crosshair` nöqtəsi var.
+
+    Claude PIE-də yoxladı:
+    - Yeriş: 2 s-də 8,8 m (4,5 m/s), səs Walk 3 m.
+    - Qaçış: 3 s-də 20,5 m (7 m/s), səs Sprint 8,5 m.
+    - Əyilmə: 2 s-də 4,9 m (2,5 m/s), səs Sneak 1 m.
+    - C qısa basılanda əyilmə qaldı, ikinci basışda personaj qalxdı. Basılı saxlayanda buraxana qədər əyildi.
+    - Qaçıb tullananda havada irəli sürət 450 qaldı. D basılı olsa da personaj nə yana sürüşdü, nə də döndü.
+    - Nişanda kamera 150 sm və 70°-yə keçdi, personaj 90° dönüb kameranın tərəfinə baxdı.
+    - Atəş yerdə iz qoydu. Eyni anda açılan ikinci atəş fasiləyə görə alınmadı.
+    - Axtarış zamanı açılan atəş axtarışı dayandırdı ("Axtarış dayandı"). Axtarışın özü "Search" 4,7 m səsi verdi.
+
+    Sahib Play ilə yoxladı. Havada qalmanı bir az qısaltmağı istədi, o 1,02 s-dən 0,85 s-ə düşdü. Əyilmə animasiyasının yoxluğunu gördü və onu Modul 5-ə saxladı. Qalan hissəni təsdiqlədi.
 - [ ] `BP_Swarmer` — sadə, sürətli düşmən: oyunçunu görəndə qovur.
 - [ ] `BP_Caller` — səsi eşidir, səs gələn yerə gedir və dəstək çağırır.
 - [ ] Təhlükə göstəricisi və EASY → NORMAL → HARD dalğaları; HARD-da 2 mini-boss (D-19).
@@ -205,6 +238,7 @@
 **Öyrən:** Skeletal Mesh, Animation Blueprint, Blend Space, retargeting; asset importu (FBX, GLB); Fab-dan pulsuz assetlər; səs: Sound Cue və ya MetaSounds, attenuation (məsafə ilə səsin zəifləməsi).
 
 **Afterfall tapşırığı** (pillar 2 və 3):
+- [ ] Oyunçunun əyilmə animasiyası: əyilib durmaq və əyilib yerimək. Şablonda bu animasiyalar yoxdur, ona görə Modul 3-də C basanda personaj yalnız yavaşlayır və səssizləşir, bədən isə dik qalır. Mənbə: Fab-da Epic-in pulsuz "Game Animation Sample" paketi (skelet eynidir) və ya Mixamo (retargeting lazımdır). Nişan alıb yana yeriyəndə personaj sürüşür. Bunu düzəltmək üçün şablondakı 8 istiqamətli yerimə və qaçış animasiyaları (`MF_Unarmed_Walk_*`, `MF_Unarmed_Jog_*`) eyni Blend Space-ə qoşulur. Sahib 2026-12-20-də bunu Modul 5-ə saxladı (D-39).
 - [ ] Bir yadplanetli üçün placeholder model və hərəkət animasiyası.
 - [ ] Çağırışçının səs siqnalı: oyunçu onu eşidib yerini təxmin edə bilməlidir (GDD §8.2).
 - [ ] Atəş, addım və partlayış səsləri.

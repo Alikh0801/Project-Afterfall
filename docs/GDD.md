@@ -1,7 +1,7 @@
 # Project: Afterfall — Game Design Document v0.3
 
 **Mərhələ:** Pre-production
-**Son yenilənmə:** 2026-12-19
+**Son yenilənmə:** 2026-12-20
 **Mənbə:** ChatGPT ilə aparılmış dizayn sessiyası (dekabr 2026), bu repoya köçürülüb və təmizlənib.
 
 > **İşarələr**
@@ -196,6 +196,8 @@ Nəticə: işarələmə raiddən əvvəl edildiyi üçün raid zamanı tapılan 
 | Atəş açmaq | Yüksək | Ərazidəki düşmənləri cəlb edə bilər |
 | Partlayış | Çox yüksək | Böyük ərazidə reaksiya yaradır |
 | Qapı və mexanizmlər | Dəyişkən | Yaxınlıqdakı varlıqları xəbərdar edə bilər |
+
+**UE5 sandbox-da səs hadisələri [Təsdiq] (D-39):** addımlar, qutu axtarışı və atəş Unreal-ın səs hadisəsi (`Report Noise Event`) kimi göndərilir. Səs ekranda görünmür: nə halqa, nə HUD göstəricisi var (sahibin istəyi: bu, qeyri-professional görünər). Oyunçu nə qədər səs saldığını hərəkət rejimindən bilir: qaçış ən səs-küylü, əyilmə ən səssizdir (pillar 2). **[Balans]:** radiuslar prototipdən götürülüb (1 px ≈ 3,3 sm): əyilib yerimək 1 m, yerimək 3 m, qaçmaq 8,5 m, qutu axtarmaq 4,7 m (hər 0,6 s), atəş 20 m. Addım səsi təxminən hər 0,42 s-dən bir çıxır: əyiləndə daha seyrək (×1,4), qaçanda daha tez-tez (×0,8).
 
 **Susdurucu [Təsdiq] (D-27):** atəş səsini azaldan susdurucu seçimi var. Hamı üçün məcburi seçimə çevrilib-çevrilmədiyi playtest-də yoxlanılır (bax: [OPEN_QUESTIONS.md → R-05](OPEN_QUESTIONS.md#c-risklər)).
 
@@ -427,11 +429,13 @@ Prototip əsas dövrün yuxarıdan görünüşdə işlədiyini göstərdi. Növb
 
 **Extraction [Təsdiq] (D-35):** Metro və ya Kanalizasiya platformasında **E** basıb evakuasiya siqnalı verirsən. 10 saniyə geri sayılır və bu vaxt istədiyin yerə gedə bilərsən. Sayım bitəndə platformada yaşıl işıq yanır və 8 saniyəlik pəncərə açılır. Pəncərə bitən anda platformada olan çıxır. O anda platformada deyilsənsə, işıq sönür və yenidən siqnal verməlisən. Siqnal verib uzaqlaşmaq olar, amma geri qayıtmaq və pəncərənin sonuna qədər açıq platformada dayanmaq lazımdır, yəni çıxışın vaxtı və riski oyunçunun qərarıdır (pillar 1). **[Balans]:** 10 və 8 saniyə Modul 3-də təhlükə gələndə yoxlanıb dəyişəcək.
 
-**Çiyin kamerası [Təsdiq] (D-36):** kamera personajın sağ çiynindən baxır. **X** hər basılanda kamera yumşaq keçidlə o biri çiyinə keçir. Personaj getdiyi tərəfə dönür, kamera isə sərbəst fırlanır. Qaçarkən kameranı arxaya çevirib geri basanda personaj üzü kameraya tərəf tam sürətlə qaçır, oyunçu isə arxasındakı təhlükəni görür (pillar 1). Nişan rejimi (sağ siçan) silahlarla gəlir. Çiyni dəyişib künc arxasına özünü az göstərərək baxmaq olur (pillar 1). **[Balans]:** kameranın məsafəsi (təxminən 2,5 m) və çiyindən yana sürüşməsi (təxminən 60 sm) Play ilə yoxlanıb dəyişəcək.
+**Çiyin kamerası [Təsdiq] (D-36):** kamera personajın sağ çiynindən baxır. **X** hər basılanda kamera yumşaq keçidlə o biri çiyinə keçir. Personaj getdiyi tərəfə dönür, kamera isə sərbəst fırlanır. Qaçarkən kameranı arxaya çevirib geri basanda personaj üzü kameraya tərəf tam sürətlə qaçır, oyunçu isə arxasındakı təhlükəni görür (pillar 1). Nişan rejimi (sağ siçan) silah modelindən əvvəl, D-39 ilə gəldi. Çiyni dəyişib künc arxasına özünü az göstərərək baxmaq olur (pillar 1). **[Balans]:** kameranın məsafəsi (təxminən 2,5 m) və çiyindən yana sürüşməsi (təxminən 60 sm) Play ilə yoxlanıb dəyişəcək.
 
 **HUD [Təsdiq] (D-37):** düzülüş prototipdəki kimidir. Yuxarı solda loot paneli həmişə görünür: neçə əşya və cəmi neçə kr daşıdığını göstərir, yəni oyunçu nəyi itirə biləcəyini daim görür (pillar 1). Raid taymeri də bu paneldədir (D-38). Yuxarı ortada extraction paneli yalnız siqnal veriləndən sonra çıxır: çıxışın adı və geri sayım. Aşağı ortada "[E]" ipucu, axtarış zolağı və qısa mesajlar var. Çıxanda son ekranda böyük EXTRACTED yazısı, çıxışın adı, hər əşya öz dəyəri ilə və cəmi göstərilir. **[Balans]:** panellərin yeri və ölçüsü, mesajların ekranda qalma vaxtı (2–4 s) Play ilə yoxlanıb dəyişəcək.
 
 **Raid taymeri [Təsdiq] (D-38):** raid 5 dəqiqə çəkir. Taymer loot panelinin başında görünür və son dəqiqədə qırmızı olur. Vaxt bitəndə çıxmamış oyunçu itkin düşür (MIA) və daşıdığı bütün loot-u itirir: qırmızı son ekranda itən hər əşya öz dəyəri ilə və cəmi yazılır. Vaxt bitən an qəti sərhəddir: siqnal verilibsə və ya oyunçu yaşıl işıqda platformadadırsa belə, MIA olur. Beləliklə hər əlavə qutu daha çox loot ilə hamısını itirmək riski arasında seçimdir və çıxışa gec qalmağın da qiyməti var (pillar 1). Vaxtında çıxanın taymeri dayanır. **[Balans]:** 5 dəqiqə və 60 saniyəlik qırmızı xəbərdarlıq kiçik greybox məhəlləsi üçündür (prototipdə 8 dəqiqə və 90 saniyə idi). Modul 3-də təhlükə gələndə yoxlanıb dəyişəcək. Tam oyunun raid müddəti açıq sualdır (Q-10, §5.1).
+
+**Hərəkət, nişan və atəş [Təsdiq] (D-39):** yeriş 4,5 m/s-dir. **Shift** basılı olanda qaçış 7 m/s, **C** ilə əyilmə isə 2,5 m/s-dir. C-ni bir dəfə basanda əyilmə açılıb qalır, basılı saxlayanda buraxana qədər davam edir. Qaçış tez aparır, amma ən çox səs salır, əyilmə isə yavaşdır, amma ən səssizdir, yəni sürət ilə gizlilik arasında seçim var (pillar 2, §8.1). Havada personaj dönmür və istiqamətini dəyişmir, tullandığı istiqamətdə düz düşür. Sol siçan ekranın ortasındakı nöqtəyə atəş açır və dəyən yerdə iz qoyur. Sağ siçan nişandır: kamera yaxınlaşır, personaj kameranın baxdığı tərəfə dönür. Atəş ən uzağa gedən səsdir və qutu axtarışını dayandırır (pillar 2). Silah modeli, güllə sayı və daraq sonra gələcək. Əyilmə animasiyası şablonda yoxdur, sahib onu Modul 5-ə saxladı. O vaxta qədər əyiləndə bədən dik qalır, yalnız kamera yumşaq enir. **[Balans]:** sürətlər, tullanma (havada 0,85 s, hündürlük təxminən 1 m), atəş fasiləsi (0,28 s), zərər (20) və nişanda kameranın yaxınlaşması (2,5 m-dən 1,5 m-ə, görüş bucağı 90°-dən 70°-yə) Play ilə yoxlanıb dəyişəcək.
 
 **Greybox loot nöqtələri [Təsdiq] (D-32, D-33):** 10 nöqtə, 3 səviyyə. Dəyər başlanğıcdan Laboratoriyaya doğru artır. 9 nöqtə binaların içindədir: ön qapıya yaxın olanlar daha ucuz, arxa və yan qapılara yaxın olanlar daha qiymətlidir. Bir nöqtə qəsdən küçənin ortasında açıqdadır. Ən qiymətli iki nöqtə Laboratoriyanın içindədir: biri dar keçid qapısına, biri Kanalizasiyaya baxan arxa qapıya yaxındır (pillar 1). Yerlərin cədvəli [UE5_LEARNING_PLAN.md](UE5_LEARNING_PLAN.md)-də, Modul 1-dədir. **[Balans]:** nöqtələrin sayı, səviyyələri və yerləri Play ilə yoxlanıb dəyişəcək.
 
