@@ -209,6 +209,14 @@
 - [ ] Çağırışçının səs siqnalı: oyunçu onu eşidib yerini təxmin edə bilməlidir (GDD §8.2).
 - [ ] Atəş, addım və partlayış səsləri.
 
+**Fab assetini layihəyə gətirmək** (D-31 iş bölgüsü ilə):
+1. Sahib: Fab-da "Add to My Library". Bu yalnız lisenziyanı hesaba yazır, layihəyə heç nə düşmür.
+2. Sahib: Epic Launcher → Library → Fab Library → paket → "Add to Project" → AfterfallSandbox. Siyahıda 5.9 yoxdursa, "Show all projects" və ən yaxın versiya. FBX və ya GLB formatlı paket isə endirilir, importu Claude edir.
+3. Claude (lokal sessiya, MCP): paketi yoxlayır və hesabat verir: mesh-lər, materiallar, tekstur ölçüləri, Nanite, 4 GB VRAM-a təsiri. Ölçünü Manny-yə (~180 sm) görə, pivot və collision-u yoxlayır. Personaj və ya canlıdırsa, skeleti yoxlayır və Manny animasiyalarını IK Retargeter ilə köçürür.
+4. Sahib seçir, Claude yerləşdirir (D-30 planına görə), sonra FPS və VRAM xəbərdarlığını yoxlayır.
+5. Sahib: Play → saxla və ya at.
+6. İşlədilən hər paket və onun lisenziyası qeyd olunur (R-08: üçüncü tərəf assetləri public repoya düşməməlidir).
+
 **Hazırdır, əgər:** düşmənlər kub deyil, hərəkət edən canlılardır və çağırışçını gözlə görmədən səsindən tapmaq olur.
 
 ---
