@@ -7,7 +7,7 @@ Kosmosdan gələn həşərat və yaratıqlar Yer kürəsini işğal edib, sağ q
 ## Fərqləndirici ideyalar
 
 - **Üsyançı yadplanetlilər ilə sığorta.** Raiddən əvvəl xüsusi maddə ilə işarələnmiş əşyanı, oyunçu ölsə belə, işğala qarşı çıxan üsyançı yadplanetlilər gizlicə bazaya qaytarır.
-- **Alien Reinforcement & Threat Escalation.** Səs-küy eşitmə qabiliyyəti yüksək çağırışçı yadplanetlini oyadır. O sağ qaldıqca EASY → NORMAL → HARD (2 mini-boss) dalğaları gəlir. PvP qadağan deyil, amma hər atışmanın qiyməti var.
+- **Alien Reinforcement & Threat Escalation.** Səs-küy eşitmə qabiliyyəti yüksək Nexorat adlı yadplanetlini oyadır. O sağ qaldıqca EASY → NORMAL → HARD (2 mini-boss) dalğaları gəlir. PvP qadağan deyil, amma hər atışmanın qiyməti var.
 - **Hybrid alien ekosistemi.** Yadplanetlilərin daimi yuvaları var, amma oyunçuların fəaliyyəti və dünya hadisələri ilə yayılırlar.
 
 ## Status
@@ -74,7 +74,7 @@ Gələcəkdə əlavə olunacaq:
 ## Növbəti addımlar
 
 1. **UE5 Modul 0:** kompüteri yoxlamaq, Unreal Engine 5.9-u quraşdırmaq, Third Person sandbox layihəsi yaratmaq ([plan](docs/UE5_LEARNING_PLAN.md)).
-2. **Modul 1–3 — növbəti oynanıla bilən build:** greybox məhəllə, loot və extraction, səs → çağırışçı → dalğalar third-person 3D-də.
+2. **Modul 1–3 — növbəti oynanıla bilən build:** greybox məhəllə, loot və extraction, səs → Nexorat → dalğalar third-person 3D-də.
 3. Lore & Worldbuilding sənədi (təklif).
 
 ## İş qaydası

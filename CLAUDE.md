@@ -39,7 +39,7 @@ Hər dəyişiklikdən əvvəl `GAME_BRIEF.md`-ni oxu və dəyişikliyin hansı p
 
 - Platforma: PC (D-24).
 - Mühərrik: Unreal Engine 5 (D-26). Sahibin öyrənmə yolu və irəliləyişi: `docs/UE5_LEARNING_PLAN.md`. Hansı modulda olduğunu oradakı işarələrdən yoxla və izahları ona uyğun ver.
-- Növbəti build (D-29): UE5 sandbox layihəsi, `docs/UE5_LEARNING_PLAN.md`-nin Modul 1–3-ü: third-person greybox, loot və extraction, səs → çağırışçı → dalğalar. Tapşırıqlar `GAME_BRIEF.md`-dədir. Sandbox sahibin PC-sindədir və repoya düşmür, ona görə bulud sessiyası onu görə bilmir: sahibdən ekran görüntüsü, xəta mətni və ya Blueprint təsviri istə.
+- Növbəti build (D-29): UE5 sandbox layihəsi, `docs/UE5_LEARNING_PLAN.md`-nin Modul 1–3-ü: third-person greybox, loot və extraction, səs → Nexorat → dalğalar. Tapşırıqlar `GAME_BRIEF.md`-dədir. Sandbox sahibin PC-sindədir və repoya düşmür, ona görə bulud sessiyası onu görə bilmir: sahibdən ekran görüntüsü, xəta mətni və ya Blueprint təsviri istə.
 - Sandbox: `C:\UnrealProjects\AfterfallSandbox` (UE 5.9, Blueprint, Scalable, editor dili English, scalability Medium). MCP server editorla avtomatik başlayır; `.mcp.json` sandbox qovluğundadır. Lokal sessiyada repo `C:\UnrealProjects\Project-Afterfall`-a klonlanır.
 - 2D prototip (D-23) v0.2.1-də dayandırılıb və istinad üçün qalır. Modul 3-də rəqəmlər üçün başlanğıc nöqtəsidir.
   - v0.2.1 (D-27 + playtest düzəlişləri): vanilla JS, build addımı yoxdur, `index.html` birbaşa açılır. Səs nümunələri `prototype/assets/sfx/`-dədir və `node prototype/tools/embed-sfx.js` ilə `src/sfx-data.js`-ə yığılır (file:// üçün). Bütün rəqəmlər `prototype/src/config.js`-dədir; götürülmüş fərziyyələr `prototype/README.md`-dədir.

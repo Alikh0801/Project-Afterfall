@@ -7,7 +7,7 @@
 
 ## Necə işləyir
 
-- **Hər modul Afterfall-un bir hissəsini qurur.** Abstrakt nümunələrlə vaxt itirmirik: Modul 3-ün sonunda çağırışçı yadplanetli artıq Unreal-da işləyəcək.
+- **Hər modul Afterfall-un bir hissəsini qurur.** Abstrakt nümunələrlə vaxt itirmirik: Modul 3-ün sonunda Nexorat artıq Unreal-da işləyəcək.
 - **Öyrənmə üçün ayrıca "sandbox" layihəsi.** Səhv etməkdən qorxmadan sınaqlar aparmaq üçündür və repoya düşmür. Əsl Afterfall layihəsi Modul 7-dən sonra `unreal/` qovluğunda təmiz şəkildə yaradılır.
 - **Ayrıca editor dərsləri yoxdur (sahibin seçimi, 2026-12-18).** Hər addım birbaşa Afterfall-un bir hissəsini qurur. Yeni anlayış (Outliner, material, Blueprint node-u və s.) yalnız lazım olanda, bir-iki cümlə ilə izah olunur. Bir mesajda yalnız bir hərəkət verilir (alt-addımlar siyahısı yox): sahib onu bitirib xəbər verəndən sonra növbətisi gəlir.
 - **Tələsmək lazım deyil.** Hər modulun sonunda "Hazırdır, əgər..." testi var. Onu keçməmiş növbəti modula keçmə.
@@ -168,7 +168,7 @@
 
 ---
 
-## Modul 3 — Döyüş və AI: çağırışçı
+## Modul 3 — Döyüş və AI: Nexorat
 
 **Öyrən:** Line Trace ilə sadə atəş; `Apply Damage` / `Any Damage` və sağlamlıq; AI Controller; Nav Mesh Bounds Volume; Behavior Tree + Blackboard (və ya daha yeni State Tree); **AI Perception** — Sight və **Hearing**; `Report Noise Event`; `Spawn Actor from Class`.
 
@@ -210,12 +210,55 @@
     - Axtarış zamanı açılan atəş axtarışı dayandırdı ("Axtarış dayandı"). Axtarışın özü "Search" 4,7 m səsi verdi.
 
     Sahib Play ilə yoxladı. Havada qalmanı bir az qısaltmağı istədi, o 1,02 s-dən 0,85 s-ə düşdü. Əyilmə animasiyasının yoxluğunu gördü və onu Modul 5-ə saxladı. Qalan hissəni təsdiqlədi.
-- [ ] `BP_Swarmer` — sadə, sürətli düşmən: oyunçunu görəndə qovur.
-- [ ] `BP_Caller` — səsi eşidir, səs gələn yerə gedir və dəstək çağırır.
-- [ ] Təhlükə göstəricisi və EASY → NORMAL → HARD dalğaları; HARD-da 2 mini-boss (D-19).
-- [ ] Çağırışçı sağ olduqca dalğalar davam edir, ölən kimi dayanır (D-20).
+- [x] `BP_Swarmer` — sadə, sürətli düşmən: oyunçunu görəndə qovur, səs eşidəndə yoxlamağa gedir. Oyunçunun canı və ölüm ekranı da bu tapşırıqda gəldi (D-40).
+  - Nəticə (2026-12-20, D-40): ✅ Dəyişən və yeni hissələr:
+    - `Lvl_DeadCity_Block01`:
+      - `NavMeshBounds_Block01` ("Navigation" qovluğu) bütün 80×60 m məhəlləni örtür. AI yolu onun üzərində tapır.
+      - `Temp_Swarmers` qovluğunda 4 müvəqqəti Swarmer var (`Temp_Swarmer_1…4`), başlanğıcdan 20–31 m şərqdə. Nexorat tapşırığında silinəcəklər.
+    - Materiallar: `M_AlienCarapace` (tünd, bir az parlaq qabıq) və `M_AlienGlow` (narıncı parıltı).
+    - `BP_Swarmer` (Character):
+      - Kapsul 28×28 sm-dir və `Visibility` kanalını bloklayır ki, güllə dəysin.
+      - Görünüş `Visual` altında 15 sadə formadır: qarın, döş, baş, 2 göz, 2 parıltı, 2 çənə, 6 ayaq. Heç biri toqquşmur.
+      - `Health` 10. `Any Damage` canı azaldır. 0-da `bDead` olur, AI ayrılır, hərəkət dayanır, gövdə arxası üstə çevrilir və `CorpseTime` 4 s sonra silinir.
+      - `Lunge` dişləmə anında `Visual`-ı 0,22 s ərzində 14 sm irəli atıb qaytarır.
+      - AI: `AIC_Swarmer`, `Auto Possess AI` = Placed in World or Spawned. Nexorat-ın buraxacağı Swarmer-lər də AI ilə gələcək.
+      - RVO avoidance açıqdır ki, sürü bir-birinə ilişməsin.
+    - `AIC_Swarmer` (AIController):
+      - `Perception` komponentində yalnız eşitmə var (`HearingRange` 30 m).
+      - Görmə `CanSeeTarget` funksiyasındadır: məsafə `SightRange` 860 sm (əyiləndə ×0,65) və `Line Of Sight To`.
+      - Səsin radiusu Loudness-dən bərpa olunur: R = Strength × 3000. Divar arxasından gələn səs radiusun 60%-indən (`WallMuffleStart`) uzaqdırsa nəzərə alınmır. Gediləcək yer səs nöqtəsindən ±1,5 m təsadüfi sürüşür (`NoiseScatter`).
+      - `State`: 0 gəzir, 1 səsi və ya son gördüyü yeri yoxlayır, 2 qovur, 3 itirdiyi yerdə axtarır. `Think` hər 0,2 s işləyir.
+      - Sürətlər: `WanderSpeed` 250, `InvestigateSpeed` 500, `ChaseSpeed` 620.
+      - Hücum: `AttackRange` 110 sm (hündürlük fərqi 1,5 m-dən az olmalıdır), `AttackDamage` 4, `AttackDelay` 0,55 s. `Think` 0,2 s-dən bir işlədiyi üçün dişləmələr arası real fasilə ~0,6 s-dir.
+      - Axtarış 2–4 s çəkir, sonra Swarmer 6 m radiusda gəzir və aralarda 1,5–4 s dayanır.
+    - `BP_ThirdPersonCharacter`, `Health` kateqoriyası:
+      - `MaxHealth` 100, `Health`, `bDead`, `DeathScreenDelay` 1,5 s.
+      - `Any Damage` canı azaldır, HUD-u yeniləyir və axtarışı dayandırır. 0-da input bağlanır, kapsul toqquşmanı söndürür, mesh ragdoll olur və 1,5 s sonra `ShowDeath` çağırılır.
+      - `MakeNoiseAt` indi Loudness = Radius / `HearingReference` (3000) göndərir, ona görə səs öz radiusu qədər eşidilir.
+    - `WBP_HUD`:
+      - Sol aşağıda `HealthPanel`: "Can 100" yazısı və yaşıl zolaq. `HealthLowAt` 35-dən aşağı zolaq qırmızı olur.
+      - Tam ekran `DamageFlash` zərbədə qırmızı yanır və təxminən 1 s-də söner.
+      - Yeni funksiyalar: `SetHealth`, `FlashDamage`, `ShowLoss`, `ShowDeath`. `ShowMIA` və `ShowDeath` eyni `ShowLoss`-u işlədir. Əşya siyahısındakı köhnə "\n" xətası düzəldi.
 
-**Hazırdır, əgər:** atəş açanda raid hiss olunacaq dərəcədə təhlükəli olur, çağırışçını tapıb öldürəndə isə sakitləşir.
+    Claude PIE-də yoxladı:
+    - Sakit vaxt Swarmer-lər 2,5 m/s ilə gəzir.
+    - Əyilmiş oyunçunu 7 m-dən görmədi. Oyunçu qalxanda onu gördü və 6,2 m/s ilə qovdu.
+    - Yeriş səsini (3 m) yalnız 2,4 m-dəki Swarmer eşitdi. Atəş səsini (20 m) 20 m-dən yaxındakılar eşidib gəldi, 22 m-dəki eşitmədi.
+    - 15 m-dən açıq yerdəki atəşi eşitdi, eyni məsafədə divar arxasındakını eşitmədi.
+    - Oyunçunu itirəndə son gördüyü yerə getdi, ~4 s axtardı və sakitləşdi.
+    - Dişləmə: 5,6 s-də 36 can (9 dişləmə). Tək Swarmer oyunçunu təxminən 15 s-də öldürür.
+    - Oyunçudan atılan güllə Swarmer-ə dəydi və 20 zərər onu bir dəfəyə öldürdü. Cəsəd 4 s sonra yox oldu.
+    - Can 0-da personaj yıxıldı və ÖLDÜN ekranı açıldı. Swarmer-lər ölü oyunçunu daha qovmadı.
+    - HUD: iki zərbədən sonra "Can 52" və zolaq 52%. Qırmızı yanıb-sönmə zərbələrlə gücləndi və 1 s-də söndü.
+    - Dişləmə zamanı gövdə 14 sm irəli atılıb qayıdır.
+    - MIA ekranı əşyaları ayrı sətirlərdə yazır.
+
+    Sahib Play ilə yoxladı və təsdiqlədi. Claude-un əlavələrini də (qırmızı yanıb-sönmə, qırmızı zolaq, yıxılma, irəli atılma) qəbul etdi.
+- [ ] `BP_Nexorat` (əvvəl `BP_Caller`) — səsi eşidir, səs gələn yerə gedir və dəstək çağırır: Swarmer-ləri öz kisələrindən buraxır (D-40). Bu tapşırıqda sahibdən konseptin hansı hissələrinin qurulacağı soruşulacaq: 20 kisə, divar və tavanda gəzmək, 2,2 m boy (GDD §8.2). 4 müvəqqəti Swarmer xəritədən silinəcək.
+- [ ] Təhlükə göstəricisi və EASY → NORMAL → HARD dalğaları; HARD-da 2 mini-boss (D-19).
+- [ ] Nexorat sağ olduqca dalğalar davam edir, ölən kimi dayanır (D-20).
+
+**Hazırdır, əgər:** atəş açanda raid hiss olunacaq dərəcədə təhlükəli olur, Nexorat-ı tapıb öldürəndə isə sakitləşir.
 
 ---
 
@@ -240,7 +283,7 @@
 **Afterfall tapşırığı** (pillar 2 və 3):
 - [ ] Oyunçunun əyilmə animasiyası: əyilib durmaq və əyilib yerimək. Şablonda bu animasiyalar yoxdur, ona görə Modul 3-də C basanda personaj yalnız yavaşlayır və səssizləşir, bədən isə dik qalır. Mənbə: Fab-da Epic-in pulsuz "Game Animation Sample" paketi (skelet eynidir) və ya Mixamo (retargeting lazımdır). Nişan alıb yana yeriyəndə personaj sürüşür. Bunu düzəltmək üçün şablondakı 8 istiqamətli yerimə və qaçış animasiyaları (`MF_Unarmed_Walk_*`, `MF_Unarmed_Jog_*`) eyni Blend Space-ə qoşulur. Sahib 2026-12-20-də bunu Modul 5-ə saxladı (D-39).
 - [ ] Bir yadplanetli üçün placeholder model və hərəkət animasiyası.
-- [ ] Çağırışçının səs siqnalı: oyunçu onu eşidib yerini təxmin edə bilməlidir (GDD §8.2).
+- [ ] Nexorat-ın səs siqnalı: oyunçu onu eşidib yerini təxmin edə bilməlidir (GDD §8.2).
 - [ ] Atəş, addım və partlayış səsləri.
 
 **Fab assetini layihəyə gətirmək** (D-31 iş bölgüsü ilə):
@@ -251,7 +294,7 @@
 5. Sahib: Play → saxla və ya at.
 6. İşlədilən hər paket və onun lisenziyası qeyd olunur (R-08: üçüncü tərəf assetləri public repoya düşməməlidir).
 
-**Hazırdır, əgər:** düşmənlər kub deyil, hərəkət edən canlılardır və çağırışçını gözlə görmədən səsindən tapmaq olur.
+**Hazırdır, əgər:** düşmənlər kub deyil, hərəkət edən canlılardır və Nexorat-ı gözlə görmədən səsindən tapmaq olur.
 
 ---
 
@@ -275,7 +318,7 @@
 
 **Afterfall tapşırığı** (pillar 2):
 - [ ] Loot götürmə və inventar serverdə təsdiqlənir.
-- [ ] İki oyunçu eyni xəritədə: biri atəş açanda çağırışçı hər ikisi üçün eyni cür reaksiya verir.
+- [ ] İki oyunçu eyni xəritədə: biri atəş açanda Nexorat hər ikisi üçün eyni cür reaksiya verir.
 - [ ] Extraction-un nəticəsini server müəyyən edir.
 
 **Hazırdır, əgər:** iki oyunçu eyni raiddə loot uğrunda yarışır və nəticə hər ikisinin ekranında eynidir.

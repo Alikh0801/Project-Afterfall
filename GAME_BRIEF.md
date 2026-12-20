@@ -10,19 +10,19 @@ Sən yeraltında yaşayan insanlığın ekspedisiya üzvüsən: yadplanetliləri
 
 ## Pillars
 1. **Hər raid risk qərarıdır** — daha çox loot, yoxsa sağ qayıtmaq?
-2. **Səs-küyün qiyməti var** — atışma çağırışçını oyadır; PvP mümkündür, amma bahalıdır.
+2. **Səs-küyün qiyməti var** — atışma Nexorat-ı oyadır; PvP mümkündür, amma bahalıdır.
 3. **Canlı yadplanetli dünya** — düşmənlər ekosistemdir, aralarında gizli müttəfiqlər (üsyançılar) da var.
 
 Hər yeni xüsusiyyət ən azı bir pillar-a xidmət etməlidir.
 
 ## Next playable build
-**Sübut etməli:** səs → çağırışçı → dalğa sistemi third-person 3D-də də raidi gərginləşdirir və atışmanı riskli qərara çevirir. 2D prototip bunu yuxarıdan görünüşdə göstərdi və v0.2.1-də dayandırıldı (D-23, D-27, D-28, D-29). Onun tapşırıqları və ölçüləri: [prototype/README.md](prototype/README.md).
+**Sübut etməli:** səs → Nexorat → dalğa sistemi third-person 3D-də də raidi gərginləşdirir və atışmanı riskli qərara çevirir. 2D prototip bunu yuxarıdan görünüşdə göstərdi və v0.2.1-də dayandırıldı (D-23, D-27, D-28, D-29). Onun tapşırıqları və ölçüləri: [prototype/README.md](prototype/README.md).
 
 Format: Unreal Engine 5 sandbox layihəsi, [UE5 öyrənmə planı](docs/UE5_LEARNING_PLAN.md) üzrə Modul 1–3 (D-29). Sandbox repoya düşmür; əsl layihə Modul 7-dən sonra `unreal/` qovluğunda yaradılır.
 
 1. Dead City məhəlləsinin greybox-u: 3–4 bina, 2 çıxış, 8–10 loot nöqtəsi (Modul 1).
 2. Loot, extraction zonası, raid taymeri və HUD (Modul 2).
-3. Səs hadisələri, çağırışçı, təhlükə göstəricisi, EASY / NORMAL / HARD dalğaları (Modul 3).
+3. Səs hadisələri, Nexorat, təhlükə göstəricisi, EASY / NORMAL / HARD dalğaları (Modul 3).
 
 Bu build-də yoxdur: sığorta və baza (Modul 4), rəqib oyunçular və multiplayer (Modul 7). Rəqəmlər üçün başlanğıc nöqtəsi: `prototype/src/config.js`.
 

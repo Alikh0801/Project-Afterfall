@@ -46,7 +46,7 @@ Yeraltında yaşayan insanlığın sağ qalmaq üçün yadplanetlilərin işğal
 
 **Pillars [Təsdiq]** (D-22, [GAME_BRIEF.md](../GAME_BRIEF.md)):
 1. **Hər raid risk qərarıdır** — daha çox loot, yoxsa sağ qayıtmaq?
-2. **Səs-küyün qiyməti var** — atışma çağırışçını oyadır; PvP mümkündür, amma bahalıdır.
+2. **Səs-küyün qiyməti var** — atışma Nexorat-ı oyadır; PvP mümkündür, amma bahalıdır.
 3. **Canlı yadplanetli dünya** — düşmənlər ekosistemdir, aralarında gizli müttəfiqlər (üsyançılar) da var.
 
 Hər yeni xüsusiyyət ən azı bir pillar-a xidmət etməlidir. Bu üç pillar ChatGPT sessiyasındakı altı bəndlik siyahını (Survival, Exploration, Extraction, PvPvE, Personal progression, Alien ecosystem) əvəz edir.
@@ -158,6 +158,8 @@ Məqsəd: oyunçu sadəcə "xəritənin sonuna" getmir, hansı çıxışın ona 
 | Kosmetik əşyalar | Qorunur |
 | Daimi açılmış texnologiyalar | Qorunur |
 
+**UE5 sandbox-da can və ölüm [Təsdiq] (D-40):** oyunçunun 100 canı var. Can HUD-un sol aşağısında yazı və zolaq kimi görünür, 35-dən aşağı düşəndə zolaq qırmızı olur. Zərbə alanda ekran qısa müddət qırmızı yanıb-sönür. Can bitəndə personaj yıxılır və 1,5 saniyə sonra qırmızı ÖLDÜN ekranı açılır. Daşıdığı loot MIA-dakı kimi itir: ekranda itən hər əşya öz dəyəri ilə və cəmi yazılır (pillar 1). Sığorta Modul 4-də gəlir. Qırmızı yanıb-sönmə, yıxılma və qırmızı zolaq Claude-un əlavəsidir, sahib Play-dən sonra qəbul etdi. **[Balans]:** 100 can və 1,5 saniyəlik gecikmə Play ilə yoxlanıb dəyişəcək.
+
 ### 7.2 Sığorta sistemi **[Təsdiq]**
 
 **Hekayə:** Yadplanetlilərin hamısı insanlara qarşı deyil. Aralarında işğala qarşı çıxan və gizli şəkildə insanlara kömək edən **üsyançılar** var. Onlar insanlarla açıq əlaqə saxlamır, yalnız xüsusi maddələr və texnologiyalar vasitəsilə kömək edirlər.
@@ -205,29 +207,35 @@ Nəticə: işarələmə raiddən əvvəl edildiyi üçün raid zamanı tapılan 
 
 **Prototip rəqəmləri [Balans]:** qiyməti 200 kredit; atəşin səs radiusunu ×0,55 edir (tapança 620 → 341 px, avtomat 760 → 418 px); zərəri ×0,85 edir.
 
-### 8.2 Çağırışçı yadplanetli
+### 8.2 Nexorat (əvvəlki adı: çağırışçı)
 **[Təsdiq]** Xəritədə eşitmə qabiliyyəti yüksək yaratıqlar var. Onlar səs-küyü eşidəndə aktiv zonaya dəstək çağırırlar.
 
 **Davranış [Təklif]:** səsi aşkarlayır → səs gələn yerə hərəkət edir → hədəfi təsdiqləyir → siqnalla dəstək çağırır → zona təhlükəsi artır.
 
-**Tapılması [Təklif]:** çağırışçı adi düşmənlərin arasında gizlənə, mövqeyini dəyişə və xüsusi səs siqnalları ilə yerini qismən büruzə verə bilər.
+**Tapılması [Təklif]:** Nexorat adi düşmənlərin arasında gizlənə, mövqeyini dəyişə və xüsusi səs siqnalları ilə yerini qismən büruzə verə bilər.
+
+**Adı [Təsdiq] (D-40):** bu yaratığın adı **Nexorat**-dır. Əvvəl "çağırışçı" (Caller) adlanırdı. D-01…D-39-da, 2D prototipdə və köhnə tarixçə qeydlərində köhnə ad qalır. Dəstəyi Nexorat özü buraxır: kiçik həşəratlar (Swarmer, §8.3) onun kisələrindən çıxır. Xəritədə öz-özünə Swarmer olmur.
+
+**Sahibin konsepti [Təklif] (2026-12-20):** təxminən 2,2 m boyunda yaratıq. Radara bənzəyən eşitmə orqanları var, kisələrində 20 Swarmer daşıyır, divarlarda və tavanda gəzə bilir, adaptiv texnologiyası var. Bunlar Modul 3-ün Nexorat tapşırığında qərarlaşacaq.
 
 ### 8.3 Dəstək mərhələləri **[Təsdiq]**
 
 | Mərhələ | Kim gəlir | Məqsəd |
 |---|---|---|
-| **EASY** | Xırda, çox zəif, amma sürətli həşəratlar. Öldürmək asandır. Müəyyən zaman aralığında sayları artır. | Qısa aksiyon və ilk xəbərdarlıq |
+| **EASY** | Xırda, çox zəif, amma sürətli həşəratlar (Swarmer, D-40). Öldürmək asandır. Müəyyən zaman aralığında sayları artır. | Qısa aksiyon və ilk xəbərdarlıq |
 | **NORMAL** | Normal canlı, bir qədər sürətli varlıqlar | Oyunçunu mövqe seçməyə və resurs xərcləməyə məcbur etmək |
 | **HARD** | **2 mini-boss.** Öldürmək çətindir, verdikləri zərər yüksəkdir. | Ciddi təhlükə; lazımsız döyüşdən çəkindirmək |
 
 **[Təklif]** NORMAL üçün əlavə: daha yüksək zərər və kiçik həşəratlardan daha təhlükəli döyüş davranışı.
 
-### 8.4 Davamlılıq qaydaları **[Təsdiq]**
-- Çağırışçı **sağ olduğu müddətdə** dəstək dalğaları gəlməyə davam edir.
-- HARD-da 2 mini-boss öldürülsə belə, təhlükə bitmir: çağırışçı sağdırsa, yeni dalğalar gəlir.
-- Təhlükəni dayandırmağın əsas yolu **çağırışçını tapıb öldürməkdir.**
+**Swarmer [Təsdiq] (D-40):** EASY-nin kiçik həşəratları Swarmer adlanır və onları Nexorat buraxır (§8.2). Səssiz raid təhlükəsizdir, səs-küy isə sürü gətirir (pillar 2). Swarmer görür və eşidir. Səs eşidəndə səs gələn yerə baxmağa gedir. Oyunçunu görəndə qovur, itirəndə son gördüyü yerə gedib 2–4 saniyə axtarır, sonra sakitləşir və yavaş-yavaş gəzir (pillar 3). Divarlar görünüşü kəsir və səsi zəiflədir: divar arxasından gələn səsi Swarmer yalnız səs radiusunun 60%-indən yaxında eşidir. Təkdə zəifdir, bir güllə onu öldürür və vurduğu zərər azdır, amma sürü ilə təhlükəlidir. Yerişlə ondan qaçmaq olmur, qaçışla (Shift) olur (pillar 1). **[Balans]:** görmə 8,6 m (əyiləndə 5,6 m); sürət 6,2 m/s (gəzəndə 2,5, səsə gedəndə 5); hücum məsafəsi 1,1 m; zərər hər ~0,6 s-dən bir 4; can 10. Rəqəmlər UE5 sandbox-dandır və dalğalar qurulanda yoxlanıb dəyişəcək.
 
-Oyunçunun seçimi: gələn dalğalarla vuruşmaq, yoxsa risk edib çağırışçını axtarmaq.
+### 8.4 Davamlılıq qaydaları **[Təsdiq]**
+- Nexorat **sağ olduğu müddətdə** dəstək dalğaları gəlməyə davam edir.
+- HARD-da 2 mini-boss öldürülsə belə, təhlükə bitmir: Nexorat sağdırsa, yeni dalğalar gəlir.
+- Təhlükəni dayandırmağın əsas yolu **Nexorat-ı tapıb öldürməkdir.**
+
+Oyunçunun seçimi: gələn dalğalarla vuruşmaq, yoxsa risk edib Nexorat-ı axtarmaq.
 
 ### 8.5 Təhlükə göstəricisi **[Təklif] [Balans]**
 Mərhələ bir dəfə səs eşidiləndə dəyişmir. Davamlı səs-küy və aktiv təhlükə müddəti göstəricini artırır.
@@ -240,14 +248,14 @@ Mərhələ bir dəfə səs eşidiləndə dəyişmir. Davamlı səs-küy və akti
 
 **Texniki balans [Təklif]:** dəstək davam etsə də, düşmənlər eyni anda limitsiz yığılmır. Onlar dalğalarla gəlir və hər dalğanın sayı və intervalı balanslaşdırılır.
 
-**Səs kəsiləndə azalmır [Təsdiq] (D-28):** sakitlik təhlükəni geri qaytarmır. Çağırışçı sağ olduqca həyəcanda qalır və dalğa çağırır (bax: §8.4). Onu dayandırmağın yolu çağırışçını öldürməkdir. Prototipdə rəqiblərin oyatdığı çağırışçılar da belədir, bu da raidin ikinci yarısını canlı saxlayır.
+**Səs kəsiləndə azalmır [Təsdiq] (D-28):** sakitlik təhlükəni geri qaytarmır. Nexorat sağ olduqca həyəcanda qalır və dalğa çağırır (bax: §8.4). Onu dayandırmağın yolu Nexorat-ı öldürməkdir. Prototipdə rəqiblərin oyatdığı Nexorat-lar da belədir, bu da raidin ikinci yarısını canlı saxlayır.
 
 **Göstərici daha gec dolur [Təsdiq] (D-27):** səs-küydən qaçmaq lazımdır, amma onsuz keçinmək olmur. Ona görə göstərici v0.1-dəkindən yavaş dolur.
 
-**Prototip rəqəmləri (v0.2) [Balans]:** çağırışçının eşitdiyi hər səs göstəriciyə əlavə edir: atəş 0,8 (əvvəl 1,2), qaçış addımı 0,3 (əvvəl 0,4), adi addım 0,1. Çağırışçı həyəcanda olduqca göstərici özü də saniyədə 0,1 artır (əvvəl 0,15). Nəticədə ~300 px məsafədə fasiləsiz atəşlə NORMAL-a çatma vaxtı: tapança 9,7 → 14,5 san, avtomat 3,2 → 6,7 san.
+**Prototip rəqəmləri (v0.2) [Balans]:** Nexorat-ın eşitdiyi hər səs göstəriciyə əlavə edir: atəş 0,8 (əvvəl 1,2), qaçış addımı 0,3 (əvvəl 0,4), adi addım 0,1. Nexorat həyəcanda olduqca göstərici özü də saniyədə 0,1 artır (əvvəl 0,15). Nəticədə ~300 px məsafədə fasiləsiz atəşlə NORMAL-a çatma vaxtı: tapança 9,7 → 14,5 san, avtomat 3,2 → 6,7 san.
 
 ### 8.6 PvP-yə təsiri
-İki oyunçu eyni binada qiymətli əşya tapır. Biri hücum etmək istəyir. Atışma başlayan kimi çağırışçı onu eşidir, dəstək çağırır və hər iki tərəf həm bir-biri ilə, həm yadplanetlilərlə vuruşmalı olur. Oyunçu özünə sual verir: *bu hücum mənə həqiqətən lazımdırmı?*
+İki oyunçu eyni binada qiymətli əşya tapır. Biri hücum etmək istəyir. Atışma başlayan kimi Nexorat onu eşidir, dəstək çağırır və hər iki tərəf həm bir-biri ilə, həm yadplanetlilərlə vuruşmalı olur. Oyunçu özünə sual verir: *bu hücum mənə həqiqətən lazımdırmı?*
 
 ---
 
@@ -284,7 +292,8 @@ Raid instansiyalarının öz hadisələri ola bilər; böyük region dəyişikli
 | Brutes | Ağır, güclü, öldürmək çətin |
 | Guardians | Yuvaları və xüsusi əraziləri qoruyur |
 | Queens | Xüsusi missiyaların əsas düşmənləri |
-| **Caller (çağırışçı)** | Səsə reaksiya verir və dəstək çağırır — **[Təsdiq]**, §8 |
+| **Nexorat** (əvvəl: Caller, çağırışçı) | Səsə reaksiya verir və dəstək çağırır: Swarmer-ləri öz kisələrindən buraxır — **[Təsdiq]**, §8.2 (D-40) |
+| **Swarmer** | Kiçik, sürətli, zəif həşərat; onu Nexorat buraxır, sürü ilə təhlükəlidir — **[Təsdiq]**, §8.3 (D-40) |
 | **Üsyançılar** | Gizlicə insanlara kömək edir — **[Təsdiq]**, §7.2 |
 
 ---
@@ -404,7 +413,7 @@ Common → Uncommon → Rare → Biological → Legendary (unikal artefaktlar).
 Prototip bu suallara cavab verməlidir: third-person döyüş əyləncəlidirmi? Multiplayer stabil işləyirmi? Loot və extraction maraqlıdırmı? Baza motivasiya verirmi? Yadplanetlilər real təhlükə hissi yaradırmı?
 
 ### 2D brauzer prototipi (v0.2.1-də tamamlandı) **[Təsdiq]** (D-23, D-29)
-Yuxarıda göstərilən UE5 miqyası oyun hazırlamaqda təcrübəsi olmayan biri üçün hələ də böyükdür (bax: [OPEN_QUESTIONS.md → Risklər](OPEN_QUESTIONS.md#c-risklər)). Ona görə UE5-dən əvvəl `prototype/` qovluğunda yuxarıdan görünüşlü 2D brauzer prototipi qurulur. Onun yeganə vəzifəsi bunu sübut etməkdir: səs → çağırışçı → dalğa sistemi raidi gərginləşdirir və atışmanı riskli qərara çevirir. Tapşırıqlar [GAME_BRIEF.md](../GAME_BRIEF.md)-dədir. UE5 vertical slice bu sınaqdan sonra gəlir.
+Yuxarıda göstərilən UE5 miqyası oyun hazırlamaqda təcrübəsi olmayan biri üçün hələ də böyükdür (bax: [OPEN_QUESTIONS.md → Risklər](OPEN_QUESTIONS.md#c-risklər)). Ona görə UE5-dən əvvəl `prototype/` qovluğunda yuxarıdan görünüşlü 2D brauzer prototipi qurulur. Onun yeganə vəzifəsi bunu sübut etməkdir: səs → Nexorat → dalğa sistemi raidi gərginləşdirir və atışmanı riskli qərara çevirir. Tapşırıqlar [GAME_BRIEF.md](../GAME_BRIEF.md)-dədir. UE5 vertical slice bu sınaqdan sonra gəlir.
 
 **v0.2 əlavələri [Təsdiq] (D-27):** sahib v0.1-i oynadıqdan sonra seçib.
 
@@ -414,12 +423,12 @@ Yuxarıda göstərilən UE5 miqyası oyun hazırlamaqda təcrübəsi olmayan bir
 4. **Daha realistik səslər:** generasiya edilmiş səs nümunələri. Kodla sintez olunan səslər ehtiyat variant kimi qalır.
 5. **Vizual keyfiyyət:** oxunaqlılıq üçün daha aydın qrafika. Realistik qrafika 2D prototipin məqsədi deyil.
 
-**Prototip rəqəmləri [Balans]:** xəritə 3000×2200 → 4200×3000 px, 7 → 14 bina, 3 çağırışçı, yeni Laboratoriya binasında ən qiymətli (3-cü səviyyə) qutular. Raid müddəti 8 dəqiqə qalır.
+**Prototip rəqəmləri [Balans]:** xəritə 3000×2200 → 4200×3000 px, 7 → 14 bina, 3 Nexorat, yeni Laboratoriya binasında ən qiymətli (3-cü səviyyə) qutular. Raid müddəti 8 dəqiqə qalır.
 
-**v0.2.1 — playtest düzəlişləri [Balans]:** sahibin rəyi: çağırışçı dalğanı görməmiş ölürdü, raid səssiz idi. Çağırışçı eşidən və ya vurulan kimi ilk dalğanı dərhal çağırır, sağlamlığı artıb və yanında mühafizə gəzir (Q-07 sınağı). Xəritədə gəzən yadplanetlilər və 3 rəqib squad var. Squad-lar bir-biri ilə də vuruşa bilir. **[Təklif]:** təhlükə göstəricisi yalnız oyunçu ilə bağlı çağırışçını göstərir (səni eşidən və ya dalğaları sənə yaxın toplaşan), çünki rəqiblərin oyatdığı uzaq çağırışçılar göstəricini oyunçunun səsindən asılı olmadan doldururdu (pillar 2).
+**v0.2.1 — playtest düzəlişləri [Balans]:** sahibin rəyi: Nexorat dalğanı görməmiş ölürdü, raid səssiz idi. Nexorat eşidən və ya vurulan kimi ilk dalğanı dərhal çağırır, sağlamlığı artıb və yanında mühafizə gəzir (Q-07 sınağı). Xəritədə gəzən yadplanetlilər və 3 rəqib squad var. Squad-lar bir-biri ilə də vuruşa bilir. **[Təklif]:** təhlükə göstəricisi yalnız oyunçu ilə bağlı Nexorat-ı göstərir (səni eşidən və ya dalğaları sənə yaxın toplaşan), çünki rəqiblərin oyatdığı uzaq Nexorat-lar göstəricini oyunçunun səsindən asılı olmadan doldururdu (pillar 2).
 
 ### Növbəti build — UE5 sandbox, öyrənmə planı Modul 1–3 **[Təsdiq]** (D-29)
-Prototip əsas dövrün yuxarıdan görünüşdə işlədiyini göstərdi. Növbəti build eyni dövrü third-person 3D-də yoxlayır: Dead City məhəlləsinin greybox-u, loot, 2 çıxış, raid taymeri, səs hadisələri, çağırışçı, təhlükə göstəricisi və EASY / NORMAL / HARD dalğaları. Tapşırıqlar [UE5_LEARNING_PLAN.md](UE5_LEARNING_PLAN.md)-dədir. Sığorta və baza Modul 4-də, multiplayer Modul 7-də gəlir. Prototipdəki **[Təklif]** və **[Balans]** bəndləri UE5-də yenidən sınanır, rəqəmlər üçün başlanğıc `prototype/src/config.js`-dir.
+Prototip əsas dövrün yuxarıdan görünüşdə işlədiyini göstərdi. Növbəti build eyni dövrü third-person 3D-də yoxlayır: Dead City məhəlləsinin greybox-u, loot, 2 çıxış, raid taymeri, səs hadisələri, Nexorat, təhlükə göstəricisi və EASY / NORMAL / HARD dalğaları. Tapşırıqlar [UE5_LEARNING_PLAN.md](UE5_LEARNING_PLAN.md)-dədir. Sığorta və baza Modul 4-də, multiplayer Modul 7-də gəlir. Prototipdəki **[Təklif]** və **[Balans]** bəndləri UE5-də yenidən sınanır, rəqəmlər üçün başlanğıc `prototype/src/config.js`-dir.
 
 **Greybox məhəllə planı [Təsdiq] (D-30):** 80×60 m, əsas küçə boyunca 4 bina: yaşayış binası, xaraba ev, mağaza/anbar və ən qiymətli loot-un olduğu Laboratoriya. Laboratoriyadan iki yol var: yaxın Kanalizasiya lyuku dar keçiddən, uzaq Metro girişi isə açıq küçə ilə (pillar 1). **[Balans]:** binaların ölçüləri və aralarındakı məsafələr Play ilə yoxlanıb dəyişəcək.
 
@@ -436,6 +445,8 @@ Prototip əsas dövrün yuxarıdan görünüşdə işlədiyini göstərdi. Növb
 **Raid taymeri [Təsdiq] (D-38):** raid 5 dəqiqə çəkir. Taymer loot panelinin başında görünür və son dəqiqədə qırmızı olur. Vaxt bitəndə çıxmamış oyunçu itkin düşür (MIA) və daşıdığı bütün loot-u itirir: qırmızı son ekranda itən hər əşya öz dəyəri ilə və cəmi yazılır. Vaxt bitən an qəti sərhəddir: siqnal verilibsə və ya oyunçu yaşıl işıqda platformadadırsa belə, MIA olur. Beləliklə hər əlavə qutu daha çox loot ilə hamısını itirmək riski arasında seçimdir və çıxışa gec qalmağın da qiyməti var (pillar 1). Vaxtında çıxanın taymeri dayanır. **[Balans]:** 5 dəqiqə və 60 saniyəlik qırmızı xəbərdarlıq kiçik greybox məhəlləsi üçündür (prototipdə 8 dəqiqə və 90 saniyə idi). Modul 3-də təhlükə gələndə yoxlanıb dəyişəcək. Tam oyunun raid müddəti açıq sualdır (Q-10, §5.1).
 
 **Hərəkət, nişan və atəş [Təsdiq] (D-39):** yeriş 4,5 m/s-dir. **Shift** basılı olanda qaçış 7 m/s, **C** ilə əyilmə isə 2,5 m/s-dir. C-ni bir dəfə basanda əyilmə açılıb qalır, basılı saxlayanda buraxana qədər davam edir. Qaçış tez aparır, amma ən çox səs salır, əyilmə isə yavaşdır, amma ən səssizdir, yəni sürət ilə gizlilik arasında seçim var (pillar 2, §8.1). Havada personaj dönmür və istiqamətini dəyişmir, tullandığı istiqamətdə düz düşür. Sol siçan ekranın ortasındakı nöqtəyə atəş açır və dəyən yerdə iz qoyur. Sağ siçan nişandır: kamera yaxınlaşır, personaj kameranın baxdığı tərəfə dönür. Atəş ən uzağa gedən səsdir və qutu axtarışını dayandırır (pillar 2). Silah modeli, güllə sayı və daraq sonra gələcək. Əyilmə animasiyası şablonda yoxdur, sahib onu Modul 5-ə saxladı. O vaxta qədər əyiləndə bədən dik qalır, yalnız kamera yumşaq enir. **[Balans]:** sürətlər, tullanma (havada 0,85 s, hündürlük təxminən 1 m), atəş fasiləsi (0,28 s), zərər (20) və nişanda kameranın yaxınlaşması (2,5 m-dən 1,5 m-ə, görüş bucağı 90°-dən 70°-yə) Play ilə yoxlanıb dəyişəcək.
+
+**Swarmer, can və ölüm [Təsdiq] (D-40):** Modul 3-ün ikinci tapşırığı. Swarmer-in davranışı və rəqəmləri §8.3-də, oyunçunun canı və ölümü §7.1-dədir. Swarmer-ləri Nexorat buraxır, amma Nexorat hələ qurulmayıb. Ona görə xəritədə yoxlamaq üçün 4 müvəqqəti Swarmer var, Nexorat gələndə silinəcəklər. Swarmer-in müvəqqəti görünüşü sahibin konseptindəki kimidir: sadə formalardan yığılmış alçaq həşərat, təxminən 50 sm uzunluğunda və 25 sm hündürlüyündə, tünd gövdəli, narıncı parlayan gözlü. Animasiyası yoxdur, sürüşərək hərəkət edir. Əsl model Modul 5-də gəlir. Dişləyəndə Swarmer qısa irəli atılır, öləndə arxası üstə çevrilir və 4 saniyə sonra yox olur (Claude-un əlavəsi, sahib qəbul etdi).
 
 **Greybox loot nöqtələri [Təsdiq] (D-32, D-33):** 10 nöqtə, 3 səviyyə. Dəyər başlanğıcdan Laboratoriyaya doğru artır. 9 nöqtə binaların içindədir: ön qapıya yaxın olanlar daha ucuz, arxa və yan qapılara yaxın olanlar daha qiymətlidir. Bir nöqtə qəsdən küçənin ortasında açıqdadır. Ən qiymətli iki nöqtə Laboratoriyanın içindədir: biri dar keçid qapısına, biri Kanalizasiyaya baxan arxa qapıya yaxındır (pillar 1). Yerlərin cədvəli [UE5_LEARNING_PLAN.md](UE5_LEARNING_PLAN.md)-də, Modul 1-dədir. **[Balans]:** nöqtələrin sayı, səviyyələri və yerləri Play ilə yoxlanıb dəyişəcək.
 
