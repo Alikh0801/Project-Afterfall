@@ -214,7 +214,7 @@
   - Nəticə (2026-12-20, D-40): ✅ Dəyişən və yeni hissələr:
     - `Lvl_DeadCity_Block01`:
       - `NavMeshBounds_Block01` ("Navigation" qovluğu) bütün 80×60 m məhəlləni örtür. AI yolu onun üzərində tapır.
-      - `Temp_Swarmers` qovluğunda 4 müvəqqəti Swarmer var (`Temp_Swarmer_1…4`), başlanğıcdan 20–31 m şərqdə. Nexorat tapşırığında silinəcəklər.
+      - `Temp_Swarmers` qovluğunda 4 müvəqqəti Swarmer var idi (`Temp_Swarmer_1…4`), başlanğıcdan 20–31 m şərqdə. Nexorat tapşırığında silindilər (D-41).
     - Materiallar: `M_AlienCarapace` (tünd, bir az parlaq qabıq) və `M_AlienGlow` (narıncı parıltı).
     - `BP_Swarmer` (Character):
       - Kapsul 28×28 sm-dir və `Visibility` kanalını bloklayır ki, güllə dəysin.
@@ -254,7 +254,51 @@
     - MIA ekranı əşyaları ayrı sətirlərdə yazır.
 
     Sahib Play ilə yoxladı və təsdiqlədi. Claude-un əlavələrini də (qırmızı yanıb-sönmə, qırmızı zolaq, yıxılma, irəli atılma) qəbul etdi.
-- [ ] `BP_Nexorat` (əvvəl `BP_Caller`) — səsi eşidir, səs gələn yerə gedir və dəstək çağırır: Swarmer-ləri öz kisələrindən buraxır (D-40). Bu tapşırıqda sahibdən konseptin hansı hissələrinin qurulacağı soruşulacaq: 20 kisə, divar və tavanda gəzmək, 2,2 m boy (GDD §8.2). 4 müvəqqəti Swarmer xəritədən silinəcək.
+- [x] `BP_Nexorat` (əvvəl `BP_Caller`) — səsi eşidir, səs gələn yerə gedir və dəstək çağırır: Swarmer-ləri öz kisələrindən buraxır. Davranışı sahib öz sözləri ilə verdi (D-41). Swarmer-in gördüyü oyunçunu buraxmaması da bu tapşırıqda gəldi (D-42).
+  - Nəticə (2026-12-24, D-41, D-42): ✅ Dəyişən və yeni hissələr:
+    - `Lvl_DeadCity_Block01`:
+      - `Nexorat_01` ("Aliens" qovluğu) anbar ilə Laboratoriya arasındakı dar keçidin küçəyə açılan ağzında durur, üzü küçəyə tərəf.
+      - `Temp_Swarmers` qovluğu və 4 müvəqqəti Swarmer silindi. İndi bütün Swarmer-lər Nexorat-dan gəlir.
+    - `BP_Nexorat` (Character):
+      - Kapsulun radiusu 45 sm, yarı hündürlüyü 110 sm-dir (boy təxminən 2,2 m). Swarmer kimi `Visibility` və `Camera` kanallarını bloklayır ki, güllə dəysin.
+      - Görünüş `Visual` altında 20 sadə formadır: gövdə, baş, iki radar qulaq, 5 narıncı kisə və s. Heç biri toqquşmur.
+      - `Health` 150. `SacCapacity` 20, `SwarmersLeft` kisələrdə qalan Swarmer sayıdır. `UpdateSacs` kisələrin parıltısını bu saya görə dəyişir: hər kisə 4 Swarmer-dir.
+      - `Any Damage` canı azaldır. 0-da AI ayrılır, toqquşma söner, gövdə yan üstə yıxılır, kisələr söner və cəsəd yerdə qalır. Sağ qalanda beyinə `TookHit` ilə atəş açanı bildirir.
+      - `Lunge` zərbə anında gövdəni irəli atıb qaytarır.
+    - `AIC_Nexorat` (AIController):
+      - `Perception` komponentində yalnız eşitmə var. Səsin radiusu Swarmer-dəki kimi bərpa olunur və `HearingMultiplier` 1,25-ə vurulur. Divar arxasındakı səs radiusun 60%-indən (`WallMuffleStart`) uzaqdırsa eşidilmir.
+      - `BP_ThirdPersonCharacter`-in `MakeNoiseAt`-ində `MaxRange` indi `HearingReference` × 1,25-dir (37,5 m), ki Nexorat səsi daha uzaqdan eşidə bilsin. Swarmer-lər yenə səsi öz radiusu qədər eşidir.
+      - `Think` saniyədə 5 dəfə işləyir. `Mode`: 0 gəzir, 1 səsə gedir, 2 qaçır, 3 küncə sıxılıb vuruşur, 4 güllədən gizlənir.
+      - Atış dövrü (`Cycle`): 0 hazırdır, 1 ikinci atışı gözləyir, 2 kisələr dolur. Səs `ThrowDistance` 16 m-dən yaxın olanda `BeginThrowCycle` ilk `VolleySize` 10 Swarmer-i atır, `SecondVolleyDelay` 5 s sonra qalan 10-u. Səsə yol yoxdursa və səs `MaxThrowDistance` 26 m-dən yaxındırsa, olduğu yerdən atır.
+      - `ThrowOne` Swarmer-i kisədən qövs boyu hədəfin `ThrowSpread` 4,5 m-lik yaxınlığına atır. Swarmer-lər 0,12 s aralıqla bir-bir çıxır.
+      - Kisələr son Swarmer çıxandan yarım saniyə sonra `RefillTime` 20 s ərzində dolur. Bu vaxt Nexorat səslərə fikir vermir. Dolandan sonra köhnə səsi unudur və yalnız yeni səsdə atır.
+      - Qaçış: `IsThreatened` oyunçunu `FleeDistance` 10 m-dən yaxında və görünəndə təhlükə sayır, qaçış başlayandan sonra `FleeReleaseDistance` 14 m-ə qədər. `FleeFromTarget` düz geriyə və 40°, 80° yanlara 8 m-lik yol yoxlayır, hər istiqamətə iki dəfə (cəmi 10 cəhd).
+      - Vuruş: yol tapmayanda `CorneredTime` 3 s küncə sıxılmış sayılır, oyunçu `CaughtDistance` 3 m-dən yaxındırsa da vuruşur. `FightTarget` `AttackRange` 2,3 m-dən hər `AttackDelay` 1,2 s-də `AttackDamage` 25 zərər vurur.
+      - Gizlənmə (sahibin Play-dən sonrakı istəyi): güllə dəyəndə `BP_Nexorat` `TookHit` çağırır. Güllə dəyməsə də atəş səsi gələndə oyunçunun nişan xəttinin Nexorat-a `NearMissDistance` 3 m-dən yaxın keçdiyi yoxlanır. `TookHit` atəş açanın yerini `HideFrom`-a yazır və `HideUntil`-i son güllədən `HideTime` 8 s sonraya qoyur.
+      - `FindCover` gizli yeri əvvəl 4 m, sonra 9 m, sonra 15 m uzaqlıqda axtarır, hər məsafədə 7 istiqamətdə: düz geri, sonra 50°, 100°, 150° sağa və sola. Yer atəş açandan ən azı 8 m uzaq olmalı, ora yol 25 m-dən (`CoverMaxPath`) uzun olmamalıdır.
+      - `IsHiddenAt` atəş açanın gözündən həmin yerdəki Nexorat-ın başına xətt çəkir: xətt divara və ya binaya dəyirsə, yer gizlidir. Swarmer-lər və oyunçu örtük sayılmır.
+      - Oyunçu Nexorat-ı hələ görürsə, 1,5 s-dən bir yeni yer axtarır. Gizli yer tapmayanda heç olmasa oyunçudan uzaqlaşır. Gizlənmə bitəndə olduğu yerdə sakitləşir və atəş səsini unudur.
+      - Sürətlər: `WanderSpeed` 180, `ApproachSpeed` 400, `FleeSpeed` 520 sm/s. Sakit vaxt evinin ətrafında gəzir, arada 2–5 s dayanıb dinləyir.
+    - `AIC_Swarmer`:
+      - Yeni `SendTo`: Nexorat atanda Swarmer yerə düşməyi gözləyir (`bPendingMove`), sonra hədəf nöqtəsinə qaçır. Havada ikən `Think` onu idarə etmir.
+      - Yeni `CanChaseTarget` (D-42): oyunçu sağdırsa və raid bitməyibsə, bir dəfə görən Swarmer qovmağa davam edir. Məsafə və divar onu dayandırmır.
+    - Behavior Tree istifadə olunmadı: Swarmer-də olduğu kimi bütün məntiq AI Controller-in Blueprint-indədir (`Think`).
+
+    Claude PIE-də yoxladı:
+    - Nexorat səsi Swarmer-dən 1,25 dəfə uzaqdan eşitdi, Swarmer-lər isə yenə öz radiusu qədər.
+    - 10 + 10 atış 5 s aralıqla getdi. Kisələrin parıltısı Swarmer sayı ilə birlikdə söndü, kisələr 20 s-də boşdan tam doldu.
+    - Kisələr dolarkən və dolandan sonra səs olmayanda Nexorat Swarmer atmadı.
+    - Qaçış 7 cəhddən 7-də alındı.
+    - Anbarın küncündə sıxışdırılanda hücum etdi: təxminən 1,2 s-dən bir 25 zərər.
+    - 8-ci güllədən sonra öldü (can -10): AI ayrıldı, toqquşma söndü, gövdə yan üstə yıxıldı, kisələr söndü, cəsəd qaldı.
+    - 32 m-dən güllə dəydi (atəşi o məsafədən eşitmir): 2 s-də 9 m qaçıb Laboratoriyaya girdi və oyunçu onu görmədi. 8 s sonra sakitləşdi, can 150 → 130.
+    - 19,5 m-dən 2,5 m yana atəş: güllə dəymədi, can dəyişmədi, amma Nexorat gizləndi: dar keçiddən Laboratoriyaya qaçdı.
+    - 12 m-dən atəş: əvvəl qaçdı, sonra gizləndi və gizlənərkən 10 Swarmer-i oyunçuya atdı. 10-dan 9-u oyunçunu görüb qovdu.
+    - Oyunçu 35 m uzağa köçürüldü: həmin 9 Swarmer 8 s ərzində qovmağı dayandırmadı və 5–6 s-də çatıb dişlədi.
+    - İkinci atış köhnə səs yerinə düşdü. Oradakı Swarmer-lər oyunçunu görmədi, axtarıb sakitləşdi.
+    - DSL-in hissə-hissə yazılması qeydləri (`;`) silirdi. Hər iki Blueprint bütöv yenidən yazıldı və bütün qeydlər yerindədir: `AIC_Nexorat`-da 36, `BP_Nexorat`-da 6.
+
+    Sahib Play ilə yoxladı və iki dəyişiklik istədi: uzaqdan atəş açanda Nexorat heç bir reaksiya vermirdi, amma qaçıb gizlənməli idi; Swarmer-lər müəyyən məsafədən sonra izləməyi dayandırırdı, amma daim izləməli idi. Claude ikisini də qurub yoxladı, sahib təsdiqlədi. Claude-un əlavələrini də qəbul etdi (1,25 qat eşitmə, kisələrin parıltısı, yerdə qalan cəsəd). Divarda və tavanda gəzmək sonraya saxlanıldı.
 - [ ] Təhlükə göstəricisi və EASY → NORMAL → HARD dalğaları; HARD-da 2 mini-boss (D-19).
 - [ ] Nexorat sağ olduqca dalğalar davam edir, ölən kimi dayanır (D-20).
 
