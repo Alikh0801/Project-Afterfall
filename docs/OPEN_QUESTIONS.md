@@ -12,14 +12,15 @@ Bir sual cavablananda: cavab [DECISIONS.md](DECISIONS.md)-yə yeni qərar kimi y
 | Q-02 | Sığorta maddəsi necə əldə edilir və nə qədər bahadır? | Bahalı və məhdud resurs | §7.2 |
 | Q-03 | Bir raiddə neçə əşya sığortalamaq olar? Sığortalana bilməyən əşyalar varmı? | ChatGPT: raid başına limit; bəzi nadir və unikal əşyalar istisna | §7.2 |
 | Q-04 | Qaytarılan əşya bazaya nə vaxt çatır? | Raid bitəndən müəyyən vaxt sonra | §7.2 |
-| Q-05 | Dəstək dalğalarında neçə düşmən olur, intervalları nədir, eyni anda maksimum neçə düşmən ola bilər? | Testlə müəyyənləşəcək | §8.5 |
-| Q-06 | Nexorat öləndə onun təhlükəsi və artıq gələn dalğaları necə olur: dərhal yox olur, yoxsa tədricən? Təhlükə göstəricisi səs kəsiləndə azalırmı? (D-28 göstəricinin azalmamasını qərarlaşdırmışdı. D-41 onu əvəz etdi: UE5 sandbox-da Nexorat kisələri dolandan sonra yalnız yeni səsdə Swarmer atır. Göstəricinin özü təhlükə göstəricisi tapşırığında qərarlaşacaq.) | Prototipdə: öləndə yeni dalğa gəlmir, artıq gələnlər qalır | §8.4, §8.5 |
+| Q-05 | Kənardan gələn güclü canlılardan (normal canlı və mini-boss) xəritədə eyni anda ən çox neçəsi ola bilər? Dalğaların sayı və aralığı tam oyunda necə olacaq? (UE5 sandbox üçün qalanı D-43-dədir: NORMAL-da 3 normal canlı, HARD-da 2 mini-boss, eyni anda ən çox 30 Swarmer, yeni dalğa yalnız kisələr dolandan sonrakı yeni səsdə.) | Hələ hədd yoxdur: HARD-da qalan oyunçuya hər dövrdə yeni 2 mini-boss gəlir. Prototipdə mini-boss-lar ümumi həddə (18) sayılmırdı. Canlılar qurulanda testlə müəyyənləşəcək | §8.3, §8.5 |
 | Q-07 | Oyunçu Nexorat-ı necə tanıyır? | ChatGPT: adi düşmənlər arasında gizlənir, səs siqnalı ilə yerini qismən büruzə verir. Prototip v0.2.1-də sınanır: hər Nexorat-ın yanında 1 stalker + 2 swarmling gəzir, tıqqıltısı eşidilir | §8.2 |
 | Q-08 | Extraction növləri (Permanent / Conditional / Emergency) qəbul olunurmu? | ChatGPT təklifi | §6 |
 | Q-09 | Temporary Alliance ayrıca sistem olacaq, yoxsa oyunçular səsli çat və jestlərlə razılaşacaqlar? | — | §5.3 |
 | Q-10 | Xəritə başına oyunçu sayı və raid müddəti nə qədərdir? | 20–30 oyunçu, 25–40 dəqiqə (fərziyyə) | §5.1 |
 | Q-11 | Oyunçular bir-birinin bazasını ziyarət edə bilərmi? | Hələ təsdiqlənməyib | §11 |
 | Q-14 | Komanda və büdcə necədir? Layihə üzərində kim işləyəcək? | Məqsəd D-25-də qərarlaşdırılıb, komanda və büdcə hələ açıqdır | — |
+| Q-15 | NORMAL mərhələsinin normal canlısı və HARD mərhələsinin mini-boss-u necə olsun, adları nə olsun? (Sayları, haradan gəldikləri və oyunçunu buraxmamaları D-43-dədir.) | Sahib fikirləşib deyəcək. Claude-un variantları: normal canlı — dördayaqlı ovçu (tövsiyə), sıçrayan, uzaqdan tüpürən; mini-boss — ağır zərbəçi (tövsiyə), üstünə qaçan, zirehli | §8.3 |
+| Q-16 | UE5 sandbox-da başlanğıc nöqtəsi harada olsun: D-30-dakı kimi qərb kənarında, yoxsa indiki kimi xəritənin ortasına yaxın (X -450)? | Claude: qərb kənarına qaytarmaq, Nexorat-a qədər daha çox yol olar | §15 |
 
 ---
 

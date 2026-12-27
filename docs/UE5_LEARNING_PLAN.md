@@ -2,7 +2,7 @@
 
 **Status:** sahib bu planla Modul 0-dan başlayır (D-29). Tapşırıqlar **[Təklif]**-dir və sahib irəlilədikcə yenilənir.
 **Hazırkı modul:** Modul 3 (Modul 0 və Modul 1 2026-12-18-də, Modul 2 isə 2026-12-19-da bitdi).
-**Son yenilənmə:** 2026-12-20
+**Son yenilənmə:** 2026-12-27
 **Kimin üçün:** Unity ilə qısa təcrübəsi olan, Unreal Engine və game development təcrübəsi olmayan layihə sahibi.
 
 ## Necə işləyir
@@ -299,8 +299,45 @@
     - DSL-in hissə-hissə yazılması qeydləri (`;`) silirdi. Hər iki Blueprint bütöv yenidən yazıldı və bütün qeydlər yerindədir: `AIC_Nexorat`-da 36, `BP_Nexorat`-da 6.
 
     Sahib Play ilə yoxladı və iki dəyişiklik istədi: uzaqdan atəş açanda Nexorat heç bir reaksiya vermirdi, amma qaçıb gizlənməli idi; Swarmer-lər müəyyən məsafədən sonra izləməyi dayandırırdı, amma daim izləməli idi. Claude ikisini də qurub yoxladı, sahib təsdiqlədi. Claude-un əlavələrini də qəbul etdi (1,25 qat eşitmə, kisələrin parıltısı, yerdə qalan cəsəd). Divarda və tavanda gəzmək sonraya saxlanıldı.
-- [ ] Təhlükə göstəricisi və EASY → NORMAL → HARD dalğaları; HARD-da 2 mini-boss (D-19).
-- [ ] Nexorat sağ olduqca dalğalar davam edir, ölən kimi dayanır (D-20).
+- [ ] Təhlükə göstəricisi və EASY → NORMAL → HARD dalğaları; HARD-da 2 mini-boss (D-19, D-43).
+  - Gedişat (2026-12-27, D-43): göstərici, azalma, kisələrin rəngi, kənar nöqtələr və çağırış qurulub. Qalan hissə: normal canlı və mini-boss (Q-15).
+    - `Lvl_DeadCity_Block01`: "Aliens/Entries" qovluğunda 9 kənar nöqtə (`TargetPoint`, tag `AlienEntry`):
+
+      | Nöqtə | Location (X, Y) |
+      |---|---|
+      | `AlienEntry_W` | -3800, 0 |
+      | `AlienEntry_SW` | -3700, -2600 |
+      | `AlienEntry_S_A` | -1500, -2800 |
+      | `AlienEntry_S_D` | 2000, -2800 |
+      | `AlienEntry_E` | 3850, -300 |
+      | `AlienEntry_E_C` | 3800, 1450 |
+      | `AlienEntry_N_C` | 2550, 2850 |
+      | `AlienEntry_N_B` | 250, 2800 |
+      | `AlienEntry_NW` | -3700, 2600 |
+    - `AIC_Nexorat`, `Threat` kateqoriyası:
+      - `HearThreat` eşidilən səsin tag-ına görə `Threat`-i artırır: `ThreatShot` 0,8, `ThreatSprint` 0,3, `ThreatSearch` 0,3, `ThreatWalk` 0,1, `ThreatSneak` 0,02. Kisələr dolarkən də işləyir.
+      - `Tick` son səsdən `ThreatDecayDelay` 10 s keçəndən sonra `Threat`-i saniyədə `ThreatDecayRate` 1 azaldır.
+      - `UpdateStage` mərhələni hesablayır (`ThreatNormalAt` 34, `ThreatHardAt` 67) və dəyişəndə `BP_Nexorat`-ın `ShowStage`-ini çağırır.
+      - `CallReinforcements` ikinci atışın yerinə işləyir. `NormalWaveClass` × `NormalWaveCount` 3 və ya `HardWaveClass` × `HardWaveCount` 2 canlı yaradır. Sinif boşdursa (indi ikisi də boşdur), ikinci 10 Swarmer atılır.
+      - `FindEntryPoint` kənar nöqtə seçir: kameradan görünməyən, oyunçudan ən azı `MinEntryDistance` 18 m uzaq və səsə yaxın. Bir az təsadüf var ki, hər dəfə eyni yerdən gəlməsinlər.
+      - `SwarmerRoom` `MaxSwarmers` 30 həddinə qədər neçə yer qaldığını verir. `StartVolley` ondan çox atmır.
+      - `RefillFrom`: kisələr boşdan yox, içində qalan saydan dolur. Kənardan çağırışda 10 Swarmer kisədə qalır.
+      - Yeni canlılar qurulanda: `CallReinforcements` gələn canlını `AIC_Swarmer`-in `SendTo`-su ilə səsə göndərir. Canlının beyni `AIC_Swarmer`-dən törəməsə, bu hissə ona uyğunlaşdırılmalıdır.
+    - `BP_Nexorat`: `ShowStage` 5 kisənin materialını `StageMaterials`-dan qoyur: `M_AlienGlow` (sarı görünür), `M_AlienGlow_Normal` (narıncı), `M_AlienGlow_Hard` (qırmızı).
+
+    Claude PIE-də yoxladı:
+    - 43 atəşdə göstərici 34,4 oldu və NORMAL başladı. 5 adi addım 0,5 əlavə etdi. Oyunçunun beş səs tag-ı göstəricinin gözlədiyi adlarla eynidir.
+    - Səssizlikdə göstərici 10 s sonra saniyədə 1 azalmağa başladı: 72,5-dən HARD → NORMAL → EASY.
+    - 30 həddi işlədi: xəritədə 20 Swarmer olanda Nexorat yalnız 10 atdı, ikinci 10 kisədə qaldı.
+    - Kənardan çağırış müvəqqəti canlı (`BP_Swarmer`) ilə yoxlandı, sonra silindi: NORMAL-da 10 Swarmer və kənardan 3, HARD-da ardıcıl dövrlərdə 10 Swarmer və kənardan 2.
+    - Oyunçu 8 fərqli yerdə ikən hərəsində 12 dəfə nöqtə seçildi: hamısı gizli idi, ən yaxını 19 m.
+    - Nexorat öləndən sonra 40 s ərzində atəş səsi yeni dalğa gətirmədi. Atılmamış 10 Swarmer ləğv olundu, xəritədəki 10-u qaldı.
+    - İlk rənglərdə NORMAL EASY-dən seçilmirdi. Üç mərhələ yan-yana qoyulub baxıldı və rənglər dəyişdirildi.
+    - Hər iki Blueprint xətasız yığılır, qeydlər yerindədir: `AIC_Nexorat`-da 46, `BP_Nexorat`-da 7.
+
+    Sahib göstəricini və rəngləri təsdiqlədi. Claude-un əlavələrini də (30 həddi, kisələr dolarkən artan göstərici) qəbul etdi.
+- [ ] Nexorat sağ olduqca dalğalar davam edir, ölən kimi dayanır (D-20, D-43).
+  - Gedişat (2026-12-27): qayda qurulub və müvəqqəti canlı ilə yoxlanıb. Normal canlı və mini-boss hazır olanda onlarla da yoxlanacaq.
 
 **Hazırdır, əgər:** atəş açanda raid hiss olunacaq dərəcədə təhlükəli olur, Nexorat-ı tapıb öldürəndə isə sakitləşir.
 

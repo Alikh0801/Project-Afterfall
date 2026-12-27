@@ -1,7 +1,7 @@
 # Project: Afterfall — Game Design Document v0.3
 
 **Mərhələ:** Pre-production
-**Son yenilənmə:** 2026-12-24
+**Son yenilənmə:** 2026-12-27
 **Mənbə:** ChatGPT ilə aparılmış dizayn sessiyası (dekabr 2026), bu repoya köçürülüb və təmizlənib.
 
 > **İşarələr**
@@ -218,12 +218,12 @@ Nəticə: işarələmə raiddən əvvəl edildiyi üçün raid zamanı tapılan 
 
 **Sahibin konsepti (2026-12-20):** təxminən 2,2 m boyunda yaratıq. Radara bənzəyən eşitmə orqanları var, kisələrində 20 Swarmer daşıyır, divarlarda və tavanda gəzə bilir, adaptiv texnologiyası var. Boy, radar qulaqlar və 20 Swarmer Modul 3-ün Nexorat tapşırığında quruldu **[Təsdiq] (D-41)**. Divarda və tavanda gəzmək sonraya saxlanıldı (D-41, bax: [OPEN_QUESTIONS.md → D](OPEN_QUESTIONS.md#d-park-edilmiş-ideyalar)). Adaptiv texnologiya **[Təklif]** olaraq qalır.
 
-**UE5 sandbox-da davranış [Təsdiq] (D-41):** qayda sahibindir. Nexorat səs eşidəndə səs gələn tərəfə gedir. Səsə kifayət qədər yaxınlaşanda kisələrindən 10 Swarmer-i hədəfin yaxınlığına atır, 5 saniyə sonra qalan 10-u da atır. Sonra kisələr 20 saniyəyə dolur və bu vaxt Nexorat səslərə fikir vermir. Kisələr dolandan sonra yalnız **yeni** səs eşidəndə yenidən atır: səssiz qalan oyunçunun üstünə yeni sürü gəlmir (pillar 2). Canı ortadır, nə az, nə çox.
+**UE5 sandbox-da davranış [Təsdiq] (D-41, D-43):** qayda sahibindir. Nexorat səs eşidəndə səs gələn tərəfə gedir. Səsə kifayət qədər yaxınlaşanda kisələrindən 10 Swarmer-i hədəfin yaxınlığına atır, 5 saniyə sonra qalan 10-u da atır. NORMAL və HARD mərhələsində ikinci 10-un yerinə məhəllənin kənarından güclü canlılar çağırır (D-43, §8.3). Sonra kisələr 20 saniyəyə dolur. Bu vaxt Nexorat səsə getmir və atmır, amma eşitdiyi səslər təhlükə göstəricisini artırır (D-43, §8.5). Kisələr dolandan sonra yalnız **yeni** səs eşidəndə yenidən atır: səssiz qalan oyunçunun üstünə yeni sürü gəlmir (pillar 2). Canı ortadır, nə az, nə çox.
 - **Qaçır:** oyunçu 10 m-ə yaxınlaşanda və Nexorat onu görəndə qaçır. Oyunçu 14 m-dən uzaqlaşanda sakitləşir.
 - **Küncə sıxılanda vurur:** qaçmağa yer qalmayanda və ya oyunçu lap yaxına gələndə özü hücum edir.
 - **Atəşdən gizlənir** (sahibin Play-dən sonrakı istəyi): güllə ona dəyəndə (məsafədən asılı olmayaraq) və ya dəyməsə də yaxınından keçəndə, atəş açanın görmədiyi yerə qaçır: divar və ya bina arxasına, açıq binanın içinə. Son güllədən 8 saniyə gizli qalır, görünsə yerini dəyişir. Kisələri doludursa və atəş yaxındırsa, qaçarkən Swarmer-ləri səsə atır. Uzaqdan atəşlə onu öldürmək çətindir: ona yaxınlaşmaq, yəni risk etmək lazımdır (pillar 1).
 - **Yeri:** xəritədə 1 Nexorat var, anbar ilə Laboratoriya arasındakı dar keçidin küçəyə açılan ağzında. Ən qiymətli loot-a gedən daha çox risk edir (pillar 1).
-- **Görünüş (müvəqqəti):** sadə formalardan yığılmış təxminən 2,2 m-lik yaratıq, iki radar qulaq, arxasında 5 narıncı kisə, animasiyasız. Kisələrin parıltısı içindəki Swarmer sayını göstərir: hər kisə 4 Swarmer-dir. Öləndə yan üstə yıxılır və yerdə qalır. Əsl model Modul 5-də gələcək.
+- **Görünüş (müvəqqəti):** sadə formalardan yığılmış təxminən 2,2 m-lik yaratıq, iki radar qulaq, arxasında 5 parlayan kisə, animasiyasız. Kisələrin parıltısı içindəki Swarmer sayını göstərir: hər kisə 4 Swarmer-dir. Rəngi isə təhlükənin mərhələsini göstərir: EASY sarı, NORMAL narıncı, HARD qırmızı (D-43). Öləndə yan üstə yıxılır və yerdə qalır. Əsl model Modul 5-də gələcək.
 
 **[Balans]:** can 150 (8 güllə); səsi Swarmer-dən 1,25 dəfə uzaqdan eşidir (atəşi 25 m-dən); səsə 16 m qalanda atır, Swarmer-lər hədəfin ətrafında 4,5 m-ə səpələnir; qaçma 10 m, sakitləşmə 14 m; küncə sıxılanda və ya 3 m-dən yaxında hər 1,2 s-dən bir 25 zərər; dəyməyən güllə 3 m-dən yaxın keçəndə də gizlənir, gizlənmə 8 s; sürət gəzəndə 1,8, səsə gedəndə 4, qaçanda 5,2 m/s. Rəqəmlər UE5 sandbox-dandır və dalğalar qurulanda yoxlanıb dəyişəcək.
 
@@ -239,6 +239,20 @@ Nəticə: işarələmə raiddən əvvəl edildiyi üçün raid zamanı tapılan 
 
 **Swarmer [Təsdiq] (D-40, D-42):** EASY-nin kiçik həşəratları Swarmer adlanır və onları Nexorat buraxır (§8.2). Səssiz raid təhlükəsizdir, səs-küy isə sürü gətirir (pillar 2). Nexorat-ın atdığı Swarmer yerə düşən kimi səs gələn yerə qaçır (D-41). Swarmer görür və eşidir. Səs eşidəndə səs gələn yerə baxmağa gedir. Oyunçunu görəndə qovur və bir dəfə görəndən sonra onu buraxmır: məsafə və divar onu dayandırmır, yalnız oyunçu öləndə və ya raid bitəndə dayanır (D-42, sahibin Play-dən sonrakı istəyi). Səsi yoxlamağa gedib heç kimi tapmayanda 2–4 saniyə axtarır, sonra sakitləşir və yavaş-yavaş gəzir (pillar 3). Divarlar görünüşü kəsir və səsi zəiflədir: divar arxasından gələn səsi Swarmer yalnız səs radiusunun 60%-indən yaxında eşidir. Təkdə zəifdir, bir güllə onu öldürür və vurduğu zərər azdır, amma sürü ilə təhlükəlidir. Yerişlə ondan uzaqlaşmaq olmur, qaçışla (Shift) olur, amma ondan qurtulmaq olmur: dayananda yenə çatır. Qurtulmağın yolu onu öldürmək və ya çıxışa çatmaqdır (pillar 1). **[Balans]:** görmə 8,6 m (əyiləndə 5,6 m); sürət 6,2 m/s (gəzəndə 2,5, səsə gedəndə 5); hücum məsafəsi 1,1 m; zərər hər ~0,6 s-dən bir 4; can 10. Rəqəmlər UE5 sandbox-dandır və dalğalar qurulanda yoxlanıb dəyişəcək.
 
+**UE5 sandbox-da dalğalar [Təsdiq] (D-43):** Nexorat-ın hər dövrü iki hissədən ibarətdir. Birinci hissə həmişə kisələrdən çıxan 10 Swarmer-dir. 5 saniyə sonra gələn ikinci hissə mərhələdən asılıdır:
+
+| Mərhələ | Birinci hissə | İkinci hissə |
+|---|---|---|
+| EASY | 10 Swarmer | 10 Swarmer |
+| NORMAL | 10 Swarmer | 3 normal canlı |
+| HARD | 10 Swarmer | 2 mini-boss |
+
+- **Haradan gəlirlər:** normal canlılar və mini-boss-lar kisələrə sığmır, Nexorat onları çağırır. Onlar məhəllənin kənarındakı oyunçunun görmədiyi nöqtələrdən çıxıb səs gələn yerə qaçır. Çatana qədər oyunçunun bir neçə saniyəsi var: qaçmaq, gizlənmək və ya mövqe tutmaq (pillar 1).
+- **Buraxmırlar:** Swarmer kimi (D-42), gördükləri oyunçunu ölənə və ya raid bitənə qədər qovurlar.
+- **Hələ yoxdur:** normal canlının və mini-boss-un necə olacağını sahib seçəcək (Q-15). O vaxta qədər NORMAL və HARD-da da ikinci hissə 10 Swarmer-dir.
+
+**[Balans]:** canlıların sayı, 9 kənar nöqtə və onların oyunçudan ən azı 18 m uzaq olması.
+
 ### 8.4 Davamlılıq qaydaları **[Təsdiq]**
 - Nexorat **sağ olduğu müddətdə** dəstək dalğaları gəlməyə davam edir.
 - HARD-da 2 mini-boss öldürülsə belə, təhlükə bitmir: Nexorat sağdırsa, yeni dalğalar gəlir.
@@ -246,7 +260,9 @@ Nəticə: işarələmə raiddən əvvəl edildiyi üçün raid zamanı tapılan 
 
 Oyunçunun seçimi: gələn dalğalarla vuruşmaq, yoxsa risk edib Nexorat-ı axtarmaq.
 
-**UE5 sandbox-da [Təsdiq] (D-41):** Nexorat sağ olduqca hər yeni səsə yeni sürü atır, amma səssiz qalan oyunçunun üstünə yeni sürü göndərmir. EASY → NORMAL → HARD dalğaları növbəti tapşırıqda bu qaydanın üstünə qurulacaq.
+**UE5 sandbox-da [Təsdiq] (D-41):** Nexorat sağ olduqca hər yeni səsə yeni sürü atır, amma səssiz qalan oyunçunun üstünə yeni sürü göndərmir. EASY → NORMAL → HARD dalğaları bu qaydanın üstündə qurulub (D-43, §8.3).
+
+**Nexorat öləndə [Təsdiq] (D-43):** yeni dalğa gəlmir, hələ atılmamış Swarmer-lər də gəlmir. Artıq xəritədə olan düşmənlər isə qalıb döyüşür: Nexorat-ı öldürmək axını kəsir, son döyüşü oyunçu özü bitirir.
 
 ### 8.5 Təhlükə göstəricisi **[Təklif] [Balans]**
 Mərhələ bir dəfə səs eşidiləndə dəyişmir. Davamlı səs-küy və aktiv təhlükə müddəti göstəricini artırır.
@@ -257,9 +273,11 @@ Mərhələ bir dəfə səs eşidiləndə dəyişmir. Davamlı səs-küy və akti
 | NORMAL | 34–66% |
 | HARD | 67–100% |
 
-**Texniki balans [Təklif]:** dəstək davam etsə də, düşmənlər eyni anda limitsiz yığılmır. Onlar dalğalarla gəlir və hər dalğanın sayı və intervalı balanslaşdırılır. UE5 sandbox-da Swarmer-lərin ümumi sayına hələ hədd yoxdur (D-41): bunu təhlükə göstəricisi və dalğalar tapşırığı həll edəcək.
+**Texniki balans [Təklif]:** dəstək davam etsə də, düşmənlər eyni anda limitsiz yığılmır. Onlar dalğalarla gəlir və hər dalğanın sayı və intervalı balanslaşdırılır. UE5 sandbox-da xəritədə eyni anda ən çox 30 Swarmer olur **[Təsdiq] (D-43)**: yer yoxdursa, Nexorat 10-dan az atır və ya heç atmır. Kənardan gələn güclü canlılar üçün hədd hələ açıqdır (Q-05).
 
-**Səs kəsiləndə [Təsdiq] (D-41, D-28-i əvəz edir):** sakitlik artıq gəlmiş sürünü geri qaytarmır: Swarmer gördüyü oyunçunu buraxmır (D-42). Amma Nexorat kisələri dolandan sonra yalnız yeni səs eşidəndə yenidən Swarmer atır: səssiz qalan oyunçunun üstünə yeni sürü gəlmir (pillar 2). Əvvəlki qayda (D-28, 2D prototip): Nexorat sağ olduqca həyəcanda qalırdı və səs olmasa da dalğa çağırırdı. Sahib Nexorat tapşırığında bunu dəyişdi. Göstəricinin özü səs kəsiləndə azalırmı, təhlükə göstəricisi tapşırığında qərarlaşacaq (Q-06).
+**UE5 sandbox-da göstərici [Təsdiq] (D-43):** göstərici 0-dan 100-ə qədərdir və oyunçuya göstərilmir: ekranda nə yazı, nə zolaq var. Mərhələni yalnız Nexorat-ın kisələrinin rəngi (EASY sarı, NORMAL narıncı, HARD qırmızı) və gələn düşmənlər bildirir (pillar 3). Göstəricini Nexorat-ın eşitdiyi hər səs artırır, kisələr dolarkən də. Prototipdən fərqli olaraq vaxt keçdikcə öz-özünə artmır. **[Balans]:** atəş 0,8; qaçış addımı 0,3; axtarış səsi 0,3; adi addım 0,1; əyilmiş addım 0,02. NORMAL 34-dən, HARD 67-dən başlayır: bu, 43 və 84 atəşdir, yəni fasiləsiz atəşlə təxminən 12 və 23 saniyə.
+
+**Səs kəsiləndə [Təsdiq] (D-41 və D-43, D-28-i əvəz edir):** Nexorat 10 saniyə heç nə eşitməyəndə göstərici saniyədə 1 azalmağa başlayır və HARD-dan EASY-yə qədər qayıda bilir (D-43). Sakitlik artıq gəlmiş sürünü geri qaytarmır: Swarmer gördüyü oyunçunu buraxmır (D-42). Amma Nexorat kisələri dolandan sonra yalnız yeni səs eşidəndə yenidən Swarmer atır: səssiz qalan oyunçunun üstünə yeni sürü gəlmir (pillar 2). Əvvəlki qayda (D-28, 2D prototip): Nexorat sağ olduqca həyəcanda qalırdı və səs olmasa da dalğa çağırırdı. Sahib Nexorat və təhlükə göstəricisi tapşırıqlarında bunu dəyişdi.
 
 **Göstərici daha gec dolur [Təsdiq] (D-27):** səs-küydən qaçmaq lazımdır, amma onsuz keçinmək olmur. Ona görə göstərici v0.1-dəkindən yavaş dolur.
 
@@ -303,7 +321,7 @@ Raid instansiyalarının öz hadisələri ola bilər; böyük region dəyişikli
 | Brutes | Ağır, güclü, öldürmək çətin |
 | Guardians | Yuvaları və xüsusi əraziləri qoruyur |
 | Queens | Xüsusi missiyaların əsas düşmənləri |
-| **Nexorat** (əvvəl: Caller, çağırışçı) | Səsə reaksiya verir və dəstək çağırır: Swarmer-ləri öz kisələrindən buraxır. Özü qaçır, atəşdən gizlənir, küncə sıxılanda vurur — **[Təsdiq]**, §8.2 (D-40, D-41) |
+| **Nexorat** (əvvəl: Caller, çağırışçı) | Səsə reaksiya verir və dəstək çağırır: Swarmer-ləri öz kisələrindən buraxır. NORMAL və HARD-da məhəllənin kənarından güclü canlılar çağırır. Özü qaçır, atəşdən gizlənir, küncə sıxılanda vurur — **[Təsdiq]**, §8.2, §8.3 (D-40, D-41, D-43) |
 | **Swarmer** | Kiçik, sürətli, zəif həşərat; onu Nexorat buraxır, gördüyü oyunçunu buraxmır, sürü ilə təhlükəlidir — **[Təsdiq]**, §8.3 (D-40, D-42) |
 | **Üsyançılar** | Gizlicə insanlara kömək edir — **[Təsdiq]**, §7.2 |
 
@@ -459,7 +477,9 @@ Prototip əsas dövrün yuxarıdan görünüşdə işlədiyini göstərdi. Növb
 
 **Swarmer, can və ölüm [Təsdiq] (D-40):** Modul 3-ün ikinci tapşırığı. Swarmer-in davranışı və rəqəmləri §8.3-də, oyunçunun canı və ölümü §7.1-dədir. Swarmer-ləri Nexorat buraxır. Nexorat qurulana qədər xəritədə yoxlamaq üçün 4 müvəqqəti Swarmer var idi, Nexorat tapşırığında silindilər (D-41). Swarmer-in müvəqqəti görünüşü sahibin konseptindəki kimidir: sadə formalardan yığılmış alçaq həşərat, təxminən 50 sm uzunluğunda və 25 sm hündürlüyündə, tünd gövdəli, narıncı parlayan gözlü. Animasiyası yoxdur, sürüşərək hərəkət edir. Əsl model Modul 5-də gəlir. Dişləyəndə Swarmer qısa irəli atılır, öləndə arxası üstə çevrilir və 4 saniyə sonra yox olur (Claude-un əlavəsi, sahib qəbul etdi).
 
-**Nexorat [Təsdiq] (D-41, D-42):** Modul 3-ün üçüncü tapşırığı. Nexorat-ın davranışı, görünüşü və rəqəmləri §8.2-də, Swarmer-in dəyişən hissəsi (D-42) §8.3-dədir. Xəritədə 1 Nexorat var, anbar ilə Laboratoriya arasındakı dar keçidin ağzında, və bütün Swarmer-lər ondan gəlir. Səs salan oyunçunun üstünə 10 + 10 Swarmer gəlir, səssiz qalan isə yeni sürü görmür (pillar 2). Swarmer-lər gördüyü oyunçunu buraxmır, ona görə səs-küyün qiyməti çıxışa qədər ödənir. Nexorat-ı öldürmək üçün ona yaxınlaşmaq lazımdır: o qaçır, atəşdən gizlənir və küncə sıxılanda vurur (pillar 1). Təhlükə göstəricisi və EASY / NORMAL / HARD dalğaları növbəti tapşırıqdır.
+**Nexorat [Təsdiq] (D-41, D-42):** Modul 3-ün üçüncü tapşırığı. Nexorat-ın davranışı, görünüşü və rəqəmləri §8.2-də, Swarmer-in dəyişən hissəsi (D-42) §8.3-dədir. Xəritədə 1 Nexorat var, anbar ilə Laboratoriya arasındakı dar keçidin ağzında, və bütün Swarmer-lər ondan gəlir. Səs salan oyunçunun üstünə 10 + 10 Swarmer gəlir, səssiz qalan isə yeni sürü görmür (pillar 2). Swarmer-lər gördüyü oyunçunu buraxmır, ona görə səs-küyün qiyməti çıxışa qədər ödənir. Nexorat-ı öldürmək üçün ona yaxınlaşmaq lazımdır: o qaçır, atəşdən gizlənir və küncə sıxılanda vurur (pillar 1).
+
+**Təhlükə göstəricisi və dalğalar [Təsdiq] (D-43):** Modul 3-ün dördüncü tapşırığı, qaydaları §8.3–§8.5-dədir. Səs-küy gizli göstəricini qaldırır, səssizlik onu endirir, mərhələ isə yalnız Nexorat-ın kisələrinin rəngindən və gələn düşmənlərdən bilinir (pillar 2 və 3). Göstərici, azalma, rənglər, kənar nöqtələr və çağırış qurulub. Normal canlı və mini-boss hələ qurulmayıb: onları sahib seçəcək (Q-15).
 
 **Greybox loot nöqtələri [Təsdiq] (D-32, D-33):** 10 nöqtə, 3 səviyyə. Dəyər başlanğıcdan Laboratoriyaya doğru artır. 9 nöqtə binaların içindədir: ön qapıya yaxın olanlar daha ucuz, arxa və yan qapılara yaxın olanlar daha qiymətlidir. Bir nöqtə qəsdən küçənin ortasında açıqdadır. Ən qiymətli iki nöqtə Laboratoriyanın içindədir: biri dar keçid qapısına, biri Kanalizasiyaya baxan arxa qapıya yaxındır (pillar 1). Yerlərin cədvəli [UE5_LEARNING_PLAN.md](UE5_LEARNING_PLAN.md)-də, Modul 1-dədir. **[Balans]:** nöqtələrin sayı, səviyyələri və yerləri Play ilə yoxlanıb dəyişəcək.
 
@@ -483,3 +503,4 @@ Prototip əsas dövrün yuxarıdan görünüşdə işlədiyini göstərdi. Növb
 | v0.3.8 | Greybox məhəllə planı (D-30) |
 | v0.3.9 | Editorda texniki işi Claude MCP plugin-i ilə görür (D-31) |
 | v0.3.10 | Nexorat UE5 sandbox-da qurulub (D-41): kisələr dolandan sonra yalnız yeni səsdə atır, D-28-i əvəz edir; Swarmer gördüyü oyunçunu buraxmır (D-42) |
+| v0.3.11 | Təhlükə göstəricisi və dalğalar UE5 sandbox-da (D-43): səssizlikdə azalır, ekranda görünmür, güclü canlılar kənardan gəlir; Q-06 bağlandı, normal canlı və mini-boss seçimi açıqdır (Q-15) |
