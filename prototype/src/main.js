@@ -357,9 +357,14 @@
       renderer.cam.init = false;
       return app.game.snapshot();
     },
+    // where a ground point is on the 1280x720 view (v0.3: the view is angled)
+    screenOf(wx, wy) {
+      return renderer.worldToScreen(wx, wy, 0);
+    },
     setMouse(wx, wy) {
-      mouse.x = wx - renderer.cam.x;
-      mouse.y = wy - renderer.cam.y;
+      const m = renderer.worldToScreen(wx, wy);
+      mouse.x = m.x;
+      mouse.y = m.y;
     },
     testMode,
   };

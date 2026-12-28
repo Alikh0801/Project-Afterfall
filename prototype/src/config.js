@@ -6,7 +6,15 @@ AF.CONFIG = {
   tick: 1 / 60,
   raidSeconds: 480,
   world: { w: 4200, h: 3000, cell: 32 }, // v0.2: 3000 x 2200 -> 4200 x 3000
-  view: { w: 1280, h: 720, vision: 430, hearing: 1500 },
+  view: {
+    w: 1280, h: 720, vision: 430, hearing: 1500,
+    // v0.3 (D-45): angled camera, drawing only; the simulation is still flat. [Balans]
+    tilt: 0.75, // how much the ground is squashed on screen: 1 = straight down, smaller = flatter angle
+    wallH: 46, // wall height on screen, px
+    cutH: 9, // walls of the building you are in are cut down to this, so you can see inside
+    aimZ: 20, // the mouse aims at this height above the ground (chest height), px
+    heights: { car: 22, crate: 18, barricade: 14, loot: 8, swarmling: 4, stalker: 7, brute: 12, caller: 16 },
+  },
 
   player: {
     radius: 12,

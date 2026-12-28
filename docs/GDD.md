@@ -402,7 +402,7 @@ Common → Uncommon → Rare → Biological → Legendary (unikal artefaktlar).
 
 **Mühərrik [Təsdiq] (D-26):** Unreal Engine 5 — realistik 3D, üstdən bucaqlı kamera (D-44), böyük mühitlər və daxili multiplayer imkanları. Prototipin bir hissəsi Blueprints ilə qurula bilər. Səs mexanikası üçün daxili AI Perception (Hearing) sistemi var. Öyrənmə yolu: [UE5_LEARNING_PLAN.md](UE5_LEARNING_PLAN.md).
 
-**UE5-ə keçid [Təsdiq] (D-29):** 2D prototip v0.2.1-də dayandırılıb. Sahib öyrənmə planına Modul 0-dan başlayır, ayrıca sandbox layihəsində. Əsl layihə Modul 7-dən sonra `unreal/` qovluğunda yaradılır.
+**UE5-ə keçid [Təsdiq] (D-29):** 2D prototip v0.2.1-də dayandırılmışdı; v0.3-də üstdən bucaqlı görünüşü sınamaq üçün yenidən açılıb (D-45). Sahib öyrənmə planına Modul 0-dan başlayır, ayrıca sandbox layihəsində. Əsl layihə Modul 7-dən sonra `unreal/` qovluğunda yaradılır.
 
 **İş bölgüsü [Təsdiq] (D-31):** editorda texniki işi Claude MCP plugin-i ilə görür, sahib Play ilə yoxlayır və qərar verir.
 
@@ -441,7 +441,7 @@ Common → Uncommon → Rare → Biological → Legendary (unikal artefaktlar).
 
 Prototip bu suallara cavab verməlidir: üstdən görünüşdə 3D döyüş əyləncəlidirmi? Multiplayer stabil işləyirmi? Loot və extraction maraqlıdırmı? Baza motivasiya verirmi? Yadplanetlilər real təhlükə hissi yaradırmı?
 
-### 2D brauzer prototipi (v0.2.1-də tamamlandı) **[Təsdiq]** (D-23, D-29)
+### 2D brauzer prototipi (v0.2.1-də tamamlandı, v0.3-də görünüş sınağı) **[Təsdiq]** (D-23, D-29, D-45)
 Yuxarıda göstərilən UE5 miqyası oyun hazırlamaqda təcrübəsi olmayan biri üçün hələ də böyükdür (bax: [OPEN_QUESTIONS.md → Risklər](OPEN_QUESTIONS.md#c-risklər)). Ona görə UE5-dən əvvəl `prototype/` qovluğunda yuxarıdan görünüşlü 2D brauzer prototipi qurulur. Onun yeganə vəzifəsi bunu sübut etməkdir: səs → Nexorat → dalğa sistemi raidi gərginləşdirir və atışmanı riskli qərara çevirir. Tapşırıqlar [GAME_BRIEF.md](../GAME_BRIEF.md)-dədir. UE5 vertical slice bu sınaqdan sonra gəlir.
 
 **v0.2 əlavələri [Təsdiq] (D-27):** sahib v0.1-i oynadıqdan sonra seçib.
@@ -455,6 +455,8 @@ Yuxarıda göstərilən UE5 miqyası oyun hazırlamaqda təcrübəsi olmayan bir
 **Prototip rəqəmləri [Balans]:** xəritə 3000×2200 → 4200×3000 px, 7 → 14 bina, 3 Nexorat, yeni Laboratoriya binasında ən qiymətli (3-cü səviyyə) qutular. Raid müddəti 8 dəqiqə qalır.
 
 **v0.2.1 — playtest düzəlişləri [Balans]:** sahibin rəyi: Nexorat dalğanı görməmiş ölürdü, raid səssiz idi. Nexorat eşidən və ya vurulan kimi ilk dalğanı dərhal çağırır, sağlamlığı artıb və yanında mühafizə gəzir (Q-07 sınağı). Xəritədə gəzən yadplanetlilər və 3 rəqib squad var. Squad-lar bir-biri ilə də vuruşa bilir. **[Təklif]:** təhlükə göstəricisi yalnız oyunçu ilə bağlı Nexorat-ı göstərir (səni eşidən və ya dalğaları sənə yaxın toplaşan), çünki rəqiblərin oyatdığı uzaq Nexorat-lar göstəricini oyunçunun səsindən asılı olmadan doldururdu (pillar 2).
+
+**v0.3 — üstdən bucaqlı görünüş [Təsdiq] (D-45):** sahib UE5-də davam etməzdən əvvəl D-44 görünüşünü prototipdə görmək istədi. Kamera bucaq altında baxır, divarlar, maşınlar, qutular və canlılar yerdən qalxır, personaj ayaq üstə duran fiqurdur. Simulyasiya dəyişmir: eyni marşrut v0.2.1 ilə tam eyni nəticə verir. Görünüşün özü sınaqdır: sahib oynayandan sonra saxla, ləğv et və ya park et deyəcək. **[Təklif]:** içində olduğun binanın divarları alçalır ki, içəri görünsün; səni örtən divar və maneə yarışəffaf olur; siçan yerdən yox, sinə hündürlüyündən nişan alır ki, kursor canlının üstünə qoyulanda ona dəysin. **[Balans]:** bucaq (yer şaquli istiqamətdə 0,75 dəfə sıxılır), divar hündürlüyü 46 px, maşın 22, qutu 18, barrikada 14 px (`prototype/src/config.js` → `view`).
 
 ### Növbəti build — UE5 sandbox, öyrənmə planı Modul 1–3 **[Təsdiq]** (D-29)
 Prototip əsas dövrün yuxarıdan görünüşdə işlədiyini göstərdi. Növbəti build eyni dövrü 3D-də, üstdən bucaqlı kamera ilə (D-44) yoxlayır: Dead City məhəlləsinin greybox-u, loot, 2 çıxış, raid taymeri, səs hadisələri, Nexorat, təhlükə göstəricisi və EASY / NORMAL / HARD dalğaları. Tapşırıqlar [UE5_LEARNING_PLAN.md](UE5_LEARNING_PLAN.md)-dədir. Sığorta və baza Modul 4-də, multiplayer Modul 7-də gəlir. Prototipdəki **[Təklif]** və **[Balans]** bəndləri UE5-də yenidən sınanır, rəqəmlər üçün başlanğıc `prototype/src/config.js`-dir.
@@ -507,3 +509,4 @@ Prototip əsas dövrün yuxarıdan görünüşdə işlədiyini göstərdi. Növb
 | v0.3.10 | Nexorat UE5 sandbox-da qurulub (D-41): kisələr dolandan sonra yalnız yeni səsdə atır, D-28-i əvəz edir; Swarmer gördüyü oyunçunu buraxmır (D-42) |
 | v0.3.11 | Təhlükə göstəricisi və dalğalar UE5 sandbox-da (D-43): səssizlikdə azalır, ekranda görünmür, güclü canlılar kənardan gəlir; Q-06 bağlandı, normal canlı və mini-boss seçimi açıqdır (Q-15) |
 | v0.3.12 | Kamera üstdən, bucaq altında (D-44): third-person (D-04) və çiyin kamerası (D-36) əvəz edildi, oyun məntiqi dəyişmir |
+| v0.3.13 | Prototip v0.3 (D-45): üstdən bucaqlı görünüş və ayaq üstə personaj 2D prototipdə sınanır, simulyasiya dəyişmir |

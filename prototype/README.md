@@ -1,6 +1,6 @@
-# Səs prototipi v0.2.1 (2D brauzer)
+# Səs prototipi v0.3 (2D brauzer)
 
-**Status:** v0.2.1-də dayandırılıb (D-29). İş UE5-ə keçib; bu prototip davranış və rəqəmlər üçün istinad kimi qalır.
+**Status:** v0.2.1-də dayandırılmışdı (D-29). v0.3-də üstdən bucaqlı görünüşü (D-44) sınamaq üçün yenidən açılıb (D-45): yalnız görünüş dəyişib, simulyasiya və rəqəmlər v0.2.1 ilə eynidir. İş UE5-də davam edir; bu prototip davranış və rəqəmlər üçün istinad kimi qalır.
 
 Qərarlar: D-23, v0.2 əlavələri D-27. Yuxarıdan görünən 2D raid: ölü şəhərin bir hissəsi, loot, iki extraction nöqtəsi, üç çağırışçı (hər birinin mühafizəsi var), xəritədə gəzən yadplanetlilər və dalğalar, üç rəqib bot squad, sığorta və susdurucu. Qrafika oxunaqlılıq üçündür və UE5-ə keçmir.
 
@@ -30,6 +30,7 @@ Qərarlar: D-23, v0.2 əlavələri D-27. Yuxarıdan görünən 2D raid: ölü ş
 
 ## Ekranda nə var
 
+- **Bucaqlı kamera** (v0.3): kamera üstdən, bir az bucaq altında baxır. Divarlar, maşınlar, qutular və canlılar yerdən qalxır. İçində olduğun binanın divarları alçalır ki, içəri görünsün. Səni örtən divar və ya maneə yarışəffaf olur. Personaj ayaq üstə duran fiqurdur: üzü nişan tərəfə dönür, arxası dönəndə çantası görünür. Siçan sinə hündürlüyündən nişan alır: kursoru canlının gövdəsinə qoy.
 - **Qaranlıq və görmə xətti:** yalnız divarların arxasında olmayan yerləri görürsən.
 - **Səs halqaları** qaranlığın üstündə çəkilir: səsi "görürsən". Açıq rəngli halqa sənin səsindir, qırmızı rəqiblərin, böyük bənövşəyi halqa çağırışçının dalğa çağırışıdır.
 - **Təhlükə göstəricisi** (yuxarıda ortada): ən yüksək həyəcanda olan çağırışçının mərhələsi (EASY / NORMAL / HARD), növbəti dalğaya qalan vaxt.
@@ -104,7 +105,7 @@ Simulyasiya deterministdir: eyni seed və eyni girişlər eyni raidi verir. Səs
 
 ## Avtomatik yoxlama
 
-`index.html?test=1` açılanda oyun real vaxtda işləmir, `AF.test` ilə idarə olunur (`start`, `step`, `run`, `walkTo`, `lootNearest`, `ffToEnd`, `snapshot`, `results`). v0.1 üçün Playwright ilə yoxlanılan marşrutlar:
+`index.html?test=1` açılanda oyun real vaxtda işləmir, `AF.test` ilə idarə olunur (`start`, `step`, `run`, `walkTo`, `lootNearest`, `ffToEnd`, `snapshot`, `results`; v0.3-dən `screenOf`: yer nöqtəsinin ekrandakı yeri). v0.1 üçün Playwright ilə yoxlanılan marşrutlar:
 
 | Marşrut | Nəticə |
 |---|---|
@@ -128,6 +129,8 @@ Bu yoxlamalar sistemlərin işlədiyini göstərir, **əyləncəli olub-olmadı�
 
 | Versiya | Dəyişiklik | Səbəb və yoxlama |
 |---|---|---|
+| v0.3 | **Üstdən bucaqlı kamera:** yer şaquli istiqamətdə 0,75 dəfə sıxılır. Divarlar (46 px), maşınlar (22), qutular (18), barrikadalar (14) və loot qutuları yerdən qalxır, hamısı canlılarla birlikdə arxadan önə doğru çəkilir. Qaranlıq və görmə xətti yerə düşür, qalxan hər şey öz məsafəsinə və görünüb-görünməməsinə görə qaralır. İçində olduğun binanın divarları 9 px-ə qədər alçalır, səni örtən divar yarışəffaf olur. Siçan sinə hündürlüyündən (20 px) nişan alır | Sahibin istəyi (D-45): UE5-də davam etməzdən əvvəl D-44 görünüşünü görmək. Eyni marşrut (seed 7: Mağazaya get, 2 qutu, 3 san atəş, 20 san, sona qədər) v0.2.1 ilə tam eyni nəticə verdi: simulyasiya dəyişməyib. Bir kadrın çəkilməsi (GPU-suz test maşını, 1280×720): 3,8 → 5,6 ms, 42 yadplanetli olan səhnədə 5,7 ms. Brauzer xətası yoxdur |
+| v0.3 | **Ayaq üstə personaj:** oyunçu və rəqiblər üstdən bucaqla görünən fiqurlardır: kölgə, yeriyəndə hərəkət edən ayaqlar, gövdə, dəbilqə, çanta və silah. Üz nişan tərəfə (rəqiblərdə hərəkət tərəfə) dönür: önə baxanda vizor, arxaya baxanda çanta görünür. Yadplanetlilər yerdən bir az qalxıb, kölgələri yerdə qalır | Eyni istək. Fiqur dörd istiqamətdə və rəqiblər yaxından ekran görüntüsü ilə yoxlandı. Görünüşün özü sınaqdır: saxla, ləğv et və ya park et qərarı sahibindir |
 | v0.2.1 | **Çağırışçı daha çətin ölür:** eşidən və ya vurulan kimi ilk dalğanı dərhal çağırır (gecikmə 1,5 → 0 san), sağlamlığı 60 → 110, yanında mühafizə (1 stalker + 2 swarmling) gəzir | Sahibin playtest-i: "çağırışçını dalğanı görməmiş öldürə bilirəm". Sahibin ikinci playtest-i: "çağırışçı indi daha yaxşıdır". Marşrut: çağırışçıya gizlicə yaxınlaşıb vurmaq (3 çağırışçı × 3 seed × 4 silah variantı). Əvvəl: 36 cəhdin 34-də çağırışçı dalğa çağırmamış öldü, 0,25–1 saniyəyə. İndi: 36-nın 36-da əvvəlcə dalğa gəlir. Çağırışçını öldürmək: avtomatla ~2 san, tapança ilə ~6 san döyüş (mühafizə ilə birlikdə), tapança ilə 18 cəhdin 3-də çağırışçı qaçıb qurtardı, 36 cəhdin 5-də oyunçu öldü (əvvəl 0) |
 | v0.2.1 | **EASY daha tez başlayır:** ilk dalğa gecikməsiz çağırılır | Eyni istək. Çağırışçıdan ~420 px aralıda 4 atəş: ilk yadplanetlinin sənə çatması 3,8–7,7 → 2,3–6,4 san |
 | v0.2.1 | **Daha çox yadplanetli:** raidin əvvəlində 21 → 42. Xəritədə gəzən stalker dəstələri və çağırışçı mühafizəsi əlavə olundu. Eyni anda bir çağırışçının yaratıq limiti 26 → 18 | Sahibin playtest-i: "raid səssiz olur". 5 qutu + çıxış marşrutu: 6/6 çıxış hər iki versiyada, öldürülən yadplanetli orta hesabla 4,5 → 9. 12 qutu + aptek marşrutu: 8 raiddən 4-ündə çıxış hər iki versiyada, alınan zərər 86 → 119 |

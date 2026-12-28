@@ -4,6 +4,10 @@
   const U = AF.U;
   const C = AF.CONFIG;
   const VW = C.view.w, VH = C.view.h;
+  // v0.3 (D-45): angled camera. The ground is squashed by TILT (1 would be straight down) and walls,
+  // cover and people stand up from it, drawn back to front. The simulation is still flat 2D.
+  const TILT = C.view.tilt, VHW = VH / TILT; // VHW: how much world height the view shows
+  const WALL_H = C.view.wallH, CUT_H = C.view.cutH, AIM_Z = C.view.aimZ, HGT = C.view.heights;
   const FONT = '"Barlow Condensed", "Arial Narrow", sans-serif';
 
   const COL = {
@@ -12,8 +16,8 @@
     lane: 'rgba(214, 205, 170, 0.10)',
     floor: '#4a4236',
     floorLine: 'rgba(255,255,255,0.03)',
-    wall: '#8d8a7b',
-    wallTop: '#aeab9b',
+    wallTop: '#a3a091',
+    wallFace: '#6f6c60',
     car: '#5a5f58',
     carRoof: '#3e423d',
     crate: '#7d6341',
@@ -64,6 +68,25 @@
       canvas.height = Math.round(VH * k);
     }
     this.scale = () => scale;
+
+    // ---------- angled projection (v0.3) ----------
+    // A ground point (x, y) at height z is drawn at screen (x - OX, y * KY / scale - SOY - z).
+    // KY is the ground's vertical pixel scale, rounded so a 256-unit tile is a whole number of pixels.
+    let OX = 0, KY = TILT, SOYP = 0; // SOYP: the camera's top edge on the squashed ground, in pixels
+    const syOf = (y, z) => (y * KY - SOYP) / scale - (z || 0);
+    function groundT(ctx) {
+      ctx.setTransform(scale, 0, 0, KY, -OX * scale, -SOYP); // draw in world units on the ground
+    }
+    function screenT(ctx) {
+      ctx.setTransform(scale, 0, 0, scale, 0, 0); // draw in screen units
+    }
+    // text that stays upright: drawn on screen at a world point, z above the ground
+    function gText(ctx, s, x, y, z) {
+      ctx.save();
+      screenT(ctx);
+      ctx.fillText(s, x - OX, syOf(y, z));
+      ctx.restore();
+    }
 
     // ---------- textures (v0.2) ----------
     // Made once from a fixed seed, so the city looks the same every time and the game's own RNG is never touched.
@@ -262,51 +285,32 @@
       x.fillStyle = pattern(x, TEX.floor);
       for (const b of map.buildings) if (hit(b.floor, 0)) x.fillRect(b.floor.x, b.floor.y, b.floor.w, b.floor.h);
       for (const h of map.hives) if (hit({ x: h.x, y: h.y, w: 0, h: 0 }, 60)) drawHive(x, h);
-      // shadows of walls and cover (light from the top left)
+      // shadows of walls and cover (light from the top left). v0.3: walls and cover stand up and are
+      // drawn every frame in depth order; only their longer shadows stay on the ground tiles.
       x.fillStyle = 'rgba(0, 0, 0, 0.3)';
-      for (const b of map.buildings) for (const w of b.walls) if (hit(w, 10)) x.fillRect(w.x + 5, w.y + 7, w.w, w.h);
-      for (const o of map.obstacles) {
-        if (!hit(o, 10)) continue;
-        if (o.kind === 'car') {
-          roundRect(x, o.x + 5, o.y + 7, o.w, o.h, 9);
-          x.fill();
-        } else x.fillRect(o.x + 4, o.y + 6, o.w, o.h);
-      }
-      for (const o of map.obstacles) {
-        if (!hit(o, 4)) continue;
-        if (o.kind === 'car') drawCar(x, o);
-        else if (o.kind === 'crate') drawCrate(x, o);
-        else drawBarricade(x, o);
-      }
-      // walls: body, lit top edge, dark lower edge
-      const walls = [];
-      for (const b of map.buildings) for (const w of b.walls) if (hit(w, 2)) walls.push(w);
-      x.fillStyle = COL.wall;
-      for (const w of walls) x.fillRect(w.x, w.y, w.w, w.h);
-      x.fillStyle = 'rgba(0,0,0,0.28)';
-      for (const w of walls) {
-        x.fillRect(w.x, w.y + w.h - 3, w.w, 3);
-        x.fillRect(w.x + w.w - 2, w.y, 2, w.h);
-      }
-      x.fillStyle = COL.wallTop;
-      for (const w of walls) x.fillRect(w.x + 2, w.y + 2, w.w - 4, Math.min(3, w.h - 4));
+      x.beginPath();
+      for (const b of map.buildings)
+        for (const w of b.walls) if (hit(w, 22)) for (let i = 1; i <= 3; i++) x.rect(w.x + 5 * i, w.y + 6 * i, w.w, w.h);
+      for (const o of map.obstacles) if (hit(o, 16)) for (let i = 1; i <= 2; i++) x.rect(o.x + 4 * i, o.y + 5 * i, o.w, o.h);
+      x.fill();
       x.fillStyle = '#121310';
       for (let i = 0; i < 4; i++) if (hit(map.solids[i], 0)) x.fillRect(map.solids[i].x, map.solids[i].y, map.solids[i].w, map.solids[i].h);
     }
     function buildTile(map, tx, ty) {
-      const px = Math.round(TILE * scale);
+      const px = Math.round(TILE * scale), ph = Math.round(TILE * KY);
       const c = document.createElement('canvas');
-      c.width = c.height = px;
+      c.width = px;
+      c.height = ph;
       const x = c.getContext('2d');
       const k = px / TILE;
-      x.setTransform(k, 0, 0, k, -tx * TILE * k, -ty * TILE * k);
+      x.setTransform(k, 0, 0, ph / TILE, -tx * TILE * k, -ty * ph);
       paintStatic(x, map, { x: tx * TILE, y: ty * TILE, w: TILE, h: TILE });
       const t = { c, used: tileClock };
       tiles.set(tx + ',' + ty, t);
       return t;
     }
     function drawTiles(ctx, map, ox, oy) {
-      const key = map.w + 'x' + map.h + ':' + map.solids.length + '@' + scale;
+      const key = map.w + 'x' + map.h + ':' + map.solids.length + '@' + scale + '/' + KY;
       if (key !== tilesKey) {
         tiles.clear();
         tilesKey = key;
@@ -314,16 +318,16 @@
       tileClock++;
       const nx = Math.ceil(map.w / TILE), ny = Math.ceil(map.h / TILE);
       const x0 = Math.max(0, Math.floor(ox / TILE)), x1 = Math.min(nx - 1, Math.floor((ox + VW) / TILE));
-      const y0 = Math.max(0, Math.floor(oy / TILE)), y1 = Math.min(ny - 1, Math.floor((oy + VH) / TILE));
+      const y0 = Math.max(0, Math.floor(oy / TILE)), y1 = Math.min(ny - 1, Math.floor((oy + VHW) / TILE));
       // copied pixel for pixel (no resampling): the fast path
-      const tp = Math.round(TILE * scale), sx = Math.round(ox * scale), sy = Math.round(oy * scale);
+      const tp = Math.round(TILE * scale), th = Math.round(TILE * KY), sx = Math.round(ox * scale), sy = SOYP;
       ctx.save();
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       for (let ty = y0; ty <= y1; ty++)
         for (let tx = x0; tx <= x1; tx++) {
           const t = tiles.get(tx + ',' + ty) || buildTile(map, tx, ty);
           t.used = tileClock;
-          ctx.drawImage(t.c, tx * tp - sx, ty * tp - sy);
+          ctx.drawImage(t.c, tx * tp - sx, ty * th - sy);
         }
       ctx.restore();
       // get the ring just outside the view ready, two tiles a frame, so walking never waits for one
@@ -382,7 +386,7 @@
         fx = b.x;
         fy = b.y;
       }
-      const tx = U.clamp(fx - VW / 2, 0, g.map.w - VW), ty = U.clamp(fy - VH / 2, 0, g.map.h - VH);
+      const tx = U.clamp(fx - VW / 2, 0, g.map.w - VW), ty = U.clamp(fy - VHW / 2, 0, g.map.h - VHW);
       if (cam.init) {
         cam.x += (tx - cam.x) * 0.18;
         cam.y += (ty - cam.y) * 0.18;
@@ -393,7 +397,53 @@
       }
     }
 
-    this.screenToWorld = (sx, sy) => ({ x: sx + cam.x, y: sy + cam.y });
+    // The mouse aims at chest height (AIM_Z), so the cursor on a standing creature aims at its feet.
+    this.screenToWorld = (sx, sy) => ({ x: sx + cam.x, y: ((sy + AIM_Z) * scale + Math.round(cam.y * KY)) / KY });
+    this.worldToScreen = (x, y, z) => ({ x: x - cam.x, y: (y * KY - Math.round(cam.y * KY)) / scale - (z === undefined ? AIM_Z : z) });
+
+    // ---------- standing things (v0.3) ----------
+    // Walls are cut into short pieces so each piece can be sorted and lit on its own.
+    const chunkCache = new WeakMap();
+    function wallChunks(map) {
+      let list = chunkCache.get(map);
+      if (list) return list;
+      list = [];
+      map.buildings.forEach((b, bi) => {
+        for (const w of b.walls) {
+          const horiz = w.w >= w.h, len = horiz ? w.w : w.h, n = Math.max(1, Math.ceil(len / 48));
+          for (let i = 0; i < n; i++) {
+            const a0 = Math.round((len * i) / n), a1 = Math.round((len * (i + 1)) / n);
+            list.push(horiz ? { x: w.x + a0, y: w.y, w: a1 - a0, h: w.h, b: bi } : { x: w.x, y: w.y + a0, w: w.w, h: a1 - a0, b: bi });
+          }
+        }
+      });
+      chunkCache.set(map, list);
+      return list;
+    }
+    function buildingAt(map, x, y) {
+      for (let i = 0; i < map.buildings.length; i++) {
+        const f = map.buildings[i].floor;
+        if (x > f.x && x < f.x + f.w && y > f.y && y < f.y + f.h) return i;
+      }
+      return -1;
+    }
+    // distance from the eye to the nearest point of a rect, and whether the eye sees that point
+    function rectSeen(map, ex, ey, o) {
+      const qx = U.clamp(ex, o.x, o.x + o.w), qy = U.clamp(ey, o.y, o.y + o.h);
+      const dx = ex - qx, dy = ey - qy, d = Math.hypot(dx, dy);
+      if (d < 1) return { d: 0, lit: true };
+      return { d, lit: map.los(ex, ey, qx + (dx / d) * 8, qy + (dy / d) * 8) };
+    }
+    // the darkness that the ground has at distance k (0..1 of sight), from the same profile
+    function sightDim(S, k) {
+      const st = S.sight;
+      for (let i = 1; i < st.length; i++) {
+        if (k > st[i][0]) continue;
+        const a = st[i - 1], b = st[i];
+        return a[1] + ((b[1] - a[1]) * (k - a[0])) / (b[0] - a[0] || 1);
+      }
+      return st[st.length - 1][1];
+    }
 
     // Render-only memory of where each creature was last frame, to animate legs only while it moves.
     const lastPos = new WeakMap();
@@ -415,16 +465,18 @@
       const shake = g.fx.shake;
       const ox = Math.round(cam.x + (shake ? (Math.random() - 0.5) * shake : 0));
       const oy = Math.round(cam.y + (shake ? (Math.random() - 0.5) * shake : 0));
+      KY = Math.round(TILE * TILT * scale) / TILE;
+      OX = ox;
+      SOYP = Math.round(oy * KY);
       const t = g.time;
+      // in world units; things just below the view still stand up into it
+      const inView = (x, y, r) => x + r > ox && x - r < ox + VW && y + r > oy && y - r - WALL_H / TILT < oy + VHW;
+      const rectInView = (o, pad) => o.x + o.w + pad > ox && o.x - pad < ox + VW && o.y + o.h + pad > oy && o.y - pad - WALL_H / TILT < oy + VHW;
 
-      ctx.setTransform(scale, 0, 0, scale, 0, 0);
-      ctx.save();
-      ctx.translate(-ox, -oy);
-      const inView = (x, y, r) => x + r > ox && x - r < ox + VW && y + r > oy && y - r < oy + VH;
-      const rectInView = (o, pad) => o.x + o.w + pad > ox && o.x - pad < ox + VW && o.y + o.h + pad > oy && o.y - pad < oy + VH;
-
-      // ground, streets, floors, cover, walls
+      // ---- 1. the ground: tiles, then flat things on it
+      screenT(ctx);
       drawTiles(ctx, map, ox, oy);
+      groundT(ctx);
 
       // extraction zones: pulsing fill, corner brackets, a beacon
       for (const z of map.extracts) {
@@ -453,9 +505,9 @@
         ctx.fillStyle = COL.extract;
         ctx.font = '600 15px ' + FONT;
         ctx.textAlign = 'center';
-        ctx.fillText('Extraction', z.x + z.w / 2, z.y + z.h / 2 - 4);
+        gText(ctx, 'Extraction', z.x + z.w / 2, z.y + z.h / 2, 4);
         ctx.font = '500 13px ' + FONT;
-        ctx.fillText(z.name, z.x + z.w / 2, z.y + z.h / 2 + 13);
+        gText(ctx, z.name, z.x + z.w / 2, z.y + z.h / 2, -13);
       }
 
       // hives breathe a little violet light
@@ -472,60 +524,27 @@
         ctx.fill();
       }
 
-      // containers
+      // containers: low boxes and bags, under the darkness like the ground
       for (const c of g.containers) {
         if (!inView(c.x + c.w / 2, c.y + c.h / 2, 40)) continue;
-        drawContainer(ctx, c, t);
+        drawContainerStanding(ctx, c, t);
       }
 
-      // entities
+      // ---- 2. darkness with a line-of-sight hole, on the ground only
       const eye = spectate ? g.playerBag || p : p;
       const vision = C.view.vision;
-      const visible = (e) => {
-        if (spectate || this.debug) return inView(e.x, e.y, 30);
-        if (!inView(e.x, e.y, 30)) return false;
-        const d = U.dist(eye.x, eye.y, e.x, e.y);
-        return d < vision + e.radius && g.map.los(eye.x, eye.y, e.x, e.y);
-      };
-      for (const a of g.aliens) if (a.alive && visible(a)) drawAlien(ctx, a, t, moving(a));
-      for (const r of g.rivals) if (r.alive && !r.extracted && visible(r)) drawHuman(ctx, r, COL.rival, r.squad.hostile);
-      if (p.alive && !preview) drawHuman(ctx, p, COL.player, false);
-
-      // tracers and muzzle light
-      ctx.globalCompositeOperation = 'lighter';
-      for (const tr of g.tracers) {
-        const a = 1 - tr.t / 0.1;
-        const rgb = tr.team === 'rival' ? '240,140,90' : '250,240,200';
-        ctx.strokeStyle = 'rgba(' + rgb + ',' + a * 0.25 + ')';
-        ctx.lineWidth = 5;
-        ctx.beginPath();
-        ctx.moveTo(tr.x1, tr.y1);
-        ctx.lineTo(tr.x2, tr.y2);
-        ctx.stroke();
-        ctx.strokeStyle = 'rgba(' + rgb + ',' + a + ')';
-        ctx.lineWidth = 1.6;
-        ctx.stroke();
-      }
-      for (const h of [p].concat(g.rivals)) {
-        if (!h.alive || !(h.flash > 0) || !inView(h.x, h.y, 160)) continue;
-        if (h !== p && !spectate && !visible(h)) continue;
-        glow(ctx, h.x, h.y, h.suppressed ? 70 : 150, h.suppressed ? 'rgba(255, 210, 140, 0.08)' : 'rgba(255, 200, 120, 0.2)');
-      }
-      ctx.globalCompositeOperation = 'source-over';
-      ctx.restore();
-
-      // darkness with a line-of-sight hole, drawn straight onto the screen at full resolution
-      if (!this.debug) {
+      const A = spectate ? 0.5 : 0.9;
+      const S = darkStops(A, vision);
+      const dark = !this.debug;
+      if (dark) {
         const ex = eye.x, ey = eye.y;
         visibility(map, ex, ey, vision);
-        const S = darkStops(spectate ? 0.5 : 0.9, vision);
-        ctx.save();
-        ctx.translate(-ox, -oy);
+        groundT(ctx);
         // 1) everywhere: clear near you, darker towards the edge of your sight and beyond it
         let gr = ctx.createRadialGradient(ex, ey, 0, ex, ey, vision);
         for (const st of S.sight) gr.addColorStop(st[0], 'rgba(6, 7, 6, ' + st[1] + ')');
         ctx.fillStyle = gr;
-        ctx.fillRect(ox - 4, oy - 4, VW + 8, VH + 8);
+        ctx.fillRect(ox - 4, oy - 4, VW + 8, VHW + 8);
         // 2) inside that circle but behind walls: as dark as beyond your sight, a little lighter right at
         //    your body so walls next to you stay readable. It fades to nothing at the circle, so no seam.
         gr = ctx.createRadialGradient(ex, ey, 0, ex, ey, vision);
@@ -537,12 +556,96 @@
         for (let i = 1; i < RAYS; i++) ctx.lineTo(visPts[i * 2], visPts[i * 2 + 1]);
         ctx.closePath();
         ctx.fill('evenodd');
-        ctx.restore();
+      }
+      // Things that stand up are drawn after the darkness, so each one is darkened by itself: by the
+      // ground's darkness at its distance, or fully if the eye cannot see it.
+      const dimAt = (d, lit) => {
+        if (!dark) return 0;
+        if (d >= vision) return A;
+        if (!lit) return A * (1 - 0.7 * Math.max(0, 1 - d / 46));
+        return sightDim(S, d / vision);
+      };
+
+      // ---- 3. walls, cover and everyone, back to front
+      const visible = (e) => {
+        if (spectate || this.debug) return inView(e.x, e.y, 30);
+        if (!inView(e.x, e.y, 30)) return false;
+        const d = U.dist(eye.x, eye.y, e.x, e.y);
+        return d < vision + e.radius && g.map.los(eye.x, eye.y, e.x, e.y);
+      };
+      const props = [];
+      for (const c of wallChunks(map)) if (rectInView(c, 4)) props.push({ k: c.y + c.h, kind: 0, o: c });
+      for (const o of map.obstacles) if (rectInView(o, 4)) props.push({ k: o.y + o.h, kind: 1, o });
+      for (const a of g.aliens) if (a.alive && visible(a)) props.push({ k: a.y, kind: 2, o: a });
+      for (const r of g.rivals) if (r.alive && !r.extracted && visible(r)) props.push({ k: r.y, kind: 3, o: r });
+      const showP = p.alive && !preview;
+      if (showP) props.push({ k: p.y, kind: 4, o: p });
+      props.sort((a, b) => a.k - b.k);
+      // where the player is on screen: walls and cover in front of that spot turn see-through
+      const psx = p.x - ox, psy = syOf(p.y);
+      const coversPlayer = (o, H) =>
+        showP && o.y + o.h > p.y && o.x - ox < psx + 14 && o.x - ox + o.w > psx - 14 && syOf(o.y) - H < psy + 4 && syOf(o.y + o.h) > psy - 46;
+      const cutB = buildingAt(map, eye.x, eye.y);
+      screenT(ctx);
+      for (const it of props) {
+        const o = it.o;
+        if (it.kind === 0) {
+          const H = o.b === cutB ? CUT_H : WALL_H;
+          const x0 = o.x - ox, yT = syOf(o.y), yB = syOf(o.y + o.h);
+          const s = rectSeen(map, eye.x, eye.y, o);
+          ctx.globalAlpha = H > CUT_H && coversPlayer(o, H) ? 0.35 : 1;
+          drawWallChunk(ctx, x0, yT, yB, o.w, H, dimAt(s.d, s.lit));
+          ctx.globalAlpha = 1;
+        } else if (it.kind === 1) {
+          const s = rectSeen(map, eye.x, eye.y, o);
+          ctx.globalAlpha = coversPlayer(o, HGT[o.kind] || 14) ? 0.45 : 1;
+          drawCover(ctx, o, dimAt(s.d, s.lit));
+          ctx.globalAlpha = 1;
+        } else if (it.kind === 2) {
+          ctx.globalAlpha = 1 - dimAt(U.dist(eye.x, eye.y, o.x, o.y), true);
+          groundT(ctx);
+          drawAlien(ctx, o, t, moving(o));
+          screenT(ctx);
+          ctx.globalAlpha = 1;
+        } else {
+          const mine = it.kind === 4;
+          ctx.globalAlpha = mine ? 1 : 1 - dimAt(U.dist(eye.x, eye.y, o.x, o.y), true);
+          drawFigure(ctx, o, mine ? COL.player : COL.rival, !mine && o.squad.hostile, t, moving(o));
+          ctx.globalAlpha = 1;
+        }
       }
 
-      // sound is seen through the dark
-      ctx.save();
-      ctx.translate(-ox, -oy);
+      // tracers at chest height, and muzzle light; darkened like everything else
+      ctx.globalCompositeOperation = 'lighter';
+      for (const tr of g.tracers) {
+        const mx = (tr.x1 + tr.x2) / 2, my = (tr.y1 + tr.y2) / 2;
+        const md = U.dist(eye.x, eye.y, mx, my);
+        const a = (1 - tr.t / 0.1) * (1 - dimAt(md, md < vision && map.los(eye.x, eye.y, mx, my)));
+        if (a <= 0.01) continue;
+        const rgb = tr.team === 'rival' ? '240,140,90' : '250,240,200';
+        ctx.strokeStyle = 'rgba(' + rgb + ',' + a * 0.25 + ')';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(tr.x1 - ox, syOf(tr.y1, AIM_Z + 3));
+        ctx.lineTo(tr.x2 - ox, syOf(tr.y2, AIM_Z));
+        ctx.stroke();
+        ctx.strokeStyle = 'rgba(' + rgb + ',' + a + ')';
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+      }
+      for (const h of [p].concat(g.rivals)) {
+        if (!h.alive || !(h.flash > 0) || !inView(h.x, h.y, 160)) continue;
+        if (h !== p && !spectate && !visible(h)) continue;
+        ctx.globalAlpha = h === p ? 1 : 1 - dimAt(U.dist(eye.x, eye.y, h.x, h.y), true);
+        groundT(ctx);
+        glow(ctx, h.x, h.y, h.suppressed ? 70 : 150, h.suppressed ? 'rgba(255, 210, 140, 0.08)' : 'rgba(255, 200, 120, 0.2)');
+        screenT(ctx);
+        ctx.globalAlpha = 1;
+      }
+      ctx.globalCompositeOperation = 'source-over';
+
+      // ---- 4. sound is seen through the dark: rings on the ground
+      groundT(ctx);
       for (const n of g.noises) {
         const k = n.t / n.life;
         if (k >= 1) continue;
@@ -556,12 +659,79 @@
         ctx.arc(n.x, n.y, rr, 0, Math.PI * 2);
         ctx.stroke();
       }
-      ctx.restore();
+      screenT(ctx);
 
       if (preview) return;
       if (this.debug) drawDebug(ctx, g, ox, oy);
+      screenT(ctx);
       drawHud(ctx, g, aim, ox, oy, opts);
     };
+
+    // a piece of wall: the front face (towards the camera) and the top, then its darkness
+    function drawWallChunk(ctx, x0, yT, yB, w, H, dim) {
+      ctx.fillStyle = COL.wallFace;
+      ctx.fillRect(x0, yB - H, w, H);
+      if (H > 20) {
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.13)';
+        for (let y = yB - H + 12; y < yB - 4; y += 12) ctx.fillRect(x0, y, w, 1);
+      }
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+      ctx.fillRect(x0, yB - 2, w, 2);
+      ctx.fillStyle = COL.wallTop;
+      ctx.fillRect(x0, yT - H, w, yB - yT);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.10)';
+      ctx.fillRect(x0, yB - H, w, 1);
+      if (dim > 0.01) {
+        ctx.fillStyle = 'rgba(6, 7, 6, ' + dim + ')';
+        ctx.fillRect(x0, yT - H, w, yB - yT + H);
+      }
+    }
+    // cars, crates and barricades: the old top-down picture becomes the lid, a darker side below it
+    function drawCover(ctx, o, dim) {
+      const z = HGT[o.kind] || 14;
+      const x0 = o.x - OX, yT = syOf(o.y), yB = syOf(o.y + o.h);
+      groundT(ctx);
+      ctx.save();
+      ctx.translate(0, -z * scale / KY);
+      if (o.kind === 'car') drawCar(ctx, o);
+      else if (o.kind === 'crate') drawCrate(ctx, o);
+      else drawBarricade(ctx, o);
+      ctx.restore();
+      screenT(ctx);
+      if (o.kind === 'car') {
+        ctx.fillStyle = shade(CAR_COLS[(hash(o.x, o.y) * CAR_COLS.length) | 0], -0.45);
+        roundRect(ctx, x0 + 1, yB - z, o.w - 2, z, 5);
+        ctx.fill();
+        ctx.fillStyle = '#151612';
+        ctx.fillRect(x0 + 5, yB - 7, 9, 7);
+        ctx.fillRect(x0 + o.w - 14, yB - 7, 9, 7);
+      } else {
+        ctx.fillStyle = o.kind === 'crate' ? shade(COL.crate, -0.4) : '#4b4943';
+        ctx.fillRect(x0, yB - z, o.w, z);
+      }
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+      ctx.fillRect(x0 + 1, yB - z, o.w - 2, 1);
+      if (dim > 0.01) {
+        ctx.fillStyle = 'rgba(6, 7, 6, ' + dim + ')';
+        ctx.fillRect(x0, yT - z, o.w, yB - yT + z);
+      }
+    }
+    // loot boxes stand a little; bags lie flat
+    function drawContainerStanding(ctx, c, t) {
+      const z = c.kind === 'crate' ? HGT.loot : 2;
+      groundT(ctx);
+      ctx.save();
+      ctx.translate(0, -z * scale / KY);
+      drawContainer(ctx, c, t);
+      ctx.restore();
+      if (c.kind !== 'crate') return;
+      const empty = c.searched && !c.items.length;
+      const base = empty ? COL.searched : c.label === 'Qutu' ? COL.loot : COL.lootRich;
+      screenT(ctx);
+      ctx.fillStyle = shade(base, -0.45);
+      ctx.fillRect(c.x - OX, syOf(c.y + c.h) - z, c.w, z);
+      groundT(ctx);
+    }
 
     // ---------- world props ----------
     function drawHive(ctx, h) {
@@ -761,87 +931,131 @@
       ctx.fillRect(o.x + 1, o.y + 1, o.w - 2, 1.5);
     }
 
-    // ---------- people ----------
-    function drawHuman(ctx, e, color, hostile) {
+    // ---------- people (v0.3: standing figures seen from above at an angle) ----------
+    // Feet on the ground point, head about 42 px up. Facing comes from the aim (player) or the
+    // direction of travel (rivals): away from the camera you see the backpack, towards it the visor.
+    function drawFigure(ctx, e, color, hostile, t, mv) {
+      const sx = e.x - OX, sy = syOf(e.y);
       const a = e.kind === 'player' ? e.aim : e.face;
-      const r = e.radius;
-      const body = e.hitT > 0 ? '#ffffff' : color;
-      ctx.save();
-      ctx.translate(e.x, e.y);
-      ctx.fillStyle = 'rgba(0,0,0,0.38)';
-      ctx.beginPath();
-      ctx.ellipse(3, 5, r * 1.15, r * 0.9, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.save();
-      ctx.rotate(a);
-      // gun in the right hand
+      const fx = Math.cos(a), fy = Math.sin(a);
+      const back = fy < -0.4;
+      const side = Math.abs(fx) > 0.55 ? Math.sign(fx) : 0;
+      const suit = e.hitT > 0 ? '#ffffff' : color;
+      const gear = shade(color, -0.55), mid = shade(color, -0.25);
       const rifle = e.kind === 'rival' || e.weaponKey === 'rifle';
-      const gl = r + (rifle ? 14 : 9), gw = rifle ? 4.5 : 3.5;
-      ctx.fillStyle = '#16170f';
-      ctx.fillRect(r * 0.1, 2, gl - r * 0.1, gw);
-      ctx.fillStyle = 'rgba(255,255,255,0.18)';
-      ctx.fillRect(r * 0.4, 2, gl - r * 0.4, 1);
-      let tip = gl;
-      if (e.suppressed) {
-        ctx.fillStyle = '#2b2c26';
-        ctx.fillRect(gl, 1, 10, gw + 2);
-        tip = gl + 10;
-      }
-      // backpack, shoulders, hands, head
-      ctx.fillStyle = shade(color, -0.5);
-      roundRect(ctx, -r * 1.05, -r * 0.6, r * 0.62, r * 1.2, 3);
-      ctx.fill();
-      ctx.fillStyle = body;
+      // ground shadow
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
       ctx.beginPath();
-      ctx.ellipse(0, 0, r * 0.72, r * 1.02, 0, 0, Math.PI * 2);
+      ctx.ellipse(sx + 2, sy, 11, 4.5, 0, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = 'rgba(0,0,0,0.55)';
-      ctx.lineWidth = 1.5;
+      // legs with a small walk cycle while moving
+      const sw = Math.sin(t * 13 + (e.id || 0) * 1.7) * 3.2 * mv;
+      const l1 = Math.max(0, sw), l2 = Math.max(0, -sw);
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.6)'; // outline, so the legs read on dark ground
+      ctx.fillRect(sx - 6 + side, sy - 15, 6, 16 - l1);
+      ctx.fillRect(sx + side, sy - 15, 6, 16 - l2);
+      ctx.fillStyle = shade(color, -0.38);
+      ctx.fillRect(sx - 5 + side, sy - 15, 4, 15 - l1);
+      ctx.fillRect(sx + 1 + side, sy - 15, 4, 15 - l2);
+      ctx.fillStyle = '#1a1b17';
+      ctx.fillRect(sx - 5.5 + side, sy - 3 - l1, 5, 3);
+      ctx.fillRect(sx + 0.5 + side, sy - 3 - l2, 5, 3);
+      // the gun goes from the right hand towards the aim, foreshortened like the ground
+      const gl = rifle ? 19 : 12;
+      // facing away, the gun is held at the right shoulder so it still shows past the body
+      const hx = sx + (back ? 8 : side ? side * 2 : 4), hy = sy - (back ? 27 : 23);
+      const gx = hx + fx * gl, gy = hy + fy * TILT * gl;
+      const ext = e.suppressed ? 8 : 0;
+      const tip = { x: gx + fx * ext, y: gy + fy * TILT * ext };
+      const gun = () => {
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = '#141510';
+        ctx.lineWidth = rifle ? 4 : 3.2;
+        ctx.beginPath();
+        ctx.moveTo(hx, hy);
+        ctx.lineTo(gx, gy);
+        ctx.stroke();
+        if (ext) {
+          ctx.strokeStyle = '#2b2c26';
+          ctx.lineWidth = rifle ? 5 : 4.4;
+          ctx.beginPath();
+          ctx.moveTo(gx, gy);
+          ctx.lineTo(tip.x, tip.y);
+          ctx.stroke();
+        }
+        ctx.strokeStyle = mid;
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.moveTo(sx + (side ? side : 5), sy - 28);
+        ctx.lineTo(hx + fx * 4, hy + fy * TILT * 4);
+        ctx.stroke();
+        ctx.lineCap = 'butt';
+      };
+      if (!back) {
+        // backpack peeks out behind the shoulders
+        ctx.fillStyle = gear;
+        roundRect(ctx, sx - 8 - side * 3, sy - 32, 16, 15, 3);
+        ctx.fill();
+      } else gun();
+      // torso, vest, belt
+      ctx.fillStyle = suit;
+      roundRect(ctx, sx - 7, sy - 31, 14, 17, 4);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(0, 0, 0, 0.55)';
+      ctx.lineWidth = 1.2;
       ctx.stroke();
       if (e.kind === 'player' && e.armor) {
-        ctx.strokeStyle = '#8f988f';
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.ellipse(-1, 0, r * 0.5, r * 0.8, 0, 0, Math.PI * 2);
-        ctx.stroke();
+        ctx.fillStyle = '#7f877f';
+        roundRect(ctx, sx - 5.5, sy - 29, 11, 10, 2);
+        ctx.fill();
       }
-      ctx.fillStyle = shade(color, -0.2);
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+      ctx.fillRect(sx - 7, sy - 17, 14, 2);
+      if (back) {
+        ctx.fillStyle = gear;
+        roundRect(ctx, sx - 6, sy - 30, 12, 14, 3);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
+        ctx.fillRect(sx - 5, sy - 29, 10, 1.5);
+      }
+      // head: helmet, a highlight, the visor when facing the camera or sideways
+      ctx.fillStyle = mid;
       ctx.beginPath();
-      ctx.arc(r * 0.55, 4, r * 0.28, 0, Math.PI * 2);
+      ctx.arc(sx + side * 0.5, sy - 36, 5.6, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = shade(color, -0.32);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
       ctx.beginPath();
-      ctx.arc(r * 0.1, 0, r * 0.5, 0, Math.PI * 2);
+      ctx.arc(sx - 1.5 + side * 0.5, sy - 38, 2.2, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = 'rgba(255,255,255,0.22)';
-      ctx.beginPath();
-      ctx.arc(r * 0.02, -r * 0.14, r * 0.22, 0, Math.PI * 2);
-      ctx.fill();
+      if (!back) {
+        ctx.fillStyle = '#1c2320';
+        ctx.fillRect(sx - 3.5 + side * 2, sy - 37, side ? 4.5 : 7, 2.8);
+        gun();
+      }
       // muzzle flash
       if (e.flash > 0) {
-        const fx = tip + 3, fy = 2 + gw / 2, big = !e.suppressed;
+        const big = !e.suppressed;
+        const px = -fy * TILT, py = fx; // across the barrel, on screen
         ctx.globalCompositeOperation = 'lighter';
-        glow(ctx, fx + 4, fy, big ? 20 : 9, big ? 'rgba(255, 220, 150, 0.95)' : 'rgba(255, 220, 160, 0.5)');
+        glow(ctx, tip.x + fx * 4, tip.y + fy * TILT * 4, big ? 20 : 9, big ? 'rgba(255, 220, 150, 0.95)' : 'rgba(255, 220, 160, 0.5)');
         if (big) {
           ctx.fillStyle = 'rgba(255, 240, 200, 0.9)';
           ctx.beginPath();
-          ctx.moveTo(fx, fy - 4);
-          ctx.lineTo(fx + 16, fy);
-          ctx.lineTo(fx, fy + 4);
+          ctx.moveTo(tip.x + px * 4, tip.y + py * 4);
+          ctx.lineTo(tip.x + fx * 16, tip.y + fy * TILT * 16);
+          ctx.lineTo(tip.x - px * 4, tip.y - py * 4);
           ctx.closePath();
           ctx.fill();
         }
         ctx.globalCompositeOperation = 'source-over';
       }
-      ctx.restore();
       if (e.kind === 'rival') {
         ctx.fillStyle = hostile ? COL.danger : COL.warn;
         ctx.font = '600 13px ' + FONT;
         ctx.textAlign = 'center';
-        ctx.fillText((hostile ? 'Düşmən ' : 'Rəqib ') + e.squad.name, 0, -r - 14);
-        bar(ctx, -14, -r - 10, 28, 3, e.hp / e.maxHp, COL.rival);
+        ctx.fillText((hostile ? 'Düşmən ' : 'Rəqib ') + e.squad.name, sx, sy - 54);
+        bar(ctx, sx - 14, sy - 50, 28, 3, e.hp / e.maxHp, COL.rival);
       }
-      ctx.restore();
     }
 
     // ---------- creatures ----------
@@ -882,6 +1096,9 @@
       ctx.beginPath();
       ctx.ellipse(3, 5, r * 1.3, r, 0, 0, Math.PI * 2);
       ctx.fill();
+      // v0.3: the body stands (or floats) off the ground, its shadow stays below
+      const lift = HGT[a.kind] || 4;
+      ctx.translate(0, (-lift * scale) / KY);
       if (a.kind === 'swarmling') {
         ctx.rotate(face);
         legs(ctx, 3, r * 1.1, r * 1.2, r * 0.45, ph, r * 0.45 * (0.25 + mv), shade(base, -0.45), 1.4);
@@ -972,8 +1189,8 @@
         eyes(ctx, r * 0.65, 5, 3, 'rgb(255,176,112)');
         ctx.restore();
         ctx.save();
-        ctx.translate(a.x, a.y);
-        bar(ctx, -24, -r - 12, 48, 4, a.hp / a.maxHp, COL.brute);
+        screenT(ctx);
+        bar(ctx, a.x - OX - 24, syOf(a.y, lift) - r * TILT - 12, 48, 4, a.hp / a.maxHp, COL.brute);
       } else if (a.kind === 'caller') {
         // tendrils
         ctx.strokeStyle = shade(base, -0.35);
@@ -1017,14 +1234,14 @@
         ctx.fillStyle = COL.caller;
         ctx.font = '600 13px ' + FONT;
         ctx.textAlign = 'center';
-        ctx.fillText('Çağırışçı', 0, -r - 16);
+        gText(ctx, 'Çağırışçı', a.x, a.y, lift + r * TILT + 16);
       }
       ctx.restore();
     }
 
     function drawDebug(ctx, g, ox, oy) {
       ctx.save();
-      ctx.translate(-ox, -oy);
+      groundT(ctx);
       ctx.font = '12px monospace';
       ctx.textAlign = 'left';
       for (const a of g.aliens) {
@@ -1042,16 +1259,16 @@
           ctx.arc(a.x, a.y, 30, 0, Math.PI * 2);
           ctx.stroke();
           ctx.fillStyle = '#d8c8ff';
-          ctx.fillText((a.alert ? a.stage + ' ' : 'idle ') + a.threat.toFixed(1), a.x + 18, a.y + 4);
+          gText(ctx, (a.alert ? a.stage + ' ' : 'idle ') + a.threat.toFixed(1), a.x + 18, a.y, -4);
         } else {
           ctx.fillStyle = 'rgba(220,220,220,0.7)';
-          ctx.fillText(a.state, a.x + a.radius + 3, a.y + 3);
+          gText(ctx, a.state, a.x + a.radius + 3, a.y, -3);
         }
       }
       for (const r of g.rivals) {
         if (!r.alive || r.extracted) continue;
         ctx.fillStyle = '#ffb090';
-        ctx.fillText(r.state + (r.target ? ' > ' + r.target.kind : '') + ' ' + AF.itemsValue(r.items), r.x + 16, r.y + 4);
+        gText(ctx, r.state + (r.target ? ' > ' + r.target.kind : '') + ' ' + AF.itemsValue(r.items), r.x + 16, r.y, -4);
       }
       ctx.restore();
     }
@@ -1131,7 +1348,7 @@
       ctx.clip();
       ctx.strokeStyle = 'rgba(233, 227, 207, 0.35)';
       ctx.lineWidth = 1;
-      ctx.strokeRect(Math.round(r.x + ox * k) + 0.5, Math.round(r.y + oy * k) + 0.5, Math.round(VW * k), Math.round(VH * k));
+      ctx.strokeRect(Math.round(r.x + ox * k) + 0.5, Math.round(r.y + oy * k) + 0.5, Math.round(VW * k), Math.round(VHW * k));
       const p = g.player, b = p.alive ? p : g.playerBag || p;
       youMarker(ctx, g, r.x + b.x * k, r.y + b.y * k, 7);
       ctx.restore();
@@ -1200,7 +1417,7 @@
 
       // edge arrows: extraction zones (green) and the last caller pulse (violet)
       const arrow = (wx, wy, color, label) => {
-        const sx = wx - ox, sy = wy - oy;
+        const sx = wx - ox, sy = syOf(wy);
         if (sx > 0 && sx < VW && sy > 0 && sy < VH) return;
         const cxs = VW / 2, cys = VH / 2, ang = Math.atan2(sy - cys, sx - cxs);
         const kx = (VW / 2 - 40) / Math.abs(Math.cos(ang) || 1e-6), ky = (VH / 2 - 104) / Math.abs(Math.sin(ang) || 1e-6);
@@ -1354,7 +1571,7 @@
         bar(ctx, nx + 12, ny + 26, nw - 24, 8, lvl, lvl > 0.6 ? COL.danger : lvl > 0.25 ? COL.warn : COL.info);
 
         // prompts and progress near the player
-        const px = p.x - ox, py = p.y - oy;
+        const px = p.x - ox, py = syOf(p.y) - 12; // a little above the feet, so the text sits below them
         const progress = (label, k, col) => {
           ctx.font = '600 15px ' + FONT;
           ctx.textAlign = 'center';
@@ -1374,7 +1591,7 @@
 
         // crosshair
         if (opts.crosshair !== false) {
-          const sx = aim.x - ox, sy = aim.y - oy;
+          const sx = aim.x - ox, sy = syOf(aim.y, AIM_Z);
           ctx.strokeStyle = g.fx.hit > 0 ? COL.danger : 'rgba(240,235,215,0.9)';
           ctx.lineWidth = 2;
           ctx.beginPath();
