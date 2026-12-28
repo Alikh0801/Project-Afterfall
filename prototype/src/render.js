@@ -107,6 +107,9 @@
     };
     // angle above the ground in degrees, and the width of ground the view shows in metres (33 px = 1 m, from D-39)
     let note = null;
+    let coneOn = !!C.view.cone.on;
+    this.setCone = (on) => (coneOn = !!on);
+    this.cone = () => coneOn;
     this.note = (text) => (note = { text, t: performance.now() });
     this.view = () => ({ tilt: TILT, zoom: ZOOM, deg: Math.round((Math.asin(TILT) * 180) / Math.PI), metres: Math.round(WV / 33.3) });
     // text that stays upright: drawn on screen at a world point, z above the ground
@@ -393,10 +396,21 @@
     }
 
     // Visibility polygon: rays from the eye stop at the first wall.
-    function visibility(map, ex, ey, radius) {
+    // v0.4: with a view cone (cAng set), rays outside it reach only CONE.near.
+    const CONE = C.view.cone, C_HALF = (CONE.half * Math.PI) / 180, C_EDGE = (CONE.edge * Math.PI) / 180;
+    const angOff = (a, b) => Math.abs(((a - b + Math.PI * 3) % (Math.PI * 2)) - Math.PI);
+    function coneReach(a, cAng, radius) {
+      const d = angOff(a, cAng);
+      if (d <= C_HALF) return radius;
+      if (d >= C_HALF + C_EDGE) return CONE.near;
+      const k = 1 - (d - C_HALF) / C_EDGE;
+      return CONE.near + (radius - CONE.near) * k * k * (3 - 2 * k);
+    }
+    function visibility(map, ex, ey, radius, cAng) {
       for (let i = 0; i < RAYS; i++) {
         const a = (i / RAYS) * Math.PI * 2;
-        const tx = ex + Math.cos(a) * radius, ty = ey + Math.sin(a) * radius;
+        const R = cAng == null ? radius : coneReach(a, cAng, radius);
+        const tx = ex + Math.cos(a) * R, ty = ey + Math.sin(a) * R;
         const f = map.rayFrac(ex, ey, tx, ty);
         visPts[i * 2] = ex + (tx - ex) * f;
         visPts[i * 2 + 1] = ey + (ty - ey) * f;
@@ -479,8 +493,8 @@
     function rectSeen(map, ex, ey, o) {
       const qx = U.clamp(ex, o.x, o.x + o.w), qy = U.clamp(ey, o.y, o.y + o.h);
       const dx = ex - qx, dy = ey - qy, d = Math.hypot(dx, dy);
-      if (d < 1) return { d: 0, lit: true };
-      return { d, lit: map.los(ex, ey, qx + (dx / d) * 8, qy + (dy / d) * 8) };
+      if (d < 1) return { d: 0, lit: true, qx, qy };
+      return { d, lit: map.los(ex, ey, qx + (dx / d) * 8, qy + (dy / d) * 8), qx, qy };
     }
     // the darkness that the ground has at distance k (0..1 of sight), from the same profile
     function sightDim(S, k) {
@@ -585,9 +599,18 @@
       const A = spectate ? 0.5 : 0.9;
       const S = darkStops(A, vision);
       const dark = !this.debug;
+      // v0.4 view cone: around where the player aims (the live cursor), not for the dead or the debug view
+      const useCone = coneOn && dark && !spectate;
+      const cAng = useCone ? (Math.hypot(aim.x - p.x, aim.y - p.y) > 1 ? Math.atan2(aim.y - p.y, aim.x - p.x) : p.aim) : null;
+      const inCone = (x, y, r) => {
+        if (!useCone) return true;
+        const d = Math.hypot(x - eye.x, y - eye.y);
+        if (d < CONE.near + (r || 0)) return true;
+        return angOff(Math.atan2(y - eye.y, x - eye.x), cAng) <= C_HALF + C_EDGE * 0.5 + Math.atan2(r || 0, d);
+      };
       if (dark) {
         const ex = eye.x, ey = eye.y;
-        visibility(map, ex, ey, vision);
+        visibility(map, ex, ey, vision, cAng);
         groundT(ctx);
         // 1) everywhere: clear near you, darker towards the edge of your sight and beyond it
         let gr = ctx.createRadialGradient(ex, ey, 0, ex, ey, vision);
@@ -620,7 +643,12 @@
         if (spectate || this.debug) return inView(e.x, e.y, 30);
         if (!inView(e.x, e.y, 30)) return false;
         const d = U.dist(eye.x, eye.y, e.x, e.y);
-        return d < vision + e.radius && g.map.los(eye.x, eye.y, e.x, e.y);
+        return d < vision + e.radius && inCone(e.x, e.y, e.radius) && g.map.los(eye.x, eye.y, e.x, e.y);
+      };
+      const rectLit = (o) => {
+        const s = rectSeen(map, eye.x, eye.y, o);
+        if (s.lit && !inCone(s.qx, s.qy, 0) && !inCone(o.x + o.w / 2, o.y + o.h / 2, 0)) s.lit = false;
+        return s;
       };
       const props = [];
       for (const c of wallChunks(map)) if (rectInView(c, 4)) props.push({ k: c.y + c.h, kind: 0, o: c });
@@ -642,12 +670,12 @@
         if (it.kind === 0) {
           const H = o.b === cutB ? CUT_H : WALL_H;
           const x0 = o.x - ox, yT = syOf(o.y), yB = syOf(o.y + o.h);
-          const s = rectSeen(map, eye.x, eye.y, o);
+          const s = rectLit(o);
           ctx.globalAlpha = H > CUT_H && coversPlayer(o, H) ? 0.35 : 1;
           drawWallChunk(ctx, x0, yT, yB, o.w, H, dimAt(s.d, s.lit));
           ctx.globalAlpha = 1;
         } else if (it.kind === 1) {
-          const s = rectSeen(map, eye.x, eye.y, o);
+          const s = rectLit(o);
           ctx.globalAlpha = coversPlayer(o, HGT[o.kind] || 14) ? 0.45 : 1;
           drawCover(ctx, o, dimAt(s.d, s.lit));
           ctx.globalAlpha = 1;
@@ -672,7 +700,7 @@
       for (const tr of g.tracers) {
         const mx = (tr.x1 + tr.x2) / 2, my = (tr.y1 + tr.y2) / 2;
         const md = U.dist(eye.x, eye.y, mx, my);
-        const a = (1 - tr.t / 0.1) * (1 - dimAt(md, md < vision && map.los(eye.x, eye.y, mx, my)));
+        const a = (1 - tr.t / 0.1) * (1 - dimAt(md, md < vision && inCone(mx, my, 0) && map.los(eye.x, eye.y, mx, my)));
         if (a <= 0.01) continue;
         const rgb = tr.team === 'rival' ? '240,140,90' : '250,240,200';
         ctx.strokeStyle = 'rgba(' + rgb + ',' + a * 0.25 + ')';

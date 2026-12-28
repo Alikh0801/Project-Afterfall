@@ -19,6 +19,11 @@
     const v = JSON.parse(localStorage.getItem(VIEW_KEY) || 'null');
     if (v) renderer.setView(v.tilt, v.zoom);
   } catch (err) {}
+  const CONE_KEY = 'afterfall.cone';
+  try {
+    const c = localStorage.getItem(CONE_KEY);
+    if (c) renderer.setCone(c === 'on');
+  } catch (err) {}
   const GAME_KEYS = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ShiftLeft', 'ShiftRight', 'KeyC', 'KeyE', 'KeyR', 'KeyH', 'Space', 'Tab'];
   addEventListener('keydown', (e) => {
     if (app.mode !== 'raid') return;
@@ -29,6 +34,16 @@
     }
     if (e.code === 'F3') {
       renderer.debug = !renderer.debug;
+      e.preventDefault();
+      return;
+    }
+    // v0.4: V turns the view cone off and on, to compare
+    if (e.code === 'KeyV') {
+      const on = renderer.setCone(!renderer.cone());
+      try {
+        localStorage.setItem(CONE_KEY, on ? 'on' : 'off');
+      } catch (err) {}
+      renderer.note(on ? 'Baxış konusu: açıq (' + C.view.cone.half * 2 + '°)   ·   V bağlayır' : 'Baxış konusu: bağlı   ·   V açır');
       e.preventDefault();
       return;
     }
@@ -382,6 +397,11 @@
     // where a point z above the ground is on the 1280x720 view (v0.3: the view is angled)
     screenOf(wx, wy, z) {
       return renderer.worldToScreen(wx, wy, z || 0);
+    },
+    // v0.4: turn the view cone on or off (not saved); returns whether it is on
+    cone(on) {
+      if (on !== undefined) renderer.setCone(on);
+      return renderer.cone();
     },
     // v0.4: set the camera angle and distance (not saved), returns the view
     view(tilt, zoom) {
