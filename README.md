@@ -14,7 +14,7 @@ Kosmosdan gələn həşərat və yaratıqlar Yer kürəsini işğal edib, sağ q
 
 **Pre-production.**
 
-- **Dizayn:** GDD v0.3, 46 təsdiqlənmiş qərar (D-01…D-46).
+- **Dizayn:** GDD v0.3, 47 təsdiqlənmiş qərar (D-01…D-47).
 - **Prototip:** 2D brauzer prototipi **v0.2.1**-də tamamlandı: [prototype/](prototype/README.md). O, əsas dövrü yoxladı: səs → çağırışçı → dalğalar → extraction. Sahib onu bir neçə dəfə oynayıb və rəqəmlər onun rəylərinə görə tənzimlənib. İndi istinad kimi qalır (D-29). v0.3-də üstdən bucaqlı görünüş sınanır (D-45).
 - **Unreal:** sahib [öyrənmə planına](docs/UE5_LEARNING_PLAN.md) Modul 0-dan başlayıb (D-29). Öyrənmə ayrıca sandbox layihəsində gedir və repoya düşmür; əsl layihə Modul 7-dən sonra `unreal/` qovluğunda yaradılacaq.
 
