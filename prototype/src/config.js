@@ -18,7 +18,7 @@ AF.CONFIG = {
     // you still see `near` units. `edge` degrees soften the cone's side. V turns it off and on.
     cone: { on: true, half: 60, edge: 10, near: 95 },
     aimAssist: 10, // D-46: a creature counts as aimed at when the cursor is this close to its picture, px [Balans]
-    heights: { car: 22, crate: 18, barricade: 14, loot: 8, swarmling: 4, stalker: 7, brute: 12, caller: 16 },
+    heights: { car: 22, crate: 18, barricade: 14, loot: 8, swarmling: 6, stalker: 11, brute: 28, caller: 20 },
   },
 
   player: {

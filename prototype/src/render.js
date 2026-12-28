@@ -1146,183 +1146,210 @@
     }
 
     // ---------- creatures ----------
-    function legs(ctx, n, len, spread, base, phase, amp, col, w) {
-      ctx.strokeStyle = col;
-      ctx.lineWidth = w;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      for (let i = 0; i < n; i++) {
-        const along = n === 1 ? 0 : (i / (n - 1) - 0.5) * spread;
-        for (const side of [-1, 1]) {
-          const sw = Math.sin(phase + i * 2.1 + (side > 0 ? Math.PI : 0)) * amp;
-          ctx.moveTo(along, side * base);
-          ctx.lineTo(along + sw * 0.6 + len * 0.15, side * (base + len * 0.55));
-          ctx.lineTo(along + sw + len * 0.05 * (i - (n - 1) / 2), side * (base + len));
-        }
-      }
-      ctx.stroke();
-      ctx.lineCap = 'butt';
-    }
-    function eyes(ctx, x, dy, r, col) {
-      ctx.fillStyle = col;
-      ctx.fillRect(x, -dy - r / 2, r, r);
-      ctx.fillRect(x, dy - r / 2, r, r);
-      ctx.globalCompositeOperation = 'lighter';
-      glow(ctx, x + r / 2, 0, dy * 2.6 + 4, col.replace('rgb', 'rgba').replace(')', ',0.25)'));
-      ctx.globalCompositeOperation = 'source-over';
-    }
+    // v0.4: aliens stand on legs (Nexorat hangs on tendrils) in the angled view, drawn in view units like
+    // people. A point on an alien is (u along its facing, v to its side, z up, in world units).
     function drawAlien(ctx, a, t, mv) {
       ctx.save();
-      ctx.translate(a.x, a.y);
-      const face = a.face || 0;
-      const base = COL[a.kind];
-      const col = a.hitT > 0 ? '#ffffff' : base;
-      const r = a.radius;
+      screenT(ctx);
+      const face = a.face || 0, fx = Math.cos(face), fy = Math.sin(face);
+      const base = COL[a.kind], hit = a.hitT > 0, col = hit ? '#ffffff' : base;
+      const r = a.radius, L = C.view.heights[a.kind] || 6; // L: body centre height
+      const sx = a.x - OX, sy = syOf(a.y);
       const ph = t * (a.kind === 'brute' ? 7 : a.kind === 'stalker' ? 13 : 22) + a.id * 1.7;
-      ctx.fillStyle = 'rgba(0,0,0,0.38)';
+      const PX = (u, v) => sx + fx * u - fy * v;
+      const PY = (u, v, z) => sy + (fy * u + fx * v) * TILT - z * HK;
+      const rot = Math.atan2(fy * TILT, fx), c2 = Math.cos(rot) ** 2, s2 = 1 - c2;
+      // an egg-shaped body part: A along the facing, B to the side, H up
+      const blob = (u, v, z, A, B, H, fill) => {
+        const along = Math.sqrt(A * A * (fx * fx + fy * fy * TILT * TILT) + H * H * HK * HK * fy * fy);
+        const across = Math.hypot(B * TILT, H * HK) * c2 + B * s2;
+        ctx.fillStyle = fill;
+        ctx.beginPath();
+        ctx.ellipse(PX(u, v), PY(u, v, z), Math.max(along, 0.5), Math.max(across, 0.5), rot, 0, Math.PI * 2);
+        ctx.fill();
+      };
+      const body = (u, v, z, A, B, H, c) => {
+        blob(u, v, z - H * 0.18, A, B, H, hit ? col : shade(c, -0.32));
+        blob(u, v, z, A * 0.96, B * 0.94, H * 0.9, hit ? col : c);
+        blob(u - A * 0.1, v, z + H * 0.38, A * 0.62, B * 0.55, H * 0.45, hit ? col : shade(c, 0.16));
+      };
+      const dot = (u, v, z, s, c) => {
+        ctx.fillStyle = c;
+        ctx.fillRect(PX(u, v) - s / 2, PY(u, v, z) - s / 2, s, s);
+        ctx.globalCompositeOperation = 'lighter';
+        glow(ctx, PX(u, v), PY(u, v, z), s * 3 + 3, c.replace('rgb', 'rgba').replace(')', ',0.3)'));
+        ctx.globalCompositeOperation = 'source-over';
+      };
+      // legs go from a hip on the body to a foot on the ground, with a raised knee; the far ones are drawn first
+      const legsBack = [], legsFront = [];
+      const leg = (hu, hv, hz, fu, fv, knee, w, phase, stride, kneeFwd) => {
+        const s = Math.sin(ph + phase) * stride, up = Math.max(0, Math.cos(ph + phase)) * stride * 0.6;
+        const L2 = { hu, hv, hz, fu: fu + s, fv, fz: up, ku: (hu + fu + s) / 2 + (kneeFwd || 0), kv: hv + (fv - hv) * 0.62, kz: Math.max(hz, up) + knee, w };
+        (PY(L2.fu, fv, 0) < sy ? legsBack : legsFront).push(L2);
+      };
+      const drawLegs = (list, c) => {
+        ctx.strokeStyle = c;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        for (const q of list) {
+          ctx.lineWidth = q.w;
+          ctx.beginPath();
+          ctx.moveTo(PX(q.hu, q.hv), PY(q.hu, q.hv, q.hz));
+          ctx.lineTo(PX(q.ku, q.kv), PY(q.ku, q.kv, q.kz));
+          ctx.lineTo(PX(q.fu, q.fv), PY(q.fu, q.fv, q.fz));
+          ctx.stroke();
+        }
+      };
+      const legCol = hit ? col : shade(base, -0.5);
+      const amp = 0.06 + 0.94 * mv;
+      // facing away from the camera: the head is behind the body and its eyes are hidden
+      const away = fy < -0.25;
+      // the shadow stays on the ground
+      ctx.fillStyle = a.kind === 'caller' ? 'rgba(0,0,0,0.26)' : 'rgba(0,0,0,0.38)';
       ctx.beginPath();
-      ctx.ellipse(3, 5, r * 1.3, r, 0, 0, Math.PI * 2);
+      ctx.ellipse(sx + 2, sy + 1, r * 1.3, r * 1.3 * TILT, 0, 0, Math.PI * 2);
       ctx.fill();
-      // v0.3: the body stands (or floats) off the ground, its shadow stays below
-      const lift = HGT[a.kind] || 4;
-      ctx.translate(0, (-lift * P) / KY);
+
       if (a.kind === 'swarmling') {
-        ctx.rotate(face);
-        legs(ctx, 3, r * 1.1, r * 1.2, r * 0.45, ph, r * 0.45 * (0.25 + mv), shade(base, -0.45), 1.4);
-        ctx.fillStyle = col;
-        ctx.beginPath();
-        ctx.ellipse(-r * 0.15, 0, r * 1.1, r * 0.72, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = shade(base, -0.3);
-        ctx.beginPath();
-        ctx.ellipse(r * 0.85, 0, r * 0.5, r * 0.45, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillRect(-r * 0.9, -1, r * 1.4, 2);
-        ctx.strokeStyle = shade(base, -0.5);
-        ctx.lineWidth = 1.2;
-        ctx.beginPath();
-        ctx.moveTo(r * 1.2, -2);
-        ctx.lineTo(r * 1.7, -3.5 - Math.sin(ph * 1.3) * 1.2);
-        ctx.moveTo(r * 1.2, 2);
-        ctx.lineTo(r * 1.7, 3.5 + Math.sin(ph * 1.3) * 1.2);
-        ctx.stroke();
-        eyes(ctx, r * 0.95, 2.2, 2, 'rgb(232,255,154)');
-      } else if (a.kind === 'stalker') {
-        ctx.rotate(face);
-        legs(ctx, 2, r * 1.25, r * 1.3, r * 0.35, ph, r * 0.55 * (0.2 + mv), shade(base, -0.45), 2);
-        // tail
-        ctx.strokeStyle = shade(base, -0.25);
-        ctx.lineWidth = 3;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(-r * 1.2, 0);
-        ctx.quadraticCurveTo(-r * 1.9, Math.sin(ph * 0.5) * r * 0.5, -r * 2.5, Math.sin(ph * 0.5 + 1) * r * 0.7);
-        ctx.stroke();
-        ctx.lineCap = 'butt';
-        ctx.fillStyle = col;
-        ctx.beginPath();
-        ctx.ellipse(0, 0, r * 1.45, r * 0.62, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = shade(base, -0.25);
-        for (let k = -1; k <= 1; k++) {
-          ctx.beginPath();
-          ctx.ellipse(k * r * 0.5 - r * 0.1, 0, r * 0.22, r * 0.45, 0, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        ctx.fillStyle = shade(base, -0.15);
-        ctx.beginPath();
-        ctx.moveTo(r * 1.2, -r * 0.4);
-        ctx.lineTo(r * 2.0, 0);
-        ctx.lineTo(r * 1.2, r * 0.4);
-        ctx.closePath();
-        ctx.fill();
-        eyes(ctx, r * 1.25, 3.5, 3, 'rgb(214,239,176)');
-      } else if (a.kind === 'brute') {
-        ctx.rotate(face);
-        const lunge = a.lunge > 0 ? 5 : 0;
-        ctx.translate(lunge, 0);
-        // arms / claws
-        const sw = Math.sin(ph) * 3 * (0.3 + mv);
-        ctx.fillStyle = shade(base, -0.3);
-        roundRect(ctx, r * 0.35 + sw, -r * 1.05, r * 0.9, r * 0.5, 6);
-        ctx.fill();
-        roundRect(ctx, r * 0.35 - sw, r * 0.55, r * 0.9, r * 0.5, 6);
-        ctx.fill();
-        ctx.fillStyle = '#e6dcc0';
-        for (const s of [-1, 1]) {
-          for (let k = 0; k < 3; k++) {
-            ctx.beginPath();
-            const cy = s * (r * 0.8) + (k - 1) * 5, cx = r * 1.25 + (s < 0 ? sw : -sw);
-            ctx.moveTo(cx, cy - 1.5);
-            ctx.lineTo(cx + 7, cy);
-            ctx.lineTo(cx, cy + 1.5);
-            ctx.fill();
+        // six legs in a tripod gait
+        for (let i = 0; i < 3; i++)
+          for (const sd of [-1, 1]) {
+            const hu = (i - 1) * 0.42 * r;
+            leg(hu, sd * 0.45 * r, L, hu * 1.7, sd * 1.55 * r, r * 0.55, 1.4, (i % 2 === 0) === sd < 0 ? 0 : Math.PI, r * 0.45 * amp);
           }
-        }
-        ctx.fillStyle = col;
-        roundRect(ctx, -r, -r * 0.9, r * 1.8, r * 1.8, 12);
-        ctx.fill();
-        // armour plates along the back
-        ctx.fillStyle = shade(base, -0.28);
-        for (let k = 0; k < 3; k++) {
+        drawLegs(legsBack, legCol);
+        const head = () => {
+          body(0.85 * r, 0, L + 0.1 * r, 0.45 * r, 0.42 * r, 0.4 * r, shade(base, -0.25));
+          ctx.strokeStyle = legCol;
+          ctx.lineWidth = 1.1;
           ctx.beginPath();
-          ctx.ellipse(-r * 0.55 + k * r * 0.42, 0, r * 0.22, r * 0.75, 0, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        ctx.strokeStyle = 'rgba(0,0,0,0.5)';
-        ctx.lineWidth = 2;
-        roundRect(ctx, -r, -r * 0.9, r * 1.8, r * 1.8, 12);
-        ctx.stroke();
-        eyes(ctx, r * 0.65, 5, 3, 'rgb(255,176,112)');
-        ctx.restore();
-        ctx.save();
-        screenT(ctx);
-        bar(ctx, a.x - OX - 24, syOf(a.y, lift) - r * TILT - 12, 48, 4, a.hp / a.maxHp, COL.brute);
+          for (const sd of [-1, 1]) {
+            ctx.moveTo(PX(1.15 * r, sd * 0.15 * r), PY(1.15 * r, sd * 0.15 * r, L + 0.3 * r));
+            ctx.lineTo(PX(1.8 * r, sd * 0.45 * r), PY(1.8 * r, sd * 0.45 * r, L + 0.9 * r + Math.sin(ph * 1.3 + sd) * 1.2));
+          }
+          ctx.stroke();
+          if (away) return;
+          dot(1.2 * r, -0.2 * r, L + 0.2 * r, 2, 'rgb(232,255,154)');
+          dot(1.2 * r, 0.2 * r, L + 0.2 * r, 2, 'rgb(232,255,154)');
+        };
+        if (away) head();
+        body(-0.2 * r, 0, L, 0.95 * r, 0.72 * r, 0.6 * r, base);
+        if (!away) head();
+        drawLegs(legsFront, legCol);
+      } else if (a.kind === 'stalker') {
+        // four long legs with high knees, a whip tail
+        for (const hu of [-0.6, 0.6])
+          for (const sd of [-1, 1]) leg(hu * r, sd * 0.35 * r, L, hu * 1.6 * r, sd * 1.15 * r, r * 0.7, 2.2, (hu > 0) === sd > 0 ? 0 : Math.PI, r * 0.55 * amp);
+        drawLegs(legsBack, legCol);
+        const tail = () => {
+          ctx.strokeStyle = hit ? col : shade(base, -0.25);
+          ctx.lineWidth = 3;
+          ctx.lineCap = 'round';
+          const sw = Math.sin(ph * 0.5) * r * 0.5, sw2 = Math.sin(ph * 0.5 + 1) * r * 0.7;
+          ctx.beginPath();
+          ctx.moveTo(PX(-1.2 * r, 0), PY(-1.2 * r, 0, L));
+          ctx.quadraticCurveTo(PX(-1.9 * r, sw), PY(-1.9 * r, sw, L + 0.5 * r), PX(-2.6 * r, sw2), PY(-2.6 * r, sw2, L + 0.2 * r));
+          ctx.stroke();
+        };
+        const head = () => {
+          body(1.55 * r, 0, L + 0.15 * r, 0.55 * r, 0.32 * r, 0.3 * r, shade(base, -0.12));
+          if (away) return;
+          dot(1.75 * r, -0.16 * r, L + 0.3 * r, 3, 'rgb(214,239,176)');
+          dot(1.75 * r, 0.16 * r, L + 0.3 * r, 3, 'rgb(214,239,176)');
+        };
+        if (fy >= 0) tail();
+        if (away) head();
+        body(0, 0, L, 1.45 * r, 0.55 * r, 0.5 * r, base);
+        for (let k = -1; k <= 1; k++) blob(k * 0.5 * r - 0.1 * r, 0, L + 0.42 * r, 0.22 * r, 0.3 * r, 0.12 * r, hit ? col : shade(base, -0.28));
+        if (!away) head();
+        if (fy < 0) tail();
+        drawLegs(legsFront, legCol);
+      } else if (a.kind === 'brute') {
+        // a hunched giant on two thick legs, claws forward
+        const lunge = a.lunge > 0 ? 5 : 0, sw = Math.sin(ph) * 3 * (0.3 + mv);
+        for (const sd of [-1, 1]) leg(-0.1 * r, sd * 0.5 * r, L - 0.45 * r, -0.05 * r, sd * 0.62 * r, 0.05 * r, 7, sd < 0 ? 0 : Math.PI, r * 0.3 * amp, 0.35 * r);
+        drawLegs(legsBack, legCol);
+        const arm = (sd) => {
+          const cu = r + lunge + (sd < 0 ? sw : -sw), cv = sd * 0.78 * r, cz = L - 0.45 * r;
+          ctx.strokeStyle = hit ? col : shade(base, -0.3);
+          ctx.lineWidth = 6;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(PX(0.2 * r, sd * 0.85 * r), PY(0.2 * r, sd * 0.85 * r, L + 0.3 * r));
+          ctx.lineTo(PX(0.65 * r + lunge / 2, sd * 0.95 * r), PY(0.65 * r, sd * 0.95 * r, L - 0.1 * r));
+          ctx.lineTo(PX(cu, cv), PY(cu, cv, cz));
+          ctx.stroke();
+          ctx.strokeStyle = '#e6dcc0';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          for (let k = -1; k <= 1; k++) {
+            ctx.moveTo(PX(cu, cv + k * 3), PY(cu, cv + k * 3, cz));
+            ctx.lineTo(PX(cu + 7, cv + k * 4), PY(cu + 7, cv + k * 4, cz - 3));
+          }
+          ctx.stroke();
+        };
+        // the arm on the far side goes behind the body
+        const farSide = PY(0, -1, 0) < PY(0, 1, 0) ? -1 : 1;
+        const head = () => {
+          body(0.6 * r + lunge, 0, L + 0.4 * r, 0.3 * r, 0.32 * r, 0.26 * r, shade(base, -0.1));
+          if (away) return;
+          dot(0.85 * r + lunge, -0.13 * r, L + 0.45 * r, 3, 'rgb(255,176,112)');
+          dot(0.85 * r + lunge, 0.13 * r, L + 0.45 * r, 3, 'rgb(255,176,112)');
+        };
+        arm(farSide);
+        if (away) head();
+        body(lunge * 0.5, 0, L, 0.8 * r, 0.85 * r, 0.62 * r, base);
+        for (let k = 0; k < 3; k++) blob(-0.35 * r + k * 0.3 * r, 0, L + 0.52 * r, 0.16 * r, 0.6 * r, 0.12 * r, hit ? col : shade(base, -0.28));
+        if (!away) head();
+        arm(-farSide);
+        drawLegs(legsFront, legCol);
+        bar(ctx, sx - 24, sy - (L + r) * HK - 12, 48, 4, a.hp / a.maxHp, COL.brute);
       } else if (a.kind === 'caller') {
-        // tendrils
-        ctx.strokeStyle = shade(base, -0.35);
-        ctx.lineWidth = 2;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        for (let i = 0; i < 7; i++) {
-          const ang = (i / 7) * Math.PI * 2 + Math.sin(t * 0.7 + i) * 0.2;
-          const wv = Math.sin(t * 3 + i * 1.3) * 4;
-          ctx.moveTo(Math.cos(ang) * r * 0.8, Math.sin(ang) * r * 0.8);
-          ctx.quadraticCurveTo(
-            Math.cos(ang) * r * 1.5 - Math.sin(ang) * wv,
-            Math.sin(ang) * r * 1.5 + Math.cos(ang) * wv,
-            Math.cos(ang + 0.25) * r * 2.1,
-            Math.sin(ang + 0.25) * r * 2.1
-          );
-        }
-        ctx.stroke();
-        ctx.lineCap = 'butt';
+        // Nexorat floats; its tendrils reach down to the ground, its call pulses along the ground
         const pulse = a.alert ? 4 * Math.sin(t * 8) : 1.5 * Math.sin(t * 2);
         ctx.strokeStyle = 'rgba(160,122,224,' + (a.alert ? 0.75 : 0.45) + ')';
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.arc(0, 0, r + 8 + pulse, 0, Math.PI * 2);
+        ctx.ellipse(sx, sy, r + 10 + pulse, (r + 10 + pulse) * TILT, 0, 0, Math.PI * 2);
         ctx.stroke();
-        const sg = ctx.createRadialGradient(-r * 0.3, -r * 0.3, 1, 0, 0, r + 1);
-        sg.addColorStop(0, a.hitT > 0 ? '#ffffff' : '#d8c2ff');
+        const tendril = (i) => {
+          const ang = (i / 7) * Math.PI * 2 + Math.sin(t * 0.7 + i) * 0.2, wv = Math.sin(t * 3 + i * 1.3) * 4;
+          const ca = Math.cos(ang), sa = Math.sin(ang), ct = Math.cos(ang + 0.25), st = Math.sin(ang + 0.25);
+          ctx.moveTo(sx + ca * r * 0.6, sy + sa * r * 0.6 * TILT - (L - r * 0.5) * HK);
+          ctx.quadraticCurveTo(sx + ca * r * 1.5 - sa * wv, sy + (sa * r * 1.5 + ca * wv) * TILT - L * 0.45 * HK, sx + ct * r * 2, sy + st * r * 2 * TILT);
+        };
+        ctx.strokeStyle = hit ? col : shade(base, -0.35);
+        ctx.lineCap = 'round';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let i = 0; i < 7; i++) if (Math.sin((i / 7) * Math.PI * 2) < 0) tendril(i);
+        ctx.stroke();
+        const oy = sy - L * HK;
+        const sg = ctx.createRadialGradient(sx - r * 0.3, oy - r * 0.35, 1, sx, oy, r + 1);
+        sg.addColorStop(0, hit ? '#ffffff' : '#d8c2ff');
         sg.addColorStop(0.55, col);
         sg.addColorStop(1, '#4b2f7a');
         ctx.fillStyle = sg;
         ctx.beginPath();
-        ctx.arc(0, 0, r + pulse * 0.3, 0, Math.PI * 2);
+        ctx.arc(sx, oy, r + pulse * 0.3, 0, Math.PI * 2);
         ctx.fill();
         ctx.fillStyle = '#2a1840';
         ctx.beginPath();
-        ctx.arc(0, 0, r * 0.42, 0, Math.PI * 2);
+        ctx.ellipse(sx, oy + r * 0.12, r * 0.42, r * 0.36, 0, 0, Math.PI * 2);
         ctx.fill();
+        ctx.strokeStyle = hit ? col : shade(base, -0.35);
+        ctx.beginPath();
+        for (let i = 0; i < 7; i++) if (Math.sin((i / 7) * Math.PI * 2) >= 0) tendril(i);
+        ctx.stroke();
         ctx.globalCompositeOperation = 'lighter';
-        glow(ctx, 0, 0, r * 2.4, 'rgba(160,122,224,' + (a.alert ? 0.28 : 0.12) + ')');
+        glow(ctx, sx, oy, r * 2.4, 'rgba(160,122,224,' + (a.alert ? 0.28 : 0.12) + ')');
         ctx.globalCompositeOperation = 'source-over';
         ctx.fillStyle = COL.caller;
         ctx.font = '600 13px ' + FONT;
         ctx.textAlign = 'center';
-        gText(ctx, 'Nexorat', a.x, a.y, lift + r * TILT + 16);
+        ctx.fillText('Nexorat', sx, sy - (L + r) * HK - 12);
       }
+      ctx.lineCap = 'butt';
       ctx.restore();
     }
 
