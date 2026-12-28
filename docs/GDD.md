@@ -143,6 +143,8 @@ Raid zamanı müvəqqəti, məcburi olmayan razılaşma. Oyunçular bir-birinə 
 
 Məqsəd: oyunçu sadəcə "xəritənin sonuna" getmir, hansı çıxışın ona uyğun olduğuna qərar verir.
 
+**Sirenalı extraction [Təklif] (D-48, prototip v0.4-də sınanır):** daha yaxın çıxış, amma orada gözləyəndə sirena çalır, yadplanetlilər səsə gəlir və Nexorat-ın təhlükəsi artır. Yəni çıxış seçimi də risk qərarıdır (pillar 1, pillar 2). Bu, Conditional növünün bir variantıdır: şərt resurs deyil, səs-küydür. Rəqib botlar bu çıxışdan istifadə etmir. **[Balans]:** prototipdə çıxış şəhərin ortasındakı yol ayrıcındadır, gözləmə 8 saniyədir. Sirena hər saniyə 1100 px radiusda çalır, hər dəfə Nexorat-ın göstəricisinə +3 əlavə edir. Zonada dayanıb ən yaxın yadplanetliyə atəş açan bot 12 raiddən 9-da çıxdı. Fərq: vaxt aparan və diqqət çəkən çıxışlar başqa extraction oyunlarında da var; bizdə sirena birbaşa Nexorat-ın təhlükə sistemini qaldırır (Alien Reinforcement).
+
 ---
 
 ## 7. Ölüm və sığorta — üsyançı yadplanetlilər
@@ -300,6 +302,8 @@ Böyük yuvalar, çoxalma zonaları, qorunan resurs əraziləri, yaşayış sah�
 - Hadisələr nəticəsində yeni yuvalar yaranır.
 - Təhlükəsiz ərazi təhlükəli zonaya çevrilə bilər.
 
+**Prototip sınağı: canlı ekosistem [Təklif] (D-48):** v0.4-də şəhər güclü səslərin (atəş, sirena) yerini 90 saniyə yadda saxlayır. Birinci dəqiqədən sonra hər 40 saniyədə ən səs-küylü yerin yaxınlığında yeni yuva böyüyür: yerdən 200–600 px aralıda, oyunçudan ən az 450 px uzaqda, raid başına ən çox 6. Yuva 12 saniyəyə açılır, içindən 3 swarmling çıxır və bundan sonra dalğalar da oradan gələ bilir. Gəzən yadplanetli növbəti yerini seçəndə 35% ehtimalla yadda qalan səs-küylü yerə gedir (pillar 3, pillar 2). **[Balans]:** bütün rəqəmlər `prototype/src/config.js` → `ecosystem`-dədir. 3 dəqiqəlik səs-küylü döyüşdə (12 seed) orta hesabla 2,75 yeni yuva yarandı, yaxınlıqda gəzən yadplanetlilər ~6-dan ~15-ə çatdı. 60 saniyəlik döyüş testində (16 seed) sağ qalan 3-dən 1-ə düşdü, orta yaşama vaxtı 31 → 23 san. Bu çətinlik tamamilə ekosistemdən gəlir: o bağlananda nəticə v0.3.1 ilə eynidir.
+
 ### 9.3 Alien World Events **[Təklif]**
 
 | Hadisə | Nəticə |
@@ -441,7 +445,7 @@ Common → Uncommon → Rare → Biological → Legendary (unikal artefaktlar).
 
 Prototip bu suallara cavab verməlidir: üstdən görünüşdə 3D döyüş əyləncəlidirmi? Multiplayer stabil işləyirmi? Loot və extraction maraqlıdırmı? Baza motivasiya verirmi? Yadplanetlilər real təhlükə hissi yaradırmı?
 
-### 2D brauzer prototipi (v0.2.1-də tamamlandı, v0.3-də görünüş sınağı) **[Təsdiq]** (D-23, D-29, D-45)
+### 2D brauzer prototipi (v0.2.1-də tamamlandı, v0.3–v0.4-də sınaqlar) **[Təsdiq]** (D-23, D-29, D-45, D-48)
 Yuxarıda göstərilən UE5 miqyası oyun hazırlamaqda təcrübəsi olmayan biri üçün hələ də böyükdür (bax: [OPEN_QUESTIONS.md → Risklər](OPEN_QUESTIONS.md#c-risklər)). Ona görə UE5-dən əvvəl `prototype/` qovluğunda yuxarıdan görünüşlü 2D brauzer prototipi qurulur. Onun yeganə vəzifəsi bunu sübut etməkdir: səs → Nexorat → dalğa sistemi raidi gərginləşdirir və atışmanı riskli qərara çevirir. Tapşırıqlar [GAME_BRIEF.md](../GAME_BRIEF.md)-dədir. UE5 vertical slice bu sınaqdan sonra gəlir.
 
 **v0.2 əlavələri [Təsdiq] (D-27):** sahib v0.1-i oynadıqdan sonra seçib.
@@ -460,6 +464,8 @@ Yuxarıda göstərilən UE5 miqyası oyun hazırlamaqda təcrübəsi olmayan bir
 
 **v0.3.1 — nişan [Təsdiq] (D-46):** sahibin playtest-i: nişangah hədəfin üstündə olsa da güllə ona dəymirdi. İndi kursor canlının şəklinin üstündə (və ya ~10 px yaxında) olanda nişan ona alınır, güllə nişan nöqtəsindən ən çox 16 px o yana uçur. **Rəqib botlar [Təsdiq] (D-47):** eyni qayda botlara da aiddir: onların gülləsi də hədəflərinin yanında dayanır, yəni qaçırdıqları güllə arxadakı oyunçuya və ya yadplanetliyə dəymir.
 
+**v0.4 — altı sınaq [Təsdiq] (D-48):** sahib altı dəyişikliyin hamısını prototipdə görmək istədi. 1) Oyunda hər yerdə Nexorat adı yazılır. 2) Kameranın bucağı və məsafəsi oyun zamanı dəyişir ([ ] və − =, 0 əvvəlki vəziyyət); seçim brauzerdə yadda qalır. 3) Yadplanetlilər ayaq üstə dayanır. 4) Baxış konusu (V; bax: aşağıda "Üstdən kamera"). 5) Sirenalı extraction (bax: §6). 6) Canlı ekosistem (bax: §9.2). Qurmaq qərardır, mexanikaların özü isə **[Təklif]**-dir: sahib oynayandan sonra hər biri üçün saxla, ləğv et və ya park et deyəcək (Q-17). 1–4 yalnız görünüşü dəyişir. 5 və 6 simulyasiyanı dəyişir. Ekosistem `ecosystem.on: false` ilə bağlananda v0.2.1 marşrutu tam eyni nəticə verir.
+
 ### Növbəti build — UE5 sandbox, öyrənmə planı Modul 1–3 **[Təsdiq]** (D-29)
 Prototip əsas dövrün yuxarıdan görünüşdə işlədiyini göstərdi. Növbəti build eyni dövrü 3D-də, üstdən bucaqlı kamera ilə (D-44) yoxlayır: Dead City məhəlləsinin greybox-u, loot, 2 çıxış, raid taymeri, səs hadisələri, Nexorat, təhlükə göstəricisi və EASY / NORMAL / HARD dalğaları. Tapşırıqlar [UE5_LEARNING_PLAN.md](UE5_LEARNING_PLAN.md)-dədir. Sığorta və baza Modul 4-də, multiplayer Modul 7-də gəlir. Prototipdəki **[Təklif]** və **[Balans]** bəndləri UE5-də yenidən sınanır, rəqəmlər üçün başlanğıc `prototype/src/config.js`-dir.
 
@@ -473,7 +479,7 @@ Prototip əsas dövrün yuxarıdan görünüşdə işlədiyini göstərdi. Növb
 
 **Çiyin kamerası [Təsdiq] (D-36), D-44 ilə əvəz edilib:** kamera personajın sağ çiynindən baxır. **X** hər basılanda kamera yumşaq keçidlə o biri çiyinə keçir. Personaj getdiyi tərəfə dönür, kamera isə sərbəst fırlanır. Qaçarkən kameranı arxaya çevirib geri basanda personaj üzü kameraya tərəf tam sürətlə qaçır, oyunçu isə arxasındakı təhlükəni görür (pillar 1). Nişan rejimi (sağ siçan) silah modelindən əvvəl, D-39 ilə gəldi. Çiyni dəyişib künc arxasına özünü az göstərərək baxmaq olur (pillar 1). **[Balans]:** kameranın məsafəsi (təxminən 2,5 m) və çiyindən yana sürüşməsi (təxminən 60 sm) Play ilə yoxlanıb dəyişəcək.
 
-**Üstdən kamera [Təsdiq] (D-44):** third-person kamera ləğv edilib. Kamera personajın üstündədir və bir az bucaq altında baxır, tam yuxarıdan yox. Atmosfer Project Zomboid və Zero Sievert kimidir. Oyunun məntiqi dəyişmir, mühərrik UE5 qalır (D-26). **Nişan qaydası [Təsdiq] (D-46):** güllə nişangahın olduğu yerə qədər uçur və orada dayanır, nişanın arxasındakı uzaq hədəflərə dəymir. Nişangah canlının üstündə və ya ona çox yaxın olanda nişan həmin canlıya alınır, başqa yerdə yerdəki nöqtəyə. Yolda divar və ya canlı varsa, güllə ona dəyir. Rəqiblər də eyni qayda ilə atəş açır (D-47). **[Balans]:** canlıya yaxınlıq radiusu (prototipdə ~10 px) və güllənin nişandan o yana uçduğu məsafə (16 px). **[Təklif]:** oyunçu binaya girəndə dam və ön divarlar gizlənir; personajın görmədiyi yerlər qaranlıqda qalır (2D prototipdəki qaranlıq və görmə xətti kimi), yəni düşməni çox vaxt əvvəlcə səsindən tapmaq lazımdır (pillar 2). **[Balans]:** kameranın bucağı, hündürlüyü və məsafəsi Play ilə seçiləcək.
+**Üstdən kamera [Təsdiq] (D-44):** third-person kamera ləğv edilib. Kamera personajın üstündədir və bir az bucaq altında baxır, tam yuxarıdan yox. Atmosfer Project Zomboid və Zero Sievert kimidir. Oyunun məntiqi dəyişmir, mühərrik UE5 qalır (D-26). **Nişan qaydası [Təsdiq] (D-46):** güllə nişangahın olduğu yerə qədər uçur və orada dayanır, nişanın arxasındakı uzaq hədəflərə dəymir. Nişangah canlının üstündə və ya ona çox yaxın olanda nişan həmin canlıya alınır, başqa yerdə yerdəki nöqtəyə. Yolda divar və ya canlı varsa, güllə ona dəyir. Rəqiblər də eyni qayda ilə atəş açır (D-47). **[Balans]:** canlıya yaxınlıq radiusu (prototipdə ~10 px) və güllənin nişandan o yana uçduğu məsafə (16 px). **[Təklif]:** oyunçu binaya girəndə dam və ön divarlar gizlənir; personajın görmədiyi yerlər qaranlıqda qalır (2D prototipdəki qaranlıq və görmə xətti kimi), yəni düşməni çox vaxt əvvəlcə səsindən tapmaq lazımdır (pillar 2). **Baxış konusu [Təklif] (D-48, prototip v0.4-də sınanır):** personaj tam məsafəni yalnız nişan aldığı tərəfə 120°-lik konusda görür, bədəninin ətrafında qısa radius (prototipdə 95 px) qalır. Arxadakı canlıları yalnız səsdən bilir (pillar 2). Project Zomboid və Zero Sievert-də də belədir. **[Balans]:** kameranın bucağı, hündürlüyü və məsafəsi Play ilə seçiləcək; prototipdə bucağı və məsafəni oyun zamanı seçmək olur (v0.4), seçilən rəqəm UE5 üçün başlanğıcdır. Konusun eni və yaxın radius da sınaqla seçiləcək.
 
 **HUD [Təsdiq] (D-37):** düzülüş prototipdəki kimidir. Yuxarı solda loot paneli həmişə görünür: neçə əşya və cəmi neçə kr daşıdığını göstərir, yəni oyunçu nəyi itirə biləcəyini daim görür (pillar 1). Raid taymeri də bu paneldədir (D-38). Yuxarı ortada extraction paneli yalnız siqnal veriləndən sonra çıxır: çıxışın adı və geri sayım. Aşağı ortada "[E]" ipucu, axtarış zolağı və qısa mesajlar var. Çıxanda son ekranda böyük EXTRACTED yazısı, çıxışın adı, hər əşya öz dəyəri ilə və cəmi göstərilir. **[Balans]:** panellərin yeri və ölçüsü, mesajların ekranda qalma vaxtı (2–4 s) Play ilə yoxlanıb dəyişəcək.
 
@@ -514,3 +520,4 @@ Prototip əsas dövrün yuxarıdan görünüşdə işlədiyini göstərdi. Növb
 | v0.3.13 | Prototip v0.3 (D-45): üstdən bucaqlı görünüş və ayaq üstə personaj 2D prototipdə sınanır, simulyasiya dəyişmir |
 | v0.3.14 | Nişan qaydası (D-46): güllə nişangahın olduğu yerə qədər uçur, uzaq hədəflərə dəymir, canlının yanında kiçik radius var; prototip v0.3.1 |
 | v0.3.15 | Rəqib botlar da nişan qaydasına tabedir (D-47) |
+| v0.3.16 | Prototip v0.4 (D-48): Nexorat adı, kamera düymələri, ayaq üstə yadplanetlilər, baxış konusu, sirenalı extraction (§6) və canlı ekosistem (§9.2) sınaqları |

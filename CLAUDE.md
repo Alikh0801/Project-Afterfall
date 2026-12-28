@@ -2,7 +2,7 @@
 
 ## Layihə
 
-Top-down multiplayer extraction looter shooter (sci-fi survival / horror); kamera üstdən, bucaq altında baxır (D-44). **Pre-production:** dizayn GDD v0.3 mərhələsindədir. `prototype/`-dakı 2D brauzer prototipi v0.2.1-də dayandırılmışdı (D-29); v0.3-də üstdən bucaqlı görünüşü sınamaq üçün yenidən açılıb (D-45). Sahib UE5 öyrənmə planına başlayıb, UE layihəsi repoda hələ yoxdur.
+Top-down multiplayer extraction looter shooter (sci-fi survival / horror); kamera üstdən, bucaq altında baxır (D-44). **Pre-production:** dizayn GDD v0.3 mərhələsindədir. `prototype/`-dakı 2D brauzer prototipi v0.2.1-də dayandırılmışdı (D-29); v0.3-də üstdən bucaqlı görünüşü sınamaq üçün yenidən açılıb (D-45), v0.4-də altı sınaq var (D-48). Sahib UE5 öyrənmə planına başlayıb, UE layihəsi repoda hələ yoxdur.
 
 ## Dil
 
@@ -44,6 +44,7 @@ Hər dəyişiklikdən əvvəl `GAME_BRIEF.md`-ni oxu və dəyişikliyin hansı p
 - 2D prototip (D-23) v0.2.1-də dayandırılmışdı və istinad üçün qalır. Modul 3-də rəqəmlər üçün başlanğıc nöqtəsidir.
   - v0.3 (D-45) yalnız görünüşü dəyişir: kamera bucaq altında, personaj ayaq üstə fiqurdur. Simulyasiya v0.2.1 ilə eynidir. Proyeksiya `render.js`-dədir (`syOf`, `groundT`, `screenToWorld`), tənzimləmələr `config.js` → `view`-dadır. Testdə `AF.test.screenOf(x, y, z)` nöqtənin ekrandakı yerini, `AF.test.aimAt(sx, sy)` kursorun nəyə nişan aldığını verir.
   - v0.3.1 (D-46): nişan ekranda canlının şəklinə görə alınır (`renderer.pick`, `view.aimAssist`); güllə nişan nöqtəsindən ən çox `aimReach` o yana uçur (`game.js` → `fire`). Bu simulyasiyanı dəyişir: atışma marşrutlarını köhnə build ilə müqayisə et.
+  - v0.4 (D-48): kamera bucağı və məsafəsi `renderer.setView` (`[ ]`, `- =`), baxış konusu `view.cone` (V; `AF.test.cone(on)`), sirenalı çıxış `config.sirenExit`, canlı ekosistem `config.ecosystem` (`game.js` → `updateEcosystem`). Konus, kamera və yadplanetlilərin görünüşü yalnız çəkməni dəyişir. Ekosistem simulyasiyanı dəyişir: köhnə marşrutla müqayisə üçün `AF.CONFIG.ecosystem.on = false` et (onda v0.2.1 marşrutu eyni nəticə verir). Test səhifəsi hər kadr özü çəkir: ekran görüntüsü üçün çəkdikdən dərhal sonra `canvas.toDataURL()` götür.
   - v0.2.1 (D-27 + playtest düzəlişləri): vanilla JS, build addımı yoxdur, `index.html` birbaşa açılır. Səs nümunələri `prototype/assets/sfx/`-dədir və `node prototype/tools/embed-sfx.js` ilə `src/sfx-data.js`-ə yığılır (file:// üçün). Bütün rəqəmlər `prototype/src/config.js`-dədir; götürülmüş fərziyyələr `prototype/README.md`-dədir.
   - Simulyasiya deterministdir (sabit addım, seed-li RNG). `index.html?test=1` + `AF.test` API ilə Playwright marşrutları qurulur; dəyişiklikdən sonra eyni marşrutları yenidən işlət və nəticəni müqayisə et.
 - UE layihəsi əlavə olunanda `unreal/` qovluğunda olacaq. Onda `.uasset` və `.umap` üçün Git LFS və Unreal-a uyğun `.gitignore` lazım olacaq.

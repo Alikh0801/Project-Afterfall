@@ -1,6 +1,8 @@
-# Səs prototipi v0.3.1 (2D brauzer)
+# Səs prototipi v0.4 (2D brauzer)
 
 **Status:** v0.2.1-də dayandırılmışdı (D-29). v0.3-də üstdən bucaqlı görünüşü (D-44) sınamaq üçün yenidən açılıb (D-45): yalnız görünüş dəyişib, simulyasiya və rəqəmlər v0.2.1 ilə eynidir. İş UE5-də davam edir; bu prototip davranış və rəqəmlər üçün istinad kimi qalır.
+
+**v0.4 (D-48):** altı sınaq əlavə olunub: kamera düymələri, baxış konusu, ayaq üstə yadplanetlilər, sirenalı extraction və canlı ekosistem. Oyunda çağırışçı indi **Nexorat** adlanır (D-40); bu sənədin köhnə qeydlərində əvvəlki ad qalır. Hər sınaq üçün saxla, ləğv et və ya park et qərarı sahibindir (Q-17).
 
 Qərarlar: D-23, v0.2 əlavələri D-27. Yuxarıdan görünən 2D raid: ölü şəhərin bir hissəsi, loot, iki extraction nöqtəsi, üç çağırışçı (hər birinin mühafizəsi var), xəritədə gəzən yadplanetlilər və dalğalar, üç rəqib bot squad, sığorta və susdurucu. Qrafika oxunaqlılıq üçündür və UE5-ə keçmir.
 
@@ -26,12 +28,20 @@ Qərarlar: D-23, v0.2 əlavələri D-27. Yuxarıdan görünən 2D raid: ölü ş
 | R / H | Daraq doldurmaq / aptek |
 | Esc | Fasilə |
 | M | Səsi aç / bağla (başlıqdakı "Səs" düyməsi də eynisini edir; seçim yadda qalır) |
+| V | Baxış konusunu bağla / aç (v0.4; seçim yadda qalır) |
+| [ ] | Kameranın bucağı: daha alçaq / daha dik (v0.4) |
+| − = | Kameranın məsafəsi: uzaq / yaxın (v0.4) |
+| 0 | Kameranı əvvəlki vəziyyətə qaytar. Bucaq və məsafə ekranda yazılır və yadda qalır |
 | F3 | Debug: bütün düşmənlər, yolları, çağırışçının təhlükə rəqəmi |
 
 ## Ekranda nə var
 
 - **Bucaqlı kamera** (v0.3): kamera üstdən, bir az bucaq altında baxır. Divarlar, maşınlar, qutular və canlılar yerdən qalxır. İçində olduğun binanın divarları alçalır ki, içəri görünsün. Səni örtən divar və ya maneə yarışəffaf olur. Personaj ayaq üstə duran fiqurdur: üzü nişan tərəfə dönür, arxası dönəndə çantası görünür. Kursoru canlının şəklinin üstünə və ya yanına qoy: nişan ona alınanda canlının ətrafında künc işarələri çıxır. Güllə kursorun olduğu yerə qədər uçur, arxadakı uzaq hədəflərə dəymir (v0.3.1, D-46).
 - **Qaranlıq və görmə xətti:** yalnız divarların arxasında olmayan yerləri görürsən.
+- **Baxış konusu** (v0.4): tam məsafəni yalnız kursora tərəf, 120°-lik konusda görürsən. Bədəninin ətrafında qısa radius (95 px) qalır. Konusdan kənardakı yadplanetlilər və rəqiblər çəkilmir, onlara nişan almaq olmur, arxadakı divarlar qaralır. Arxanı səs halqalarından və səslərdən bilirsən. V ilə bağlanır.
+- **Yadplanetlilər ayaq üstə** (v0.4): swarmling altı, stalker dörd uzun ayaq üstündə, brute iki qalın ayaq üstündə dayanır və yeriyəndə addımlayır. Nexorat havada asılıb, çıxıntıları yerə uzanır, çağırış halqası yerdə yayılır. Arxası sənə dönəndə gözləri görünmür.
+- **Sirenalı extraction** (v0.4): şəhərin ortasındakı yol ayrıcında sarı zona (Sirena qülləsi). Yaxındır, amma 8 saniyə gözləyəndə hər saniyə sirena çalır: qırmızı halqa yayılır, yadplanetlilər səsə gəlir, Nexorat-ın təhlükəsi artır. Rəqiblər ondan istifadə etmir. Oxlarda, minimapda və böyük xəritədə sarıdır.
+- **Canlı ekosistem** (v0.4): atəş açdığın yerlər yadda qalır. Birinci dəqiqədən sonra oralarda yeni yuvalar böyüyür (yerdə tədricən böyüyən çuxur), 12 saniyəyə açılır və içindən swarmling-lər çıxır. Gəzən yadplanetlilər də səs-küylü yerlərə toplaşır. Hesabatda "Yeni yuvalar" sayı və xronologiyada nə vaxt yarandıqları görünür.
 - **Səs halqaları** qaranlığın üstündə çəkilir: səsi "görürsən". Açıq rəngli halqa sənin səsindir, qırmızı rəqiblərin, böyük bənövşəyi halqa çağırışçının dalğa çağırışıdır.
 - **Təhlükə göstəricisi** (yuxarıda ortada): ən yüksək həyəcanda olan çağırışçının mərhələsi (EASY / NORMAL / HARD), növbəti dalğaya qalan vaxt.
 - **Yaşıl oxlar:** extraction nöqtələrinin istiqaməti və məsafəsi. Bənövşəyi ox son çağırışın gəldiyi yeri göstərir.
@@ -76,6 +86,9 @@ Bunlar qərar deyil, prototipin işləməsi üçün götürülüb. Hamısı `src
 | Əlavə sursat düşərgədə sabit qiymətə alınır: tapança +24 güllə 40 kr, avtomat +30 güllə 60 kr. Tam oyunda bunun yerini Player Market və ya crafting tuta bilər | D-14, R-06 |
 | Çağırışçı hər 2,5–4,5 saniyədən bir tıqqıldayır (həyəcanda daha tez). 950 px-ə qədər eşidilir, yəni onu qulaqla tapmaq olar | Q-07, §8.2 |
 | Oyunçunun nəyi nə qədər uzaqdan eşitdiyi (`audio.range`) yadplanetlilərin eşitməsindən ayrıdır və oyuna təsir etmir. Məsələn, rəqib addımları 430 px-ə qədər eşidilir | — |
+| Baxış konusu 120° (hər tərəfə 60° + 10° yumşaq kənar), yaxın radius 95 px. Konus yalnız oyunçunun gördüyünə təsir edir, yadplanetlilərin və botların görməsi dəyişmir (`view.cone`) | §15 |
+| Sirenalı çıxış: gözləmə 8 san, sirena hər saniyə 1100 px radiusda, hər dəfə Nexorat-a +3 təhlükə. Əvvəlcə 10 san, 1400 px, +4 sınandı: dayanıb atəş açan bot 6 raiddən yalnız 1-də çıxdı (`sirenExit`) | Q-08, §6 |
+| Canlı ekosistem: 500 px-dən güclü səslər 90 san yadda qalır; 60-cı saniyədən hər 40 san yeni yuva, ən çox 6; yuva səs-küylü yerdən 200–600 px, oyunçudan ən az 450 px, başqa yuvadan ən az 260 px aralı; 12 san sonra açılır, 3 swarmling; gəzən yadplanetli 35% ehtimalla 1400 px-ə qədər uzaqdakı səs-küylü yerə gedir (`ecosystem`) | D-15, §9.2 |
 
 ## Fayllar
 
@@ -105,7 +118,7 @@ Simulyasiya deterministdir: eyni seed və eyni girişlər eyni raidi verir. Səs
 
 ## Avtomatik yoxlama
 
-`index.html?test=1` açılanda oyun real vaxtda işləmir, `AF.test` ilə idarə olunur (`start`, `step`, `run`, `walkTo`, `lootNearest`, `ffToEnd`, `snapshot`, `results`; v0.3-dən `screenOf`: yer nöqtəsinin ekrandakı yeri). v0.1 üçün Playwright ilə yoxlanılan marşrutlar:
+`index.html?test=1` açılanda oyun real vaxtda işləmir, `AF.test` ilə idarə olunur (`start`, `step`, `run`, `walkTo`, `lootNearest`, `ffToEnd`, `snapshot`, `results`; v0.3-dən `screenOf`: yer nöqtəsinin ekrandakı yeri; v0.4-dən `view(tilt, zoom)`: kamera, `cone(on)`: baxış konusu). v0.1 üçün Playwright ilə yoxlanılan marşrutlar:
 
 | Marşrut | Nəticə |
 |---|---|
@@ -124,11 +137,21 @@ Bu yoxlamalar sistemlərin işlədiyini göstərir, **əyləncəli olub-olmadı�
 2. Dalğa gələndə qaçmaq, vuruşmaq və ya çağırışçını axtarmaq arasında real seçim hiss etdinmi?
 3. Sığorta almaq qərarı mənalı idimi?
 4. Rəqib squad-ı görəndə nə hiss etdin: qorxu, maraq, yoxsa heç nə?
+5. Baxış konusu ilə arxanı səsdən izləmək maraqlı idi, yoxsa sadəcə əsəbiləşdirdi? (V ilə müqayisə et.)
+6. Sirenalı çıxış yaxın olsa da, ondan istifadə etmək qorxulu qərar idimi?
+7. Atışma olan yerə sonra qayıdanda yadplanetlilərin çoxaldığını, yeni yuvaları hiss etdinmi?
+8. Hansı kamera bucağı və məsafəsi ən yaxşı görünür? Ekranda yazılan rəqəmi de.
 
 ## Dəyişikliklər
 
 | Versiya | Dəyişiklik | Səbəb və yoxlama |
 |---|---|---|
+| v0.4 | **Nexorat adı:** HUD-da, mesajlarda, hesabatda və düşərgə mətnində "çağırışçı" əvəzinə Nexorat yazılır | D-40 adı UE5-də artıq işlənir. Səs fayllarının adları dəyişmir |
+| v0.4 | **Kamera düymələri:** [ ] bucağı (30°-dən 72°-yə qədər, 0,05 addımla), − = məsafəni (62–150%) dəyişir, 0 əvvəlki vəziyyətə qaytarır. Bucaq dikləşdikcə divarlar və canlılar alçalır (bucağın kosinusu ilə). HUD ölçüsü dəyişmir. Seçim brauzerdə yadda qalır | Sahibin seçimi (D-48): UE5 kamerası üçün bucağı oynaya-oynaya seçmək. Nişan yoxlaması (hər canlı növü, 4 istiqamət, radius, uzaq və yaxın hədəf) üç kamerada (49° 100%, 64° 125%, 33° 75%) eyni nəticə verdi |
+| v0.4 | **Ayaq üstə yadplanetlilər:** ayaqlar bədəndən yerə uzanır və yeriyəndə addımlayır, baş və quyruq baxdığı tərəfə görə önə və ya arxaya çəkilir. Nişan üçün bədən hündürlüyü: swarmling 6, stalker 11, brute 28, Nexorat 20 px | Sahibin seçimi (D-48). Dörd növ dörd istiqamətdə, dayanan və yeriyən halda yaxından yoxlandı. 42 yadplanetli olan səhnədə bir kadr 6,2 ms |
+| v0.4 | **Baxış konusu** (bax: "Ekranda nə var") | Sahibin seçimi (D-48), pillar 2. Yalnız çəkməni dəyişir: v0.2.1 marşrutu tam eyni nəticə verir. Konus açıq: qarşıdakı stalker-ə nişan alınır, arxadakı swarmling görünmür və ona nişan alınmır; konus bağlı: ikisi də görünür |
+| v0.4 | **Sirenalı extraction** (Q-08) | Sahibin seçimi (D-48), pillar 1. Zonada dayanıb ən yaxın yadplanetliyə atəş açan bot (12 seed, 30-cu saniyədə): 9 raiddə çıxdı, qalan sağlamlıq 5–100. Sirena 8 saniyədə 9 dəfə çalır, yaxındakı Nexorat-ın göstəricisi ~0-dan 27–46-ya qalxır. Rəqiblər bu çıxışı seçmir. v0.2.1 marşrutu tam eyni nəticə verir |
+| v0.4 | **Canlı ekosistem** (D-15 sınağı) | Sahibin seçimi (D-48), pillar 3. 3 dəqiqəlik səs-küylü döyüş, 12 seed: orta hesabla 2,75 yeni yuva (döyüşdən 480–600 px aralıda), 700 px içində gəzən yadplanetlilər ~6 → ~15, HARD dalğaları 2,3 → 3,3. 60 saniyəlik döyüş, 16 seed: sağ qalan 3 → 1, orta yaşama vaxtı 31,3 → 23,2 san. Ekosistem bağlananda (`ecosystem.on: false`) nəticə v0.3.1 ilə eynidir, yəni bu fərq yalnız ekosistemdəndir. Bir kadr ~6 ms. Brauzer xətası yoxdur |
 | v0.3.1 | **Nişan (D-46):** kursor canlının ekrandakı şəklinin üstündə və ya ona ~10 px yaxın olanda nişan həmin canlıya alınır və o, künc işarələri ilə göstərilir. Başqa yerdə nişan kursorun altındakı yerə alınır. Güllə nişan nöqtəsindən ən çox 16 px o yana uçur, yolda divar və ya canlı varsa, ona dəyir. Eyni qayda rəqib botlara da aiddir (D-47) | Sahibin playtest-i: "nişangah hədəfin üzərində olsa belə onu öldürmür". Səbəb: v0.3-də siçan sinə hündürlüyünə (20 px) nişan alırdı, alçaq yadplanetlilərdə nişan onların ~20 px yanına düşürdü. Yoxlama: hər canlı növünə (swarmling, stalker, brute, Nexorat, rəqib) şimal, şərq, cənub və şimal-qərbdən 180 px-dən kursor şəklin ortasında: hamısında 6 atəşdən 6-sı dəydi. Kursor swarmling-in kənarından 6 px aralı: nişan alındı; 12, 16, 20, 30 px: alınmadı. Kursor yerdə 150 px şimalda, stalker eyni xəttdə 400 px-də: 6 atəşdən heç biri dəymədi. Stalker 120 px-də, kursor 300 px-də: 6-sı da dəydi. Yan təsir: qaçan güllə artıq arxadakı canlıya dəymir. Eyni 60 saniyəlik atışma (16 seed, bot hədəfin mərkəzinə nişan alır): dəymə 67% → 59%, 100 atəşə öldürülən 44 → 43, sağ qalan 4/16 → 3/16, orta yaşama vaxtı 38,5 → 31,3 san. Kadr vaxtında fərq yoxdur |
 | v0.3 | **Üstdən bucaqlı kamera:** yer şaquli istiqamətdə 0,75 dəfə sıxılır. Divarlar (46 px), maşınlar (22), qutular (18), barrikadalar (14) və loot qutuları yerdən qalxır, hamısı canlılarla birlikdə arxadan önə doğru çəkilir. Qaranlıq və görmə xətti yerə düşür, qalxan hər şey öz məsafəsinə və görünüb-görünməməsinə görə qaralır. İçində olduğun binanın divarları 9 px-ə qədər alçalır, səni örtən divar yarışəffaf olur. Siçan sinə hündürlüyündən (20 px) nişan alır | Sahibin istəyi (D-45): UE5-də davam etməzdən əvvəl D-44 görünüşünü görmək. Eyni marşrut (seed 7: Mağazaya get, 2 qutu, 3 san atəş, 20 san, sona qədər) v0.2.1 ilə tam eyni nəticə verdi: simulyasiya dəyişməyib. Bir kadrın çəkilməsi (GPU-suz test maşını, 1280×720): 3,8 → 5,6 ms, 42 yadplanetli olan səhnədə 5,7 ms. Brauzer xətası yoxdur |
 | v0.3 | **Ayaq üstə personaj:** oyunçu və rəqiblər üstdən bucaqla görünən fiqurlardır: kölgə, yeriyəndə hərəkət edən ayaqlar, gövdə, dəbilqə, çanta və silah. Üz nişan tərəfə (rəqiblərdə hərəkət tərəfə) dönür: önə baxanda vizor, arxaya baxanda çanta görünür. Yadplanetlilər yerdən bir az qalxıb, kölgələri yerdə qalır | Eyni istək. Fiqur dörd istiqamətdə və rəqiblər yaxından ekran görüntüsü ilə yoxlandı. Görünüşün özü sınaqdır: saxla, ləğv et və ya park et qərarı sahibindir |
