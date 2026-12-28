@@ -218,6 +218,7 @@
         if (r > stats.loudest) stats.loudest = r;
       }
       if (team !== 'player' && team !== 'rival') return;
+      if (ECO.on && r >= ECO.loud) remember(x, y, r);
       for (const a of aliens) {
         if (!a.alive) continue;
         const d = U.dist(x, y, a.x, a.y);
@@ -230,6 +231,70 @@
       }
     }
     g.noise = noise;
+
+    // ---------- living ecosystem (v0.4, a 2D test of D-15) ----------
+    // The city remembers where it was loud; new hives grow there and wandering aliens drift there.
+    const ECO = C.ecosystem || { on: false };
+    g.loud = [];
+    g.newHives = [];
+    let spreadT = 0;
+    function remember(x, y, r) {
+      for (const m of g.loud) {
+        if (U.dist2(m.x, m.y, x, y) < 200 * 200) {
+          m.w += r;
+          m.t = g.time;
+          return;
+        }
+      }
+      g.loud.push({ x, y, w: r, t: g.time });
+      if (g.loud.length > 40) g.loud.shift();
+    }
+    // all hives waves and roamers can use: the map's own and the new ones that have opened
+    function hives() {
+      if (!g.newHives.length) return map.hives;
+      return map.hives.concat(g.newHives.filter((h) => h.open));
+    }
+    function loudest() {
+      let best = null, bw = 0;
+      for (const m of g.loud) {
+        const w = m.w * (1 - (g.time - m.t) / ECO.memory);
+        if (w > bw) {
+          bw = w;
+          best = m;
+        }
+      }
+      return best;
+    }
+    function updateEcosystem(dt) {
+      g.loud = g.loud.filter((m) => g.time - m.t < ECO.memory);
+      for (const h of g.newHives) {
+        if (h.open || g.time - h.born < ECO.growTime) continue;
+        h.open = true;
+        for (let i = 0; i < ECO.brood; i++) spawnAlien('swarmling', h.x + rng.range(-25, 25), h.y + rng.range(-25, 25), { roam: true, home: { x: h.x, y: h.y } });
+        emit('spawn', h.x, h.y);
+        log('Yeni yuva açıldı, ' + ECO.brood + ' swarmling çıxdı');
+        if (U.dist(h.x, h.y, g.player.x, g.player.y) < 900) msg('Yaxınlıqda yeni yuva açıldı', 'caller');
+      }
+      if (g.time < ECO.spreadFrom || g.newHives.length >= ECO.maxNew) return;
+      spreadT -= dt;
+      if (spreadT > 0) return;
+      const m = loudest();
+      if (!m) return;
+      spreadT = ECO.spreadEvery;
+      const all = map.hives.concat(g.newHives);
+      for (let k = 0; k < 12; k++) {
+        // near the loud place, but you are often standing in it: look up to 600 px around
+        const a = rng.range(-Math.PI, Math.PI), d = rng.range(200, 600);
+        const q = nav.freePoint(U.clamp(m.x + Math.cos(a) * d, 80, map.w - 80), U.clamp(m.y + Math.sin(a) * d, 80, map.h - 80));
+        if (U.dist(q.x, q.y, g.player.x, g.player.y) < ECO.minPlayer) continue;
+        if (map.extractAt(q.x, q.y)) continue;
+        if (all.some((h) => U.dist(h.x, h.y, q.x, q.y) < ECO.minHive)) continue;
+        g.newHives.push({ x: q.x, y: q.y, born: g.time, open: false });
+        stats.newHives = (stats.newHives || 0) + 1;
+        log('Səs-küylü yerdə yeni yuva böyüyür');
+        return;
+      }
+    }
 
     // ---------- callers and waves (GDD 8.2-8.4) ----------
     function callerHear(c, x, y, kind, src) {
@@ -274,7 +339,7 @@
       const p = g.player;
       const focus = p.alive ? p : c.zone || c;
       let best = null, bd = Infinity, far = null, fd = -1;
-      for (const h of map.hives) {
+      for (const h of hives()) {
         const dp = U.dist(h.x, h.y, focus.x, focus.y);
         const dc = U.dist(h.x, h.y, c.x, c.y);
         if (dp >= C.threat.minSpawnDistance && dc < bd) {
@@ -348,6 +413,19 @@
       );
       aliens.push(a);
       return a;
+    }
+    // v0.4: the nearest remembered loud place within reach, picked with chance ECO.gather
+    function gatherSpot(a) {
+      if (rng.next() >= ECO.gather) return null;
+      let best = null, bd = ECO.gatherRange * ECO.gatherRange;
+      for (const m of g.loud) {
+        const d = U.dist2(a.x, a.y, m.x, m.y);
+        if (d < bd) {
+          bd = d;
+          best = m;
+        }
+      }
+      return best;
     }
     function investigate(a, x, y) {
       a.state = 'investigate';
@@ -445,9 +523,16 @@
           if (a.waitT <= 0) {
             const gd = a.guard && a.guard.alive ? a.guard : null;
             if (gd) a.home = { x: gd.x, y: gd.y };
-            if (a.roam && a.state === 'wander' && rng.next() < 0.5) {
+            const spot = ECO.on && a.state === 'wander' && !a.summoned && !gd && g.loud.length ? gatherSpot(a) : null;
+            if (spot) {
+              // v0.4: a wanderer walks over to a place where it was loud
+              a.home = { x: spot.x, y: spot.y };
+              navTo(a, spot.x + rng.range(-120, 120), spot.y + rng.range(-120, 120), true);
+              a.waitT = rng.range(2, 4);
+            } else if (a.roam && a.state === 'wander' && rng.next() < 0.5) {
               // A roamer walks over to another hive, so aliens move across the whole map (v0.2.1).
-              const h = map.hives[Math.floor(rng.next() * map.hives.length)];
+              const hs = hives();
+              const h = hs[Math.floor(rng.next() * hs.length)];
               a.home = { x: h.x, y: h.y };
               navTo(a, h.x + rng.range(-100, 100), h.y + rng.range(-100, 100), true);
               a.waitT = rng.range(1, 3);
@@ -1191,6 +1276,7 @@
       if (g.phase === 'play') updatePlayer(dt, inp);
       if (g.phase === 'done') return;
       updateSquads(dt);
+      if (ECO.on) updateEcosystem(dt);
       for (const r of rivals) if (active(r)) updateRival(r, dt);
       for (let i = 0; i < aliens.length; i++) {
         const a = aliens[i];

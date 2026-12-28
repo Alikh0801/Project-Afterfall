@@ -67,6 +67,16 @@ AF.CONFIG = {
   // siren sounds every `every` seconds: a noise of radius `noise` that aliens and Nexorat hear. Rivals avoid it.
   sirenExit: { on: true, name: 'Sirena qülləsi', x: 1930, y: 1030, w: 140, h: 140, time: 8, noise: 1100, every: 1 },
 
+  // v0.4 living ecosystem (a 2D test of D-15) [Balans]. The city remembers loud places (shots, sirens) for
+  // `memory` seconds. From `spreadFrom` on, every `spreadEvery` seconds a new hive grows near the loudest
+  // remembered place (never closer than `minPlayer` to you); after `growTime` it opens, `brood` swarmlings
+  // crawl out and waves can come from it. A wandering alien walks to a remembered loud place with chance
+  // `gather` when it picks where to go next. Set on: false to play without it.
+  ecosystem: {
+    on: true, memory: 90, loud: 500, spreadFrom: 60, spreadEvery: 40, maxNew: 6, growTime: 12, brood: 3,
+    minPlayer: 450, minHive: 260, gather: 0.35, gatherRange: 1400,
+  },
+
   suppressor: { noise: 0.55, damage: 0.85 }, // multipliers on the weapon's shot noise and damage
 
   // Alien Reinforcement & Threat Escalation (GDD 8, D-18..D-20).

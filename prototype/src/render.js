@@ -579,9 +579,21 @@
         gText(ctx, z.name, z.x + z.w / 2, z.y + z.h / 2, -13);
       }
 
+      // v0.4: new hives grow where it was loud (living ecosystem)
+      for (const h of g.newHives || []) {
+        if (!inView(h.x, h.y, 50)) continue;
+        const k = Math.min(1, (t - h.born) / C.ecosystem.growTime);
+        ctx.save();
+        ctx.translate(h.x, h.y);
+        ctx.scale(0.25 + 0.75 * k, 0.25 + 0.75 * k);
+        ctx.translate(-h.x, -h.y);
+        ctx.globalAlpha = 0.4 + 0.6 * k;
+        drawHive(ctx, h);
+        ctx.restore();
+      }
       // hives breathe a little violet light
       ctx.globalCompositeOperation = 'lighter';
-      for (const h of map.hives) if (inView(h.x, h.y, 40)) glow(ctx, h.x, h.y, 30, 'rgba(160, 122, 224, ' + (0.06 + 0.05 * Math.sin(t * 1.6 + h.x)) + ')');
+      for (const h of g.newHives ? map.hives.concat(g.newHives) : map.hives) if (inView(h.x, h.y, 40)) glow(ctx, h.x, h.y, 30, 'rgba(160, 122, 224, ' + (0.06 + 0.05 * Math.sin(t * 1.6 + h.x)) + ')');
       ctx.globalCompositeOperation = 'source-over';
 
       // decals

@@ -283,6 +283,7 @@
         ['Alınan zərər', Math.round(st.damageTaken)],
         ['Axtarılan qutu', st.searched],
         ['Sirena', st.sirens ? st.sirens + ' dəfə çaldı' : 'çalmadı'],
+        ['Yeni yuvalar', st.newHives || 0],
         ['Rəqiblər', rivalSummary(res.rivals)],
       ];
       $('res-stats').innerHTML = rows.map((r) => '<dt>' + r[0] + '</dt><dd>' + esc(r[1]) + '</dd>').join('');
