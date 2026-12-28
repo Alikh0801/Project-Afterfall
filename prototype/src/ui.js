@@ -277,7 +277,7 @@
         ['Atəş / isabət', st.shots + ' / ' + st.hits],
         ['Ən yüksək təhlükə', st.maxStage || 'yox'],
         ['Dalğalar (E/N/H)', st.waves.EASY + ' / ' + st.waves.NORMAL + ' / ' + st.waves.HARD],
-        ['Çağırışçını ilk oyadan', st.callerAlertedBy === 'player' ? 'sən' : st.callerAlertedBy === 'rival' ? 'rəqiblər' : 'heç kim'],
+        ['Nexorat-ı ilk oyadan', st.callerAlertedBy === 'player' ? 'sən' : st.callerAlertedBy === 'rival' ? 'rəqiblər' : 'heç kim'],
         ['Öldürülən', 'S ' + k.swarmling + ' · St ' + k.stalker + ' · B ' + k.brute + ' · Ç ' + k.caller],
         ['Öldürülən rəqib', k.rival],
         ['Alınan zərər', Math.round(st.damageTaken)],

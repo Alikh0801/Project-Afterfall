@@ -1252,7 +1252,7 @@
         ctx.fillStyle = COL.caller;
         ctx.font = '600 13px ' + FONT;
         ctx.textAlign = 'center';
-        gText(ctx, 'Çağırışçı', a.x, a.y, lift + r * TILT + 16);
+        gText(ctx, 'Nexorat', a.x, a.y, lift + r * TILT + 16);
       }
       ctx.restore();
     }
@@ -1511,7 +1511,7 @@
       ctx.font = '500 13px ' + FONT;
       ctx.textAlign = 'left';
       ctx.fillStyle = 'rgba(216,210,189,0.6)';
-      const callers = ti.alive ? 'Çağırışçı: ' + ti.alerted + '/' + ti.alive + ' həyəcanda' + (ti.far ? ' (' + ti.far + ' uzaqda)' : '') : 'Çağırışçı qalmadı';
+      const callers = ti.alive ? 'Nexorat: ' + ti.alerted + '/' + ti.alive + ' həyəcanda' + (ti.far ? ' (' + ti.far + ' uzaqda)' : '') : 'Nexorat qalmadı';
       ctx.fillText(callers, bx, my + 58);
       if (ti.stage) {
         ctx.textAlign = 'right';

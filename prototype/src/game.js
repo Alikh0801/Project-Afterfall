@@ -26,7 +26,7 @@
   const STAGE_RANK = { EASY: 1, NORMAL: 2, HARD: 3 };
 
   const NOISE_NAMES = { shot: 'atəş', sprint: 'qaçış', walk: 'addım', sneak: 'ehtiyatlı addım', search: 'axtarış', heal: 'müalicə' };
-  const KIND_NAMES = { swarmling: 'Swarmling', stalker: 'Stalker', brute: 'Brute', caller: 'Çağırışçı' };
+  const KIND_NAMES = { swarmling: 'Swarmling', stalker: 'Stalker', brute: 'Brute', caller: 'Nexorat' };
   AF.KIND_NAMES = KIND_NAMES;
 
   const itemsValue = (items) => items.reduce((s, it) => s + (it.gear ? 0 : it.value), 0);
@@ -245,11 +245,11 @@
         if (stats.firstAlertAt === null) stats.firstAlertAt = g.time;
         if (src === g.player) {
           stats.callerAlertedBy = stats.callerAlertedBy || 'player';
-          msg('Çağırışçı səni eşitdi (' + NOISE_NAMES[kind] + ')', 'caller');
-          log('Çağırışçı oyunçunu eşitdi: ' + NOISE_NAMES[kind]);
+          msg('Nexorat səni eşitdi (' + NOISE_NAMES[kind] + ')', 'caller');
+          log('Nexorat oyunçunu eşitdi: ' + NOISE_NAMES[kind]);
         } else {
           stats.callerAlertedBy = stats.callerAlertedBy || 'rival';
-          log('Çağırışçı rəqib squad-ı eşitdi: ' + NOISE_NAMES[kind]);
+          log('Nexorat rəqib squad-ı eşitdi: ' + NOISE_NAMES[kind]);
         }
       }
       setStage(c);
@@ -267,7 +267,7 @@
       if (s !== 'EASY') {
         emit('stage', c.x, c.y, s);
         if (concerns(c)) msg('Təhlükə yüksəldi: ' + s, s === 'HARD' ? 'danger' : 'warn');
-        log('Təhlükə ' + s + ' oldu' + (concerns(c) ? '' : ' (uzaqdakı çağırışçı)'));
+        log('Təhlükə ' + s + ' oldu' + (concerns(c) ? '' : ' (uzaqdakı Nexorat)'));
       }
     }
     function pickHive(c) {
@@ -599,8 +599,8 @@
         stats.kills[t.kind] += src === p ? 1 : 0;
         g.decals.push({ x: t.x, y: t.y, r: t.radius * 1.6, color: 'alien', rot: rng.next() * 6.28 });
         if (t.kind === 'caller') {
-          dropBag(t.x, t.y, [makeItem('Çağırışçı səs vəzisi', 'Yadplanetli', 300)], 'remains', 'Çağırışçı qalığı');
-          const who = src === p ? 'Sən çağırışçını öldürdün' : 'Çağırışçı öldü';
+          dropBag(t.x, t.y, [makeItem('Nexorat səs vəzisi', 'Yadplanetli', 300)], 'remains', 'Nexorat qalığı');
+          const who = src === p ? 'Sən Nexorat-ı öldürdün' : 'Nexorat öldü';
           msg(who + ' — onun dalğaları dayandı', 'good');
           log(who + ' (dalğalar dayandı)');
         } else if (!t.summoned && t.kind === 'stalker' && rng.next() < 0.5) {
