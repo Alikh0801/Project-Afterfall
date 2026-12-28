@@ -132,7 +132,7 @@
     - `Light`: yaşıl `PointLight`, 80 cd. Əvvəl 1000 cd idi və yaşılı ağardırdı.
 
     Dəyişənlər: `ExitName`, `Player`, `SignalTime` (10), `WindowTime` (8), `Phase` (0 siqnal gözləyir, 1 geri sayım, 2 yaşıl işıq, 3 çıxdı), `PhaseTime` və `bPlayerOnPad`. Oyunçu platformaya çıxanda zona `EnableInput` ilə **E**-ni özü dinləyir, düşəndə isə `DisableInput` edir. `Tick` mərhələləri sayır. Pəncərənin sonunda `bPlayerOnPad` doğrudursa, personajın idarəsi bağlanır və "EXTRACTED" yazısı çıxır. Əks halda işıq sönür və `Phase` 0-a qayıdır. Outliner-də `Greybox/Exits` qovluğunda `Exit_M_Metro_Zone` və `Exit_K_Sewer_Zone` var. İlk variantda zonada 10 saniyə dayanmaq lazım idi, sahib onu Play-dən sonra öz qaydası ilə əvəz etdi. Claude PIE-də yoxladı: həm qaçırılan pəncərə, həm də vaxtında qayıdış düzgün işlədi, hər iki çıxışda. Sahib Play ilə yoxladı, problem yoxdur.
-- [x] Çiyin kamerası (D-36, sahibin əlavəsi): kamera sağ çiyindən baxır, **X** ilə o biri çiyinə keçir. Personaj getdiyi tərəfə dönür, kamera sərbəst fırlanır.
+- [x] Çiyin kamerası (D-36, sahibin əlavəsi; Modul 3-də üstdən kamera ilə əvəz edildi, D-44, D-52): kamera sağ çiyindən baxır, **X** ilə o biri çiyinə keçir. Personaj getdiyi tərəfə dönür, kamera sərbəst fırlanır.
   - Nəticə (2026-12-19, D-36): ✅ `BP_ThirdPersonCharacter` dəyişdi:
     - `CameraBoom`: məsafə (`Target Arm Length`) 400-dən 250-yə endi, `SocketOffset` (0, 60, 60) oldu.
     - Yeni `IA_SwapShoulder` (Boolean) action-u `IMC_Default`-da **X**-ə bağlandı. Hər basılış `bLeftShoulder`-i tərsinə çevirir.
@@ -299,8 +299,8 @@
     - DSL-in hissə-hissə yazılması qeydləri (`;`) silirdi. Hər iki Blueprint bütöv yenidən yazıldı və bütün qeydlər yerindədir: `AIC_Nexorat`-da 36, `BP_Nexorat`-da 6.
 
     Sahib Play ilə yoxladı və iki dəyişiklik istədi: uzaqdan atəş açanda Nexorat heç bir reaksiya vermirdi, amma qaçıb gizlənməli idi; Swarmer-lər müəyyən məsafədən sonra izləməyi dayandırırdı, amma daim izləməli idi. Claude ikisini də qurub yoxladı, sahib təsdiqlədi. Claude-un əlavələrini də qəbul etdi (1,25 qat eşitmə, kisələrin parıltısı, yerdə qalan cəsəd). Divarda və tavanda gəzmək sonraya saxlanıldı.
-- [ ] Təhlükə göstəricisi və EASY → NORMAL → HARD dalğaları; HARD-da 2 mini-boss (D-19, D-43).
-  - Gedişat (2026-12-27, D-43): göstərici, azalma, kisələrin rəngi, kənar nöqtələr və çağırış qurulub. Qalan hissə: normal canlı və mini-boss (Q-15).
+- [x] Təhlükə göstəricisi və EASY → NORMAL → HARD dalğaları; HARD-da 2 mini-boss (D-19, D-43).
+  - Gedişat (2026-12-27, D-43): göstərici, azalma, kisələrin rəngi, kənar nöqtələr və çağırış qurulub. Mini-boss (D-53) və normal canlı KLYRVAX (D-54) 2026-12-28-də təsdiqlənib, nəticələri aşağıdadır.
     - `Lvl_DeadCity_Block01`: "Aliens/Entries" qovluğunda 9 kənar nöqtə (`TargetPoint`, tag `AlienEntry`):
 
       | Nöqtə | Location (X, Y) |
@@ -336,10 +336,77 @@
     - Hər iki Blueprint xətasız yığılır, qeydlər yerindədir: `AIC_Nexorat`-da 46, `BP_Nexorat`-da 7.
 
     Sahib göstəricini və rəngləri təsdiqlədi. Claude-un əlavələrini də (30 həddi, kisələr dolarkən artan göstərici) qəbul etdi.
-- [ ] Nexorat sağ olduqca dalğalar davam edir, ölən kimi dayanır (D-20, D-43).
-  - Gedişat (2026-12-27): qayda qurulub və müvəqqəti canlı ilə yoxlanıb. Normal canlı və mini-boss hazır olanda onlarla da yoxlanacaq.
-- [ ] Üstdən bucaqlı kamera (D-44): çiyin kamerası (D-36) ləğv olunur. Kamera personajın üstündən bucaq altında baxır, prototipdəki kimi WASD ilə hərəkət, siçanla nişan. Güllə kursorun olduğu yerə qədər uçur, canlının yanında kiçik radius var (D-46, D-47). Bucaq və məsafə hələ son deyil (D-50): başlanğıc təxminən 49°-dir, məsafəni Play ilə seçmək kifayətdir.
-  - Sıra **[Təklif]**: Claude bunu yuxarıdakı iki tapşırıqdan əvvəl etməyi təklif edir, çünki onlar normal canlını və mini-boss-u (Q-15) gözləyir, sonrakı yoxlamalar da yeni kamerada aparılmalıdır.
+  - Nəticə, HARD-ın mini-boss-u (2026-12-28, D-53): ✅ Dəyişən və yeni hissələr:
+    - `BP_MiniBoss` (yeni): bədən sadə fiqurlardan qurulub, hündürlüyü təxminən 2,5 m-dir ki, 2 m enli qapıdan keçsin.
+      - `Health` 800 (güllə 20 vurur, yəni 40 güllə), `SlamRadius` 350 sm, `SlamDamage` 35, öləndən `CorpseTime` 8 s sonra yox olur.
+      - `StartSlam` qolları qaldırır, `Strike` yerə vurur və zərəri yoxlayır: məsafə və arada divar.
+      - `Core` kürəyindəki işıqdır, zərbəyə hazırlaşanda böyüyür. `Shock` zərbənin çatdığı yeri 0,45 s göstərən dalğadır.
+    - `AIC_MiniBoss` (yeni): vəziyyətlər 0 sakit, 1 səsə gedir, 2 qovur, 3 axtarır, 4 yerə vurur. `ChaseSpeed` 360, `SlamDistance` 260 sm, `WindupTime` 0,9 s, `RecoverTime` 1,1 s, `SightRange` 1260 sm.
+    - `AIC_Nexorat`: `HardWaveClass` indi `BP_MiniBoss`-dur, `CallReinforcements` onu səs gələn yerə göndərir.
+    - Yeni materiallar: `M_MiniBossShell`, `M_MiniBossShock`.
+    - `Lvl_Test_Canlilar` (yeni sınaq xəritəsi): əsas xəritənin surətidir, Nexorat yoxdur, canlılar hazır durur. NORMAL və HARD-a çatmadan KLYRVAX-a və mini-boss-a baxmaq üçündür. Əsas xəritə dəyişəndə bu surət öz-özünə yenilənmir.
+
+    Claude PIE-də yoxladı (atəş və hərəkət proqramla verildi):
+    - HARD-da çağırış hər dəfə kənardan 2 mini-boss gətirdi və onlar səs gələn yerə getdi. Nexorat sağ olduqca təxminən hər 27 s-dən bir yenisi gəldi, 110 s-də 8 dənə yığıldı (Q-05).
+    - Duran oyunçuya hər zərbə 35 zərər vurdu. Qollar qalxanda oyunçu 6 dəfə yeriyib qaçmağa çalışdı: 5-ində zərbə dəymədi, mini-boss-un yanından keçəndə dəydi.
+    - Divarın arxasındakı oyunçuya zərbə dəymədi.
+    - 40 güllə onu öldürdü. Kursor başında, ayağında və ya çiynində olanda da güllə dəydi, 2,5 m yanında olanda dəymədi.
+    - İki mini-boss eyni vaxtda A, B, C və D binalarına qapıdan girib oyunçuya çatdı.
+    - Oyunçu öləndə mini-boss-lar zərbəni dayandırdı, son gördükləri yerə baxıb sakitləşməyə başladı. 8 mini-boss və Swarmer-lərlə 60 kadr/s. Jurnalda "Accessed None" xətası yoxdur.
+
+    Sahib Play-dən sonra təsdiqlədi. Rəqəmlər ümumi balansda dəqiqləşəcək.
+  - Nəticə, NORMAL-ın canlısı KLYRVAX (qurulub 2026-12-27, təsdiqlənib 2026-12-28, D-54): ✅ Dəyişən və yeni hissələr:
+    - `BP_Klyrvax` (yeni): dörd ayaqlı bədən, önə baxan kürək tikanları və qapananda görünən tikanlı kürə, hamısı sadə fiqurlardan.
+      - `Health` 80 (4 güllə), `CurlArmor` 0,25 (qapalı olanda zərərin dörddə biri keçir), `CurlTime` 1,5 s, `BurstRadius` 500 sm, `BurstDamage` 25, `RegrowTime` 3 s.
+    - `AIC_Klyrvax` (yeni): vəziyyətlər 0 sakit, 1 səsə gedir, 2 döyüşür, 3 axtarır, 4 qapanıb, 5 tikanları yenidən çıxır. `MinDistance` 800, `PreferredDistance` 1000, `MaxDistance` 1200, `CurlDistance` 400, `RetreatDistance` 900 sm; `ShotDelay` 2 s, `BurstSize` 3, `SpikeDamage` 5; `ChaseSpeed` 560, `BackSpeed` 300, `SightRange` 1400 sm.
+    - `BP_KlyrvaxSpike` (yeni): uçan tikan.
+    - `AIC_Nexorat`: `NormalWaveClass` `BP_Klyrvax`-dır, `NormalWaveCount` 3.
+
+    Claude PIE-də yoxladı (hərəkət və zərər proqramla verildi):
+    - NORMAL-da ilk 10 Swarmer-dən 5 s sonra kənardan 3 KLYRVAX gəldi.
+    - Bir KLYRVAX duran oyunçuya 10 s-də 60 zərər vurdu, yana yeriyən oyunçuya 12 s-də 10. Üçü birlikdə duran oyunçuya 10 s-də 180, yeriyənə 12 s-də 5.
+    - Qapalı olanda 20 zərərli güllə 5 vurdu. Partlayış 3,5 m-də 25 zərər vurdu, 6,5 m-də və divarın arxasında heç nə. Partlayışdan sonra sağ qaldı və geri çəkildi.
+    - 4 güllə ilə öldü. Başına, gövdəsinə və quyruğuna atılan güllə dəydi. Təxminən 60 kadr/s.
+
+    Sahib Play-dən sonra təsdiqlədi. Görünüşü təxminidir, lazım olsa dəyişəcək.
+- [x] Nexorat sağ olduqca dalğalar davam edir, ölən kimi dayanır (D-20, D-43).
+  - Nəticə (2026-12-28): ✅ Əsas xəritədə hər iki mərhələ yeni canlılarla yoxlanıb (atəş proqramla verildi):
+
+    | Yoxlama | NORMAL | HARD |
+    |---|---|---|
+    | Nexorat sağdır | 3 KLYRVAX, 28–30 s-dən bir | 2 mini-boss, 27–28 s-dən bir |
+    | Nexorat iki hissənin arasında öldürüldü, 60 s atəş | yeni canlı gəlmədi | yeni canlı gəlmədi |
+    | Kisələrdə növbədə olan 6 Swarmer | ləğv olundu | ləğv olundu |
+    | Xəritədə qalan güclü canlılar | 9 KLYRVAX qaldı, 8-i döyüşdü | 6 mini-boss, hamısı oyunçunu qovdu |
+
+    - Müşahidə: 9 KLYRVAX bir yerə yığılanda biri 45 s ərzində oyunçunu görmədi. Ehtimal ki, qabaqdakılar onun qarşısını kəsirdi, səbəbi ayrıca yoxlanmayıb. Eyni anda neçə güclü canlı ola biləcəyi seçiləndə (Q-05) yenidən baxılacaq.
+- [x] Üstdən bucaqlı kamera (D-44): çiyin kamerası (D-36) ləğv olunur. Kamera personajın üstündən bucaq altında baxır, WASD ilə hərəkət, siçanla nişan. Güllə kursorun olduğu yerə qədər uçur, canlının yanında kiçik radius var (D-46). Oyunçu binaya girəndə dam və ön divarlar açılır (D-52).
+  - Sıra: sahib bunu yuxarıdakı iki tapşırıqdan əvvəl etməyi seçdi, ki sonrakı yoxlamalar yeni kamerada aparılsın.
+  - Nəticə (2026-12-28, D-52): ✅ Dəyişən və yeni hissələr:
+    - `BP_ThirdPersonCharacter`:
+      - `CameraBoom`: bucaq 49°, məsafə 3700 sm, siçanla fırlanmır, divara dəyəndə yaxınlaşmır. `FollowCamera` görüş bucağı 55°. Ekranın yuxarısı xəritədə −Y, sağı +X tərəfdir.
+      - `UpdateAim` hər kadr kursorun altındakı nöqtəni tapır, `AimFromRay` nişanı canlıya və ya yerə qoyur. `AimAssist` 30 sm: kursor canlıya bu qədər yaxındırsa da nişan ona keçir. Bağlı damın altında görünməyən canlıya nişan keçmir.
+      - `Shoot`: güllə nişan nöqtəsindən ən çox `AimReach` 50 sm o yana uçur, ən uzağı `ShotRange` 24 m-dir. Yolda divar və ya canlı varsa, ona dəyir. Alçaq Swarmer-lərə də dəyir.
+      - Personaj kursora baxır, `Shift` ilə qaçanda getdiyi tərəfə.
+      - Sağ siçan basılı olanda məsafə 3700 → 3000 sm (`AimArmLength`) yumşaq keçir və qaçmaq olmur.
+      - Kamera kursor tərəfə sürüşür: məsafənin 28%-i qədər (`LookAhead`), ən çoxu 2,2 m (`LookAheadMax`).
+      - Silindi: çiyin dəyişmə (`X`), siçanla kamera fırlatmaq və ekranın ortasına nişan.
+    - `BP_ThirdPersonPlayerController`: siçan kursoru görünür.
+    - `WBP_HUD`: `Crosshair` indi canlının üstündə görünən narıncı künc işarələridir (`SetAimMark`). Boş yerdə yalnız kursor görünür.
+    - `BP_BuildingReveal` (yeni, hər binada bir dənə, `Bldg_A_Reveal`…`Bldg_D_Reveal`): binanın görünüşünü seçir. 0 adi, 1 yarışəffaf (bina oyunçunu və ya onun kameraya tərəf 7 m-lik yaxınını örtür), 2 açıq (oyunçu içəridədir). Toqquşma, Nav Mesh və yadplanetlilərin görməsi dəyişmir.
+    - `Lvl_DeadCity_Block01`: divarların yerini göstərən 18 alçaq hissə (`..._Stub`, 60 sm) və yeni sadə materiallar: `M_Greybox_Ground`, `M_Greybox_Building`, `M_Greybox_SeeThrough`.
+    - `AIC_Nexorat`: yaxından keçən güllə indi onun əsl yoluna görə ölçülür (`ShotStart`–`ShotEnd`). `FindEntryPoint` ekranda görünən kənar nöqtəni seçmir.
+
+    Claude PIE-də yoxladı (düymələr və kursor proqramla verildi):
+    - W, A, S, D ekranda düzgün tərəfə aparır. Yeriş 4,5 m/s, qaçış 7 m/s.
+    - 5 m qabağa, yerə atəş: eyni xətdə 13,5 m-də duran Nexorat-a dəymədi. Kursor onun üstündə olanda dəydi (150 → 130). 2,5 m yanına atəşdə can dəyişmədi, amma o gizləndi.
+    - Swarmer bir güllə ilə öldü. Divar gülləni saxladı.
+    - Bağlı damın altındakı Nexorat-a nişan keçmədi, oyunçu da içəridə olanda keçdi.
+    - Dörd binanın dördü də içəri girəndə açıldı. A binasına qapıdan girib qutu axtarmaq işlədi.
+    - Oyunçu 8 fərqli yerdə ikən kənar nöqtə 96 dəfə seçildi: heç biri ekranda deyildi, hamısı 28 m-dən uzaq idi.
+    - Ölüm ekranında nişan işarəsi gizlənir. Sakit anda 59 kadr/s. Jurnalda "Accessed None" xətası yoxdur.
+
+    Sahib: "başlanğıc üçün yaxşıdı, xırda düzəlişləri sonra edərik". Kameranın bucağı və məsafəsi xəritə dizaynından sonra seçiləcək (D-50).
 
 **Hazırdır, əgər:** atəş açanda raid hiss olunacaq dərəcədə təhlükəli olur, Nexorat-ı tapıb öldürəndə isə sakitləşir.
 
@@ -347,7 +414,7 @@
 
 ## Modul 3-dən sonra — prototipdə saxlanılan mexanikalar (D-51)
 
-Sahib bu üç mexanikanı 2D prototipdə oynayıb saxladı (D-49). Onlar Modul 3 bitəndən sonra gəlir ki, əvvəlcə sandbox oynanabilən olsun (D-50). Sıra **[Təklif]**-dir: əvvəlcə ən kiçik iş.
+Sahib bu üç mexanikanı 2D prototipdə oynayıb saxladı (D-49). Binaların açılması artıq Modul 3-də qurulub (D-52), görünməyən yerlərin qaranlığı isə baxış konusu ilə birlikdə gəlir. Onlar Modul 3 bitəndən sonra gəlir ki, əvvəlcə sandbox oynanabilən olsun (D-50). Sıra **[Təklif]**-dir: əvvəlcə ən kiçik iş.
 
 **Öyrən:** təkrarlanan Timer, `Spawn Actor` ilə oyun zamanı yeni obyekt yaratmaq, actor-u göstərib gizlətmək (`Set Actor Hidden In Game`).
 

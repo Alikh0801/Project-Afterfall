@@ -14,7 +14,7 @@ Kosmosdan gələn həşərat və yaratıqlar Yer kürəsini işğal edib, sağ q
 
 **Pre-production.**
 
-- **Dizayn:** GDD v0.3, 51 təsdiqlənmiş qərar (D-01…D-51).
+- **Dizayn:** GDD v0.3, 54 təsdiqlənmiş qərar (D-01…D-54).
 - **Prototip:** 2D brauzer prototipi **v0.2.1**-də tamamlandı: [prototype/](prototype/README.md). O, əsas dövrü yoxladı: səs → çağırışçı → dalğalar → extraction. Sahib onu bir neçə dəfə oynayıb və rəqəmlər onun rəylərinə görə tənzimlənib. İndi istinad kimi qalır (D-29). v0.3-də üstdən bucaqlı görünüş (D-45), v0.4-də baxış konusu, sirenalı extraction və canlı ekosistem sınandı və saxlanıldı (D-48, D-49).
 - **Unreal:** sahib [öyrənmə planına](docs/UE5_LEARNING_PLAN.md) Modul 0-dan başlayıb (D-29). Öyrənmə ayrıca sandbox layihəsində gedir və repoya düşmür; əsl layihə Modul 7-dən sonra `unreal/` qovluğunda yaradılacaq.
 
@@ -39,6 +39,9 @@ Kosmosdan gələn həşərat və yaratıqlar Yer kürəsini işğal edib, sağ q
 | 2026-12-28 | v0.4 saxlanıldı | Sahib oynadı: "əyləncəli görünür, belə saxla" | D-49 |
 | 2026-12-28 | Prioritet | Əvvəlcə oynanabilən prototip; kamera bucağı xəritə dizaynından sonra seçilir | D-50 |
 | 2026-12-28 | UE5 planı | Sirenalı extraction, baxış konusu və canlı ekosistem UE5-ə Modul 3-dən sonra keçir | D-51 |
+| 2026-12-28 | UE5 kamera | Sandbox-da üstdən kamera, kursorla nişan və binaya girəndə açılan dam və divarlar | D-52 |
+| 2026-12-28 | UE5 mini-boss | HARD dalğasında kənardan 2 mini-boss gəlir: yavaş, 40 gülləyə ölən, yerə vuran yaratıq | D-53 |
+| 2026-12-28 | UE5 KLYRVAX | NORMAL dalğasında kənardan 3 KLYRVAX gəlir: məsafədən tikan atır, yaxında qapanıb partlayır. Modul 3-ün bütün tapşırıqları hazırdır | D-54 |
 
 Hər versiyanın rəqəmlərlə ölçülmüş təfərrüatı: [prototype/README.md](prototype/README.md) → "Dəyişikliklər".
 
