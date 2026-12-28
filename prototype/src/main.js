@@ -14,6 +14,11 @@
   const edges = { fire: false, interact: false, reload: false, heal: false };
 
   // ---------- input ----------
+  const VIEW_KEY = 'afterfall.view';
+  try {
+    const v = JSON.parse(localStorage.getItem(VIEW_KEY) || 'null');
+    if (v) renderer.setView(v.tilt, v.zoom);
+  } catch (err) {}
   const GAME_KEYS = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ShiftLeft', 'ShiftRight', 'KeyC', 'KeyE', 'KeyR', 'KeyH', 'Space', 'Tab'];
   addEventListener('keydown', (e) => {
     if (app.mode !== 'raid') return;
@@ -24,6 +29,18 @@
     }
     if (e.code === 'F3') {
       renderer.debug = !renderer.debug;
+      e.preventDefault();
+      return;
+    }
+    // v0.4: camera angle [ ] and distance - =, 0 back to the default; remembered in this browser
+    const cam = { BracketLeft: [-0.05, 0], BracketRight: [0.05, 0], Minus: [0, -1 / 16], Equal: [0, 1 / 16] }[e.code];
+    if (cam || e.code === 'Digit0') {
+      const v = renderer.view();
+      const n = cam ? renderer.setView(v.tilt + cam[0], v.zoom + cam[1]) : renderer.setView(C.view.tilt, 1);
+      try {
+        localStorage.setItem(VIEW_KEY, JSON.stringify({ tilt: n.tilt, zoom: n.zoom }));
+      } catch (err) {}
+      renderer.note('Kamera: bucaq ' + n.deg + '°, görünən en ≈ ' + n.metres + ' m   ·   [ ] bucaq, − = məsafə, 0 əvvəlki');
       e.preventDefault();
       return;
     }
@@ -365,6 +382,10 @@
     // where a point z above the ground is on the 1280x720 view (v0.3: the view is angled)
     screenOf(wx, wy, z) {
       return renderer.worldToScreen(wx, wy, z || 0);
+    },
+    // v0.4: set the camera angle and distance (not saved), returns the view
+    view(tilt, zoom) {
+      return renderer.setView(tilt, zoom);
     },
     // what the cursor at a screen point aims at (D-46): { x, y, target }
     aimAt(sx, sy) {

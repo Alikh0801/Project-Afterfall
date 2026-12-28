@@ -6,8 +6,24 @@
   const VW = C.view.w, VH = C.view.h;
   // v0.3 (D-45): angled camera. The ground is squashed by TILT (1 would be straight down) and walls,
   // cover and people stand up from it, drawn back to front. The simulation is still flat 2D.
-  const TILT = C.view.tilt, VHW = VH / TILT; // VHW: how much world height the view shows
-  const WALL_H = C.view.wallH, CUT_H = C.view.cutH, GUN_Z = C.view.gunZ, HGT = C.view.heights;
+  // v0.4: the camera's angle and distance can be changed while playing (see setView in the renderer).
+  const TILT0 = C.view.tilt;
+  let TILT = TILT0, HK = 1, ZOOM = 1, WV = VW, VHW = VH / TILT0; // WV x VHW: the world area the view shows
+  let WALL_H, CUT_H, GUN_Z, HGT;
+  function applyView(tilt, zoom) {
+    TILT = U.clamp(Math.round(tilt * 20) / 20, 0.5, 0.95);
+    ZOOM = U.clamp(Math.round(zoom * 16) / 16, 0.625, 1.5); // a 1/16 step keeps tiles whole pixels
+    // heights shrink as the camera looks more straight down (cosine of its angle), relative to the default
+    HK = Math.sqrt(1 - TILT * TILT) / Math.sqrt(1 - TILT0 * TILT0);
+    WALL_H = C.view.wallH * HK;
+    CUT_H = C.view.cutH * HK;
+    GUN_Z = C.view.gunZ * HK;
+    HGT = {};
+    for (const k in C.view.heights) HGT[k] = C.view.heights[k] * HK;
+    WV = VW / ZOOM;
+    VHW = VH / ZOOM / TILT;
+  }
+  applyView(TILT0, 1);
   const FONT = '"Barlow Condensed", "Arial Narrow", sans-serif';
 
   const COL = {
@@ -70,16 +86,29 @@
     this.scale = () => scale;
 
     // ---------- angled projection (v0.3) ----------
-    // A ground point (x, y) at height z is drawn at screen (x - OX, y * KY / scale - SOY - z).
+    // A ground point (x, y) at height z is drawn at view point (x - OX, (y * KY - SOYP) / P - z).
     // KY is the ground's vertical pixel scale, rounded so a 256-unit tile is a whole number of pixels.
-    let OX = 0, KY = TILT, SOYP = 0; // SOYP: the camera's top edge on the squashed ground, in pixels
-    const syOf = (y, z) => (y * KY - SOYP) / scale - (z || 0);
+    // v0.4: P is pixels per world unit (scale x ZOOM). The world is drawn in "view units" (WV x VHW*TILT);
+    // the HUD keeps its own 1280x720 units (hudT), so zooming does not resize it.
+    let OX = 0, KY = TILT, SOYP = 0, P = 1; // SOYP: the camera's top edge on the squashed ground, in pixels
+    const syOf = (y, z) => (y * KY - SOYP) / P - (z || 0);
     function groundT(ctx) {
-      ctx.setTransform(scale, 0, 0, KY, -OX * scale, -SOYP); // draw in world units on the ground
+      ctx.setTransform(P, 0, 0, KY, -OX * P, -SOYP); // draw in world units on the ground
     }
     function screenT(ctx) {
-      ctx.setTransform(scale, 0, 0, scale, 0, 0); // draw in screen units
+      ctx.setTransform(P, 0, 0, P, 0, 0); // draw in view units, standing up from the ground
     }
+    function hudT(ctx) {
+      ctx.setTransform(scale, 0, 0, scale, 0, 0); // draw in HUD units
+    }
+    this.setView = (tilt, zoom) => {
+      applyView(tilt, zoom);
+      return this.view();
+    };
+    // angle above the ground in degrees, and the width of ground the view shows in metres (33 px = 1 m, from D-39)
+    let note = null;
+    this.note = (text) => (note = { text, t: performance.now() });
+    this.view = () => ({ tilt: TILT, zoom: ZOOM, deg: Math.round((Math.asin(TILT) * 180) / Math.PI), metres: Math.round(WV / 33.3) });
     // text that stays upright: drawn on screen at a world point, z above the ground
     function gText(ctx, s, x, y, z) {
       ctx.save();
@@ -297,7 +326,7 @@
       for (let i = 0; i < 4; i++) if (hit(map.solids[i], 0)) x.fillRect(map.solids[i].x, map.solids[i].y, map.solids[i].w, map.solids[i].h);
     }
     function buildTile(map, tx, ty) {
-      const px = Math.round(TILE * scale), ph = Math.round(TILE * KY);
+      const px = Math.round(TILE * P), ph = Math.round(TILE * KY);
       const c = document.createElement('canvas');
       c.width = px;
       c.height = ph;
@@ -310,17 +339,17 @@
       return t;
     }
     function drawTiles(ctx, map, ox, oy) {
-      const key = map.w + 'x' + map.h + ':' + map.solids.length + '@' + scale + '/' + KY;
+      const key = map.w + 'x' + map.h + ':' + map.solids.length + '@' + P + '/' + KY;
       if (key !== tilesKey) {
         tiles.clear();
         tilesKey = key;
       }
       tileClock++;
       const nx = Math.ceil(map.w / TILE), ny = Math.ceil(map.h / TILE);
-      const x0 = Math.max(0, Math.floor(ox / TILE)), x1 = Math.min(nx - 1, Math.floor((ox + VW) / TILE));
+      const x0 = Math.max(0, Math.floor(ox / TILE)), x1 = Math.min(nx - 1, Math.floor((ox + WV) / TILE));
       const y0 = Math.max(0, Math.floor(oy / TILE)), y1 = Math.min(ny - 1, Math.floor((oy + VHW) / TILE));
       // copied pixel for pixel (no resampling): the fast path
-      const tp = Math.round(TILE * scale), th = Math.round(TILE * KY), sx = Math.round(ox * scale), sy = SOYP;
+      const tp = Math.round(TILE * P), th = Math.round(TILE * KY), sx = Math.round(ox * P), sy = SOYP;
       ctx.save();
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       for (let ty = y0; ty <= y1; ty++)
@@ -386,7 +415,7 @@
         fx = b.x;
         fy = b.y;
       }
-      const tx = U.clamp(fx - VW / 2, 0, g.map.w - VW), ty = U.clamp(fy - VHW / 2, 0, g.map.h - VHW);
+      const tx = U.clamp(fx - WV / 2, 0, g.map.w - WV), ty = U.clamp(fy - VHW / 2, 0, g.map.h - VHW);
       if (cam.init) {
         cam.x += (tx - cam.x) * 0.18;
         cam.y += (ty - cam.y) * 0.18;
@@ -398,13 +427,17 @@
     }
 
     // The point on the ground under the cursor, and back (z: height above the ground).
-    this.screenToWorld = (sx, sy) => ({ x: sx + cam.x, y: (sy * scale + Math.round(cam.y * KY)) / KY });
-    this.worldToScreen = (x, y, z) => ({ x: x - cam.x, y: (y * KY - Math.round(cam.y * KY)) / scale - (z || 0) });
+    // (screen points are in HUD units, the 1280x720 the mouse uses)
+    this.screenToWorld = (sx, sy) => ({ x: sx / ZOOM + cam.x, y: (sy * scale + Math.round(cam.y * KY)) / KY });
+    this.worldToScreen = (x, y, z) => ({ x: (x - cam.x) * ZOOM, y: ((y * KY - Math.round(cam.y * KY)) / P - (z || 0) * HK) * ZOOM });
     // D-46: creatures stand up off the ground, so the cursor is matched against their pictures on screen,
     // drawn last frame. pad: how near the cursor must be. Returns the creature, or null.
     const picks = [];
     this.pick = (mx, my, pad) => {
       let best = null, bd = 1;
+      mx /= ZOOM;
+      my /= ZOOM;
+      pad /= ZOOM;
       for (const q of picks) {
         if (!q.e.alive) continue;
         const nx = (mx - q.x) / (q.rx + pad), ny = (my - q.y) / (q.ry + pad), d = nx * nx + ny * ny;
@@ -480,13 +513,14 @@
       const shake = g.fx.shake;
       const ox = Math.round(cam.x + (shake ? (Math.random() - 0.5) * shake : 0));
       const oy = Math.round(cam.y + (shake ? (Math.random() - 0.5) * shake : 0));
-      KY = Math.round(TILE * TILT * scale) / TILE;
+      P = scale * ZOOM;
+      KY = Math.round(TILE * TILT * P) / TILE;
       OX = ox;
       SOYP = Math.round(oy * KY);
       const t = g.time;
       // in world units; things just below the view still stand up into it
-      const inView = (x, y, r) => x + r > ox && x - r < ox + VW && y + r > oy && y - r - WALL_H / TILT < oy + VHW;
-      const rectInView = (o, pad) => o.x + o.w + pad > ox && o.x - pad < ox + VW && o.y + o.h + pad > oy && o.y - pad - WALL_H / TILT < oy + VHW;
+      const inView = (x, y, r) => x + r > ox && x - r < ox + WV && y + r > oy && y - r - WALL_H / TILT < oy + VHW;
+      const rectInView = (o, pad) => o.x + o.w + pad > ox && o.x - pad < ox + WV && o.y + o.h + pad > oy && o.y - pad - WALL_H / TILT < oy + VHW;
 
       // ---- 1. the ground: tiles, then flat things on it
       screenT(ctx);
@@ -559,7 +593,7 @@
         let gr = ctx.createRadialGradient(ex, ey, 0, ex, ey, vision);
         for (const st of S.sight) gr.addColorStop(st[0], 'rgba(6, 7, 6, ' + st[1] + ')');
         ctx.fillStyle = gr;
-        ctx.fillRect(ox - 4, oy - 4, VW + 8, VHW + 8);
+        ctx.fillRect(ox - 4, oy - 4, WV + 8, VHW + 8);
         // 2) inside that circle but behind walls: as dark as beyond your sight, a little lighter right at
         //    your body so walls next to you stay readable. It fades to nothing at the circle, so no seam.
         gr = ctx.createRadialGradient(ex, ey, 0, ex, ey, vision);
@@ -600,7 +634,7 @@
       // where the player is on screen: walls and cover in front of that spot turn see-through
       const psx = p.x - ox, psy = syOf(p.y);
       const coversPlayer = (o, H) =>
-        showP && o.y + o.h > p.y && o.x - ox < psx + 14 && o.x - ox + o.w > psx - 14 && syOf(o.y) - H < psy + 4 && syOf(o.y + o.h) > psy - 46;
+        showP && o.y + o.h > p.y && o.x - ox < psx + 14 && o.x - ox + o.w > psx - 14 && syOf(o.y) - H < psy + 4 && syOf(o.y + o.h) > psy - 46 * HK;
       const cutB = buildingAt(map, eye.x, eye.y);
       screenT(ctx);
       for (const it of props) {
@@ -628,7 +662,7 @@
           const mine = it.kind === 4;
           ctx.globalAlpha = mine ? 1 : 1 - dimAt(U.dist(eye.x, eye.y, o.x, o.y), true);
           drawFigure(ctx, o, mine ? COL.player : COL.rival, !mine && o.squad.hostile, t, moving(o));
-          if (!mine) picks.push({ e: o, x: o.x - ox, y: syOf(o.y) - 21, rx: 9, ry: 22 });
+          if (!mine) picks.push({ e: o, x: o.x - ox, y: syOf(o.y) - 21 * HK, rx: 9, ry: 22 * HK });
           ctx.globalAlpha = 1;
         }
       }
@@ -645,7 +679,7 @@
         ctx.lineWidth = 5;
         ctx.beginPath();
         ctx.moveTo(tr.x1 - ox, syOf(tr.y1, GUN_Z));
-        ctx.lineTo(tr.x2 - ox, syOf(tr.y2, tr.end === 'ground' ? 0 : tr.end === 'body' ? 14 : GUN_Z - 3));
+        ctx.lineTo(tr.x2 - ox, syOf(tr.y2, tr.end === 'ground' ? 0 : tr.end === 'body' ? 14 * HK : GUN_Z - 3 * HK));
         ctx.stroke();
         ctx.strokeStyle = 'rgba(' + rgb + ',' + a + ')';
         ctx.lineWidth = 1.6;
@@ -681,7 +715,7 @@
 
       if (preview) return;
       if (this.debug) drawDebug(ctx, g, ox, oy);
-      screenT(ctx);
+      hudT(ctx);
       drawHud(ctx, g, aim, ox, oy, opts);
     };
 
@@ -710,7 +744,7 @@
       const x0 = o.x - OX, yT = syOf(o.y), yB = syOf(o.y + o.h);
       groundT(ctx);
       ctx.save();
-      ctx.translate(0, -z * scale / KY);
+      ctx.translate(0, -z * P / KY);
       if (o.kind === 'car') drawCar(ctx, o);
       else if (o.kind === 'crate') drawCrate(ctx, o);
       else drawBarricade(ctx, o);
@@ -739,7 +773,7 @@
       const z = c.kind === 'crate' ? HGT.loot : 2;
       groundT(ctx);
       ctx.save();
-      ctx.translate(0, -z * scale / KY);
+      ctx.translate(0, -z * P / KY);
       drawContainer(ctx, c, t);
       ctx.restore();
       if (c.kind !== 'crate') return;
@@ -966,6 +1000,12 @@
       ctx.beginPath();
       ctx.ellipse(sx + 2, sy, 11, 4.5, 0, 0, Math.PI * 2);
       ctx.fill();
+      // v0.4: heights follow the camera angle; the gun's direction on the ground does not
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.scale(1, HK);
+      ctx.translate(-sx, -sy);
+      const GY = TILT / HK;
       // legs with a small walk cycle while moving
       const sw = Math.sin(t * 13 + (e.id || 0) * 1.7) * 3.2 * mv;
       const l1 = Math.max(0, sw), l2 = Math.max(0, -sw);
@@ -982,9 +1022,9 @@
       const gl = rifle ? 19 : 12;
       // facing away, the gun is held at the right shoulder so it still shows past the body
       const hx = sx + (back ? 8 : side ? side * 2 : 4), hy = sy - (back ? 27 : 23);
-      const gx = hx + fx * gl, gy = hy + fy * TILT * gl;
+      const gx = hx + fx * gl, gy = hy + fy * GY * gl;
       const ext = e.suppressed ? 8 : 0;
-      const tip = { x: gx + fx * ext, y: gy + fy * TILT * ext };
+      const tip = { x: gx + fx * ext, y: gy + fy * GY * ext };
       const gun = () => {
         ctx.lineCap = 'round';
         ctx.strokeStyle = '#141510';
@@ -1005,7 +1045,7 @@
         ctx.lineWidth = 3.5;
         ctx.beginPath();
         ctx.moveTo(sx + (side ? side : 5), sy - 28);
-        ctx.lineTo(hx + fx * 4, hy + fy * TILT * 4);
+        ctx.lineTo(hx + fx * 4, hy + fy * GY * 4);
         ctx.stroke();
         ctx.lineCap = 'butt';
       };
@@ -1053,26 +1093,27 @@
       // muzzle flash
       if (e.flash > 0) {
         const big = !e.suppressed;
-        const px = -fy * TILT, py = fx; // across the barrel, on screen
+        const px = -fy * GY, py = fx; // across the barrel, on screen
         ctx.globalCompositeOperation = 'lighter';
-        glow(ctx, tip.x + fx * 4, tip.y + fy * TILT * 4, big ? 20 : 9, big ? 'rgba(255, 220, 150, 0.95)' : 'rgba(255, 220, 160, 0.5)');
+        glow(ctx, tip.x + fx * 4, tip.y + fy * GY * 4, big ? 20 : 9, big ? 'rgba(255, 220, 150, 0.95)' : 'rgba(255, 220, 160, 0.5)');
         if (big) {
           ctx.fillStyle = 'rgba(255, 240, 200, 0.9)';
           ctx.beginPath();
           ctx.moveTo(tip.x + px * 4, tip.y + py * 4);
-          ctx.lineTo(tip.x + fx * 16, tip.y + fy * TILT * 16);
+          ctx.lineTo(tip.x + fx * 16, tip.y + fy * GY * 16);
           ctx.lineTo(tip.x - px * 4, tip.y - py * 4);
           ctx.closePath();
           ctx.fill();
         }
         ctx.globalCompositeOperation = 'source-over';
       }
+      ctx.restore();
       if (e.kind === 'rival') {
         ctx.fillStyle = hostile ? COL.danger : COL.warn;
         ctx.font = '600 13px ' + FONT;
         ctx.textAlign = 'center';
-        ctx.fillText((hostile ? 'Düşmən ' : 'Rəqib ') + e.squad.name, sx, sy - 54);
-        bar(ctx, sx - 14, sy - 50, 28, 3, e.hp / e.maxHp, COL.rival);
+        ctx.fillText((hostile ? 'Düşmən ' : 'Rəqib ') + e.squad.name, sx, sy - 54 * HK);
+        bar(ctx, sx - 14, sy - 50 * HK, 28, 3, e.hp / e.maxHp, COL.rival);
       }
     }
 
@@ -1116,7 +1157,7 @@
       ctx.fill();
       // v0.3: the body stands (or floats) off the ground, its shadow stays below
       const lift = HGT[a.kind] || 4;
-      ctx.translate(0, (-lift * scale) / KY);
+      ctx.translate(0, (-lift * P) / KY);
       if (a.kind === 'swarmling') {
         ctx.rotate(face);
         legs(ctx, 3, r * 1.1, r * 1.2, r * 0.45, ph, r * 0.45 * (0.25 + mv), shade(base, -0.45), 1.4);
@@ -1366,7 +1407,7 @@
       ctx.clip();
       ctx.strokeStyle = 'rgba(233, 227, 207, 0.35)';
       ctx.lineWidth = 1;
-      ctx.strokeRect(Math.round(r.x + ox * k) + 0.5, Math.round(r.y + oy * k) + 0.5, Math.round(VW * k), Math.round(VHW * k));
+      ctx.strokeRect(Math.round(r.x + ox * k) + 0.5, Math.round(r.y + oy * k) + 0.5, Math.round(WV * k), Math.round(VHW * k));
       const p = g.player, b = p.alive ? p : g.playerBag || p;
       youMarker(ctx, g, r.x + b.x * k, r.y + b.y * k, 7);
       ctx.restore();
@@ -1425,6 +1466,15 @@
       ctx.textBaseline = 'alphabetic';
 
       // damage vignette
+      // v0.4: a short note, e.g. the new camera angle
+      if (note && performance.now() - note.t < 3000) {
+        ctx.font = '600 15px ' + FONT;
+        ctx.textAlign = 'center';
+        const w = ctx.measureText(note.text).width + 28;
+        panel(ctx, VW / 2 - w / 2, 122, w, 30);
+        ctx.fillStyle = COL.info;
+        ctx.fillText(note.text, VW / 2, 142);
+      }
       if (g.fx.flash > 0) {
         const v = ctx.createRadialGradient(VW / 2, VH / 2, VH * 0.3, VW / 2, VH / 2, VW * 0.65);
         v.addColorStop(0, 'rgba(160,30,20,0)');
@@ -1435,7 +1485,7 @@
 
       // edge arrows: extraction zones (green) and the last caller pulse (violet)
       const arrow = (wx, wy, color, label) => {
-        const sx = wx - ox, sy = syOf(wy);
+        const sx = (wx - ox) * ZOOM, sy = syOf(wy) * ZOOM; // HUD units
         if (sx > 0 && sx < VW && sy > 0 && sy < VH) return;
         const cxs = VW / 2, cys = VH / 2, ang = Math.atan2(sy - cys, sx - cxs);
         const kx = (VW / 2 - 40) / Math.abs(Math.cos(ang) || 1e-6), ky = (VH / 2 - 104) / Math.abs(Math.sin(ang) || 1e-6);
@@ -1589,7 +1639,7 @@
         bar(ctx, nx + 12, ny + 26, nw - 24, 8, lvl, lvl > 0.6 ? COL.danger : lvl > 0.25 ? COL.warn : COL.info);
 
         // prompts and progress near the player
-        const px = p.x - ox, py = syOf(p.y) - 12; // a little above the feet, so the text sits below them
+        const px = (p.x - ox) * ZOOM, py = syOf(p.y) * ZOOM - 12; // a little above the feet, so the text sits below them
         const progress = (label, k, col) => {
           ctx.font = '600 15px ' + FONT;
           ctx.textAlign = 'center';
@@ -1609,16 +1659,16 @@
 
         // crosshair
         if (opts.crosshair !== false) {
-          const sx = aim.x - ox, sy = syOf(aim.y);
+          const sx = (aim.x - ox) * ZOOM, sy = syOf(aim.y) * ZOOM;
           // D-46: the creature the shot will go to gets corner marks
           const q = opts.target && picks.find((q) => q.e === opts.target);
           if (q) {
-            const w = q.rx + 5, h = q.ry + 5, L = 5;
+            const w = (q.rx + 5) * ZOOM, h = (q.ry + 5) * ZOOM, L = 5, qx = q.x * ZOOM, qy = q.y * ZOOM;
             ctx.strokeStyle = 'rgba(240, 235, 215, 0.75)';
             ctx.lineWidth = 1.5;
             ctx.beginPath();
             for (const [cx, cy, ux, uy] of [[-1, -1, 1, 1], [1, -1, -1, 1], [-1, 1, 1, -1], [1, 1, -1, -1]]) {
-              const x0 = q.x + cx * w, y0 = q.y + cy * h;
+              const x0 = qx + cx * w, y0 = qy + cy * h;
               ctx.moveTo(x0 + ux * L, y0);
               ctx.lineTo(x0, y0);
               ctx.lineTo(x0, y0 + uy * L);
