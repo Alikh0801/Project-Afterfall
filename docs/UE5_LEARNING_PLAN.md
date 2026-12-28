@@ -2,7 +2,7 @@
 
 **Status:** sahib bu planla Modul 0-dan başlayır (D-29). Tapşırıqlar **[Təklif]**-dir və sahib irəlilədikcə yenilənir.
 **Hazırkı modul:** Modul 3 (Modul 0 və Modul 1 2026-12-18-də, Modul 2 isə 2026-12-19-da bitdi).
-**Son yenilənmə:** 2026-12-27
+**Son yenilənmə:** 2026-12-28
 **Kimin üçün:** Unity ilə qısa təcrübəsi olan, Unreal Engine və game development təcrübəsi olmayan layihə sahibi.
 
 ## Necə işləyir
@@ -340,6 +340,23 @@
   - Gedişat (2026-12-27): qayda qurulub və müvəqqəti canlı ilə yoxlanıb. Normal canlı və mini-boss hazır olanda onlarla da yoxlanacaq.
 
 **Hazırdır, əgər:** atəş açanda raid hiss olunacaq dərəcədə təhlükəli olur, Nexorat-ı tapıb öldürəndə isə sakitləşir.
+
+---
+
+## Modul 3-dən sonra — prototipdə saxlanılan mexanikalar (D-51)
+
+Sahib bu üç mexanikanı 2D prototipdə oynayıb saxladı (D-49). Onlar Modul 3 bitəndən sonra gəlir ki, əvvəlcə sandbox oynanabilən olsun (D-50). Sıra **[Təklif]**-dir: əvvəlcə ən kiçik iş.
+
+**Öyrən:** təkrarlanan Timer, `Spawn Actor` ilə oyun zamanı yeni obyekt yaratmaq, actor-u göstərib gizlətmək (`Set Actor Hidden In Game`).
+
+**Afterfall tapşırığı** (pillar 1, 2, 3; GDD §6, §9.2, §15):
+- [ ] Sirenalı extraction: üçüncü çıxış. Orada gözləyəndə hər saniyə sirena çalır və bu, səs hadisəsi kimi Nexorat-ı oyadır. Modul 2-nin extraction zonası və Modul 3-ün səs hadisələri ilə qurulur.
+- [ ] Baxış konusu: personaj tam məsafəni yalnız nişan aldığı tərəfdə görür, arxadakı canlılar gizlənir, onları səsdən bilirsən.
+- [ ] Canlı ekosistem: güclü səslərin yeri yadda qalır, oranın yaxınlığında yeni yuva böyüyür, gəzən canlılar da oraya toplaşır.
+
+Rəqəmlər üçün başlanğıc: `prototype/src/config.js` → `sirenExit`, `view.cone`, `ecosystem`.
+
+**Hazırdır, əgər:** sirenalı çıxış yaxın olsa da onu seçmək qorxulu qərardır, arxanı səsdən izləyirsən, atışma olan yerə qayıdanda yadplanetlilər çoxalıb.
 
 ---
 

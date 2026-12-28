@@ -2,7 +2,7 @@
 
 **Status:** v0.2.1-də dayandırılmışdı (D-29). v0.3-də üstdən bucaqlı görünüşü (D-44) sınamaq üçün yenidən açıldı (D-45). v0.3.1-də nişan qaydası (D-46, D-47), v0.4-də altı sınaq (D-48) gəldi və sahib hamısını saxladı (D-49). İş UE5-də davam edir; bu prototip davranış və rəqəmlər üçün istinad kimi qalır.
 
-**v0.4 (D-48):** altı sınaq əlavə olunub: kamera düymələri, baxış konusu, ayaq üstə yadplanetlilər, sirenalı extraction və canlı ekosistem. Oyunda çağırışçı indi **Nexorat** adlanır (D-40); bu sənədin köhnə qeydlərində əvvəlki ad qalır. Sahib v0.4-ü oynadı: "əyləncəli görünür, belə saxla" (D-49). Hamısı olduğu kimi qalır. Kamera bucağı xəritə dizaynından sonra seçilir (D-50), UE5-ə keçid açıqdır (Q-17).
+**v0.4 (D-48):** altı sınaq əlavə olunub: kamera düymələri, baxış konusu, ayaq üstə yadplanetlilər, sirenalı extraction və canlı ekosistem. Oyunda çağırışçı indi **Nexorat** adlanır (D-40); bu sənədin köhnə qeydlərində əvvəlki ad qalır. Sahib v0.4-ü oynadı: "əyləncəli görünür, belə saxla" (D-49). Hamısı olduğu kimi qalır. Kamera bucağı xəritə dizaynından sonra seçilir (D-50), UE5-də Modul 3-dən sonra qurulur (D-51).
 
 Qərarlar: D-23, v0.2 əlavələri D-27. Yuxarıdan görünən 2D raid: ölü şəhərin bir hissəsi, loot, iki extraction nöqtəsi, üç çağırışçı (hər birinin mühafizəsi var), xəritədə gəzən yadplanetlilər və dalğalar, üç rəqib bot squad, sığorta və susdurucu. Qrafika oxunaqlılıq üçündür və UE5-ə keçmir.
 

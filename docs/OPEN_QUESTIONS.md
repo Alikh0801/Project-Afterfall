@@ -21,7 +21,6 @@ Bir sual cavablananda: cavab [DECISIONS.md](DECISIONS.md)-yə yeni qərar kimi y
 | Q-14 | Komanda və büdcə necədir? Layihə üzərində kim işləyəcək? | Məqsəd D-25-də qərarlaşdırılıb, komanda və büdcə hələ açıqdır | — |
 | Q-15 | NORMAL mərhələsinin normal canlısı və HARD mərhələsinin mini-boss-u necə olsun, adları nə olsun? (Sayları, haradan gəldikləri və oyunçunu buraxmamaları D-43-dədir.) | Sahib fikirləşib deyəcək. Claude-un variantları: normal canlı — dördayaqlı ovçu (tövsiyə), sıçrayan, uzaqdan tüpürən; mini-boss — ağır zərbəçi (tövsiyə), üstünə qaçan, zirehli | §8.3 |
 | Q-16 | UE5 sandbox-da başlanğıc nöqtəsi harada olsun: D-30-dakı kimi qərb kənarında, yoxsa indiki kimi xəritənin ortasına yaxın (X -450)? | Claude: qərb kənarına qaytarmaq, Nexorat-a qədər daha çox yol olar | §15 |
-| Q-17 | Prototipdə saxlanılan mexanikalar (baxış konusu, sirenalı extraction, canlı ekosistem, D-49) UE5-ə nə vaxt keçir? (Kamera bucağı: D-50.) | Claude: əvvəlcə Modul 3-ün qalan iki tapşırığı bitsin ki, sandbox oynanabilən olsun (D-50). Sonra birinci sirenalı extraction (Modul 3-ün səs sistemi ilə kiçik iş), daha sonra baxış konusu və ekosistem | §6, §9.2, §15 |
 
 ---
 

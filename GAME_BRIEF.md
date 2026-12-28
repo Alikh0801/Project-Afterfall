@@ -25,7 +25,7 @@ Format: Unreal Engine 5 sandbox layihəsi, [UE5 öyrənmə planı](docs/UE5_LEAR
 3. Səs hadisələri, Nexorat, təhlükə göstəricisi, EASY / NORMAL / HARD dalğaları (Modul 3).
 4. Kamera üstdən, bucaq altında; nişan ona uyğunlaşdırılır (D-44). Bucaq və məsafə hələ son deyil: xəritə dizaynından sonra seçilir. Bu build-in məqsədi oynanabilən dövrdür, vizual yox (D-50).
 
-Bu build-də yoxdur: sığorta və baza (Modul 4), rəqib oyunçular və multiplayer (Modul 7). Rəqəmlər üçün başlanğıc nöqtəsi: `prototype/src/config.js`.
+Bu build-də yoxdur: sığorta və baza (Modul 4), rəqib oyunçular və multiplayer (Modul 7), prototipdə saxlanılan sirenalı extraction, baxış konusu və canlı ekosistem (Modul 3-dən sonra, D-51). Rəqəmlər üçün başlanğıc nöqtəsi: `prototype/src/config.js`.
 
 ## Not in this game
 - **Siniflər** — sinifsiz sistem seçilib (D-12).
