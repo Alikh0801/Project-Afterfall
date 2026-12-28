@@ -14,8 +14,8 @@ Kosmosdan gələn həşərat və yaratıqlar Yer kürəsini işğal edib, sağ q
 
 **Pre-production.**
 
-- **Dizayn:** GDD v0.3, 48 təsdiqlənmiş qərar (D-01…D-48).
-- **Prototip:** 2D brauzer prototipi **v0.2.1**-də tamamlandı: [prototype/](prototype/README.md). O, əsas dövrü yoxladı: səs → çağırışçı → dalğalar → extraction. Sahib onu bir neçə dəfə oynayıb və rəqəmlər onun rəylərinə görə tənzimlənib. İndi istinad kimi qalır (D-29). v0.3-də üstdən bucaqlı görünüş (D-45), v0.4-də baxış konusu, sirenalı extraction və canlı ekosistem sınanır (D-48).
+- **Dizayn:** GDD v0.3, 49 təsdiqlənmiş qərar (D-01…D-49).
+- **Prototip:** 2D brauzer prototipi **v0.2.1**-də tamamlandı: [prototype/](prototype/README.md). O, əsas dövrü yoxladı: səs → çağırışçı → dalğalar → extraction. Sahib onu bir neçə dəfə oynayıb və rəqəmlər onun rəylərinə görə tənzimlənib. İndi istinad kimi qalır (D-29). v0.3-də üstdən bucaqlı görünüş (D-45), v0.4-də baxış konusu, sirenalı extraction və canlı ekosistem sınandı və saxlanıldı (D-48, D-49).
 - **Unreal:** sahib [öyrənmə planına](docs/UE5_LEARNING_PLAN.md) Modul 0-dan başlayıb (D-29). Öyrənmə ayrıca sandbox layihəsində gedir və repoya düşmür; əsl layihə Modul 7-dən sonra `unreal/` qovluğunda yaradılacaq.
 
 ## İrəliləyiş
@@ -36,6 +36,7 @@ Kosmosdan gələn həşərat və yaratıqlar Yer kürəsini işğal edib, sağ q
 | 2026-12-28 | Prototip v0.3 | Üstdən bucaqlı görünüş və ayaq üstə personaj; simulyasiya dəyişmir | D-45 |
 | 2026-12-28 | v0.3.1 | Nişan: güllə nişangahın olduğu yerə gedir, uzaq hədəflərə dəymir, canlının yanında kiçik radius var | D-46 |
 | 2026-12-28 | Prototip v0.4 | Nexorat adı, kamera düymələri, ayaq üstə yadplanetlilər, baxış konusu, sirenalı extraction, canlı ekosistem | D-48 |
+| 2026-12-28 | v0.4 saxlanıldı | Sahib oynadı: "əyləncəli görünür, belə saxla" | D-49 |
 
 Hər versiyanın rəqəmlərlə ölçülmüş təfərrüatı: [prototype/README.md](prototype/README.md) → "Dəyişikliklər".
 

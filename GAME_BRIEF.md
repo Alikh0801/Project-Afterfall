@@ -16,7 +16,7 @@ Sən yeraltında yaşayan insanlığın ekspedisiya üzvüsən: yadplanetliləri
 Hər yeni xüsusiyyət ən azı bir pillar-a xidmət etməlidir.
 
 ## Next playable build
-**Sübut etməli:** səs → Nexorat → dalğa sistemi 3D-də, üstdən bucaqlı kamera ilə (D-44) də raidi gərginləşdirir və atışmanı riskli qərara çevirir. 2D prototip bunu yuxarıdan görünüşdə göstərdi və v0.2.1-də dayandırıldı (D-23, D-27, D-28, D-29). UE5-də davam etməzdən əvvəl prototip v0.3-də üstdən bucaqlı görünüşü (D-45), v0.4-də baxış konusu, sirenalı extraction və canlı ekosistemi sınayır (D-48). Onun tapşırıqları və ölçüləri: [prototype/README.md](prototype/README.md).
+**Sübut etməli:** səs → Nexorat → dalğa sistemi 3D-də, üstdən bucaqlı kamera ilə (D-44) də raidi gərginləşdirir və atışmanı riskli qərara çevirir. 2D prototip bunu yuxarıdan görünüşdə göstərdi və v0.2.1-də dayandırıldı (D-23, D-27, D-28, D-29). UE5-də davam etməzdən əvvəl prototip v0.3-də üstdən bucaqlı görünüşü (D-45), v0.4-də baxış konusu, sirenalı extraction və canlı ekosistemi sınadı; sahib hamısını saxladı (D-48, D-49). Onun tapşırıqları və ölçüləri: [prototype/README.md](prototype/README.md).
 
 Format: Unreal Engine 5 sandbox layihəsi, [UE5 öyrənmə planı](docs/UE5_LEARNING_PLAN.md) üzrə Modul 1–3 (D-29). Sandbox repoya düşmür; əsl layihə Modul 7-dən sonra `unreal/` qovluğunda yaradılır.
 

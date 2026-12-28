@@ -2,7 +2,7 @@
 
 ## Layihə
 
-Top-down multiplayer extraction looter shooter (sci-fi survival / horror); kamera üstdən, bucaq altında baxır (D-44). **Pre-production:** dizayn GDD v0.3 mərhələsindədir. `prototype/`-dakı 2D brauzer prototipi v0.2.1-də dayandırılmışdı (D-29); v0.3-də üstdən bucaqlı görünüşü sınamaq üçün yenidən açılıb (D-45), v0.4-də altı sınaq var (D-48). Sahib UE5 öyrənmə planına başlayıb, UE layihəsi repoda hələ yoxdur.
+Top-down multiplayer extraction looter shooter (sci-fi survival / horror); kamera üstdən, bucaq altında baxır (D-44). **Pre-production:** dizayn GDD v0.3 mərhələsindədir. `prototype/`-dakı 2D brauzer prototipi v0.2.1-də dayandırılmışdı (D-29); v0.3-də üstdən bucaqlı görünüşü sınamaq üçün yenidən açılıb (D-45), v0.4-də altı sınaq əlavə olunub və saxlanılıb (D-48, D-49). Sahib UE5 öyrənmə planına başlayıb, UE layihəsi repoda hələ yoxdur.
 
 ## Dil
 
