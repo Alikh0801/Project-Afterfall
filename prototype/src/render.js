@@ -7,7 +7,7 @@
   // v0.3 (D-45): angled camera. The ground is squashed by TILT (1 would be straight down) and walls,
   // cover and people stand up from it, drawn back to front. The simulation is still flat 2D.
   const TILT = C.view.tilt, VHW = VH / TILT; // VHW: how much world height the view shows
-  const WALL_H = C.view.wallH, CUT_H = C.view.cutH, AIM_Z = C.view.aimZ, HGT = C.view.heights;
+  const WALL_H = C.view.wallH, CUT_H = C.view.cutH, GUN_Z = C.view.gunZ, HGT = C.view.heights;
   const FONT = '"Barlow Condensed", "Arial Narrow", sans-serif';
 
   const COL = {
@@ -397,9 +397,24 @@
       }
     }
 
-    // The mouse aims at chest height (AIM_Z), so the cursor on a standing creature aims at its feet.
-    this.screenToWorld = (sx, sy) => ({ x: sx + cam.x, y: ((sy + AIM_Z) * scale + Math.round(cam.y * KY)) / KY });
-    this.worldToScreen = (x, y, z) => ({ x: x - cam.x, y: (y * KY - Math.round(cam.y * KY)) / scale - (z === undefined ? AIM_Z : z) });
+    // The point on the ground under the cursor, and back (z: height above the ground).
+    this.screenToWorld = (sx, sy) => ({ x: sx + cam.x, y: (sy * scale + Math.round(cam.y * KY)) / KY });
+    this.worldToScreen = (x, y, z) => ({ x: x - cam.x, y: (y * KY - Math.round(cam.y * KY)) / scale - (z || 0) });
+    // D-46: creatures stand up off the ground, so the cursor is matched against their pictures on screen,
+    // drawn last frame. pad: how near the cursor must be. Returns the creature, or null.
+    const picks = [];
+    this.pick = (mx, my, pad) => {
+      let best = null, bd = 1;
+      for (const q of picks) {
+        if (!q.e.alive) continue;
+        const nx = (mx - q.x) / (q.rx + pad), ny = (my - q.y) / (q.ry + pad), d = nx * nx + ny * ny;
+        if (d <= bd) {
+          bd = d;
+          best = q.e;
+        }
+      }
+      return best;
+    };
 
     // ---------- standing things (v0.3) ----------
     // Walls are cut into short pieces so each piece can be sorted and lit on its own.
@@ -581,6 +596,7 @@
       const showP = p.alive && !preview;
       if (showP) props.push({ k: p.y, kind: 4, o: p });
       props.sort((a, b) => a.k - b.k);
+      picks.length = 0;
       // where the player is on screen: walls and cover in front of that spot turn see-through
       const psx = p.x - ox, psy = syOf(p.y);
       const coversPlayer = (o, H) =>
@@ -606,11 +622,13 @@
           groundT(ctx);
           drawAlien(ctx, o, t, moving(o));
           screenT(ctx);
+          picks.push({ e: o, x: o.x - ox, y: syOf(o.y, HGT[o.kind] || 4), rx: o.radius, ry: o.radius * TILT });
           ctx.globalAlpha = 1;
         } else {
           const mine = it.kind === 4;
           ctx.globalAlpha = mine ? 1 : 1 - dimAt(U.dist(eye.x, eye.y, o.x, o.y), true);
           drawFigure(ctx, o, mine ? COL.player : COL.rival, !mine && o.squad.hostile, t, moving(o));
+          if (!mine) picks.push({ e: o, x: o.x - ox, y: syOf(o.y) - 21, rx: 9, ry: 22 });
           ctx.globalAlpha = 1;
         }
       }
@@ -626,8 +644,8 @@
         ctx.strokeStyle = 'rgba(' + rgb + ',' + a * 0.25 + ')';
         ctx.lineWidth = 5;
         ctx.beginPath();
-        ctx.moveTo(tr.x1 - ox, syOf(tr.y1, AIM_Z + 3));
-        ctx.lineTo(tr.x2 - ox, syOf(tr.y2, AIM_Z));
+        ctx.moveTo(tr.x1 - ox, syOf(tr.y1, GUN_Z));
+        ctx.lineTo(tr.x2 - ox, syOf(tr.y2, tr.end === 'ground' ? 0 : tr.end === 'body' ? 14 : GUN_Z - 3));
         ctx.stroke();
         ctx.strokeStyle = 'rgba(' + rgb + ',' + a + ')';
         ctx.lineWidth = 1.6;
@@ -1591,7 +1609,22 @@
 
         // crosshair
         if (opts.crosshair !== false) {
-          const sx = aim.x - ox, sy = syOf(aim.y, AIM_Z);
+          const sx = aim.x - ox, sy = syOf(aim.y);
+          // D-46: the creature the shot will go to gets corner marks
+          const q = opts.target && picks.find((q) => q.e === opts.target);
+          if (q) {
+            const w = q.rx + 5, h = q.ry + 5, L = 5;
+            ctx.strokeStyle = 'rgba(240, 235, 215, 0.75)';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            for (const [cx, cy, ux, uy] of [[-1, -1, 1, 1], [1, -1, -1, 1], [-1, 1, 1, -1], [1, 1, -1, -1]]) {
+              const x0 = q.x + cx * w, y0 = q.y + cy * h;
+              ctx.moveTo(x0 + ux * L, y0);
+              ctx.lineTo(x0, y0);
+              ctx.lineTo(x0, y0 + uy * L);
+            }
+            ctx.stroke();
+          }
           ctx.strokeStyle = g.fx.hit > 0 ? COL.danger : 'rgba(240,235,215,0.9)';
           ctx.lineWidth = 2;
           ctx.beginPath();

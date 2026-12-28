@@ -523,11 +523,14 @@
     }
 
     // ---------- combat ----------
-    function fire(src, angle, w, spreadMul) {
+    // D-46: the bullet flies to the point it was aimed at (aimDist away) and a little past it, not to full range.
+    function fire(src, angle, w, spreadMul, aimDist) {
       const a = angle + (rng.next() * 2 - 1) * w.spread * spreadMul;
       const dx = Math.cos(a), dy = Math.sin(a);
       const ox = src.x + dx * (src.radius + 3), oy = src.y + dy * (src.radius + 3);
-      let best = map.rayFrac(ox, oy, ox + dx * w.range, oy + dy * w.range) * w.range, hit = null;
+      const len = Math.max(0, Math.min(w.range, aimDist + C.aimReach - src.radius - 3));
+      let best = len > 0 ? map.rayFrac(ox, oy, ox + dx * len, oy + dy * len) * len : 0, hit = null;
+      const wall = best < len - 1;
       const test = (e) => {
         if (!active(e) || e === src || (src.squad && e.squad === src.squad)) return;
         const t = U.rayCircle(ox, oy, dx, dy, e.x, e.y, e.radius);
@@ -539,7 +542,7 @@
       test(g.player);
       rivals.forEach(test);
       aliens.forEach(test);
-      g.tracers.push({ x1: ox, y1: oy, x2: ox + dx * best, y2: oy + dy * best, t: 0, team: src.team, hit: !!hit });
+      g.tracers.push({ x1: ox, y1: oy, x2: ox + dx * best, y2: oy + dy * best, t: 0, team: src.team, hit: !!hit, end: hit ? 'body' : wall ? 'wall' : 'ground' });
       src.flash = 0.06;
       noise(src.x, src.y, w.noise, 'shot', src);
       emit('shot', ox, oy, src === g.player ? src.weaponKey + (src.suppressed ? 'Sup' : '') : 'rival');
@@ -550,7 +553,7 @@
         }
         emit('hit', hit.x, hit.y, hit.team, src === g.player ? 1 : 0);
         damage(hit, w.damage, src);
-      } else if (src === g.player && best < w.range - 1) emit('impact', ox + dx * best, oy + dy * best);
+      } else if (src === g.player && wall) emit('impact', ox + dx * best, oy + dy * best);
     }
 
     function damage(t, amount, src) {
@@ -763,7 +766,7 @@
           p.ammo--;
           p.fireT = W.fireDelay;
           stats.shots++;
-          fire(p, p.aim, W, p.mode === 'sprint' ? 2.2 : p.moving ? 1.4 : p.mode === 'sneak' ? 0.8 : 1);
+          fire(p, p.aim, W, p.mode === 'sprint' ? 2.2 : p.moving ? 1.4 : p.mode === 'sneak' ? 0.8 : 1, Math.hypot(inp.aimX - p.x, inp.aimY - p.y));
         } else if (!startReload(p, W) && inp.fireEdge) {
           msg('Sursat bitdi', 'warn');
           emit('empty', p.x, p.y);
@@ -1040,7 +1043,7 @@
           if (r.ammo > 0) {
             r.ammo--;
             r.fireT = R.fireDelay;
-            fire(r, r.face, RW, 1);
+            fire(r, r.face, RW, 1, dist(r, t));
           } else {
             r.reloadT = R.reload;
             emit('reload', r.x, r.y, 'rival');

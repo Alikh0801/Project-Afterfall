@@ -64,8 +64,13 @@
   });
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
+  // D-46: the cursor on (or near) a creature's picture aims at that creature; elsewhere at the ground under it.
+  function aimTarget() {
+    return app.mode === 'raid' && !app.paused ? renderer.pick(mouse.x, mouse.y, C.view.aimAssist) : null;
+  }
   function aimWorld() {
-    return renderer.screenToWorld(mouse.x, mouse.y);
+    const t = aimTarget();
+    return t ? { x: t.x, y: t.y } : renderer.screenToWorld(mouse.x, mouse.y);
   }
   function liveInput() {
     const k = keys;
@@ -194,7 +199,7 @@
     // Sound for what happened in this frame's steps (no-op until the first click or key press).
     AF.Audio.frame(g, app.mode === 'raid' ? (app.paused ? 'paused' : 'raid') : app.mode);
     if (g && (app.mode === 'raid' || app.mode === 'results')) {
-      renderer.draw(g, aimWorld(), { crosshair: app.mode === 'raid' && !app.paused, bigMap: app.mode === 'raid' && !app.paused && !!keys.Tab });
+      renderer.draw(g, renderer.screenToWorld(mouse.x, mouse.y), { crosshair: app.mode === 'raid' && !app.paused, bigMap: app.mode === 'raid' && !app.paused && !!keys.Tab, target: aimTarget() });
     } else drawIdle();
     if (app.mode === 'raid' && g) {
       const ti = g.threatInfo();
@@ -345,7 +350,7 @@
     },
     render(o) {
       renderer.cam.init = false;
-      renderer.draw(app.game, aimWorld(), Object.assign({ crosshair: false }, o));
+      renderer.draw(app.game, renderer.screenToWorld(mouse.x, mouse.y), Object.assign({ crosshair: false, target: aimTarget() }, o));
     },
     debug(on) {
       renderer.debug = !!on;
@@ -357,9 +362,16 @@
       renderer.cam.init = false;
       return app.game.snapshot();
     },
-    // where a ground point is on the 1280x720 view (v0.3: the view is angled)
-    screenOf(wx, wy) {
-      return renderer.worldToScreen(wx, wy, 0);
+    // where a point z above the ground is on the 1280x720 view (v0.3: the view is angled)
+    screenOf(wx, wy, z) {
+      return renderer.worldToScreen(wx, wy, z || 0);
+    },
+    // what the cursor at a screen point aims at (D-46): { x, y, target }
+    aimAt(sx, sy) {
+      mouse.x = sx;
+      mouse.y = sy;
+      const t = renderer.pick(sx, sy, C.view.aimAssist), a = aimWorld();
+      return { x: a.x, y: a.y, target: t ? t.kind : null };
     },
     setMouse(wx, wy) {
       const m = renderer.worldToScreen(wx, wy);

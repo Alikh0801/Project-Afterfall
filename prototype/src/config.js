@@ -4,6 +4,7 @@ window.AF = window.AF || {};
 
 AF.CONFIG = {
   tick: 1 / 60,
+  aimReach: 16, // D-46: a bullet flies to the aimed point and at most this far past it, so it never hits things far behind it [Balans]
   raidSeconds: 480,
   world: { w: 4200, h: 3000, cell: 32 }, // v0.2: 3000 x 2200 -> 4200 x 3000
   view: {
@@ -12,7 +13,8 @@ AF.CONFIG = {
     tilt: 0.75, // how much the ground is squashed on screen: 1 = straight down, smaller = flatter angle
     wallH: 46, // wall height on screen, px
     cutH: 9, // walls of the building you are in are cut down to this, so you can see inside
-    aimZ: 20, // the mouse aims at this height above the ground (chest height), px
+    gunZ: 23, // tracers leave the gun at this height above the ground, px
+    aimAssist: 10, // D-46: a creature counts as aimed at when the cursor is this close to its picture, px [Balans]
     heights: { car: 22, crate: 18, barricade: 14, loot: 8, swarmling: 4, stalker: 7, brute: 12, caller: 16 },
   },
 
