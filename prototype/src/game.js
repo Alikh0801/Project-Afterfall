@@ -25,7 +25,7 @@
   AF.stageOf = stageOf;
   const STAGE_RANK = { EASY: 1, NORMAL: 2, HARD: 3 };
 
-  const NOISE_NAMES = { shot: 'atəş', sprint: 'qaçış', walk: 'addım', sneak: 'ehtiyatlı addım', search: 'axtarış', heal: 'müalicə' };
+  const NOISE_NAMES = { shot: 'atəş', sprint: 'qaçış', walk: 'addım', sneak: 'ehtiyatlı addım', search: 'axtarış', heal: 'müalicə', siren: 'sirena' };
   const KIND_NAMES = { swarmling: 'Swarmling', stalker: 'Stalker', brute: 'Brute', caller: 'Nexorat' };
   AF.KIND_NAMES = KIND_NAMES;
 
@@ -211,7 +211,7 @@
     // ---------- noise (GDD 8.1) ----------
     function noise(x, y, r, kind, src) {
       const team = src ? src.team : 'world';
-      g.noises.push({ x, y, r, t: 0, life: kind === 'shot' ? 0.55 : 0.7, kind, team });
+      g.noises.push({ x, y, r, t: 0, life: kind === 'shot' ? 0.55 : kind === 'siren' ? 1.0 : 0.7, kind, team });
       const p = g.player;
       if (src === p) {
         p.noiseLevel = Math.max(p.noiseLevel, r);
@@ -776,16 +776,31 @@
       // extraction
       const z = map.extractAt(p.x, p.y);
       if (z) {
+        const need = z.siren ? C.sirenExit.time : C.player.extractTime;
         if (p.extractZone !== z) {
           p.extractZone = z;
           p.extractT = 0;
+          p.sirenT = 0;
           emit('extractStart', p.x, p.y);
-          msg(z.name + ': ' + C.player.extractTime + ' saniyə zonada qal', 'good');
+          if (z.siren) {
+            msg(z.name + ': ' + need + ' saniyə qal. Sirena hamını oyadır!', 'warn');
+            log('Oyunçu sirenalı çıxışı işə saldı');
+          } else msg(z.name + ': ' + need + ' saniyə zonada qal', 'good');
+        }
+        // v0.4: the noisy exit sounds a siren while you wait (Q-08)
+        if (z.siren) {
+          p.sirenT -= dt;
+          if (p.sirenT <= 0) {
+            p.sirenT += C.sirenExit.every;
+            stats.sirens = (stats.sirens || 0) + 1;
+            noise(z.x + z.w / 2, z.y + z.h / 2, C.sirenExit.noise, 'siren', p);
+            emit('siren', z.x + z.w / 2, z.y + z.h / 2);
+          }
         }
         const whole = Math.floor(p.extractT);
         p.extractT += dt;
-        if (Math.floor(p.extractT) > whole && p.extractT < C.player.extractTime) emit('extractTick', p.x, p.y, C.player.extractTime - Math.floor(p.extractT));
-        if (p.extractT >= C.player.extractTime) finish('extracted', z);
+        if (Math.floor(p.extractT) > whole && p.extractT < need) emit('extractTick', p.x, p.y, need - Math.floor(p.extractT));
+        if (p.extractT >= need) finish('extracted', z);
       } else {
         if (p.extractZone) emit('extractCancel', p.x, p.y);
         p.extractZone = null;
@@ -859,6 +874,7 @@
       const l = squadLeader(sq);
       let best = null, bd = Infinity;
       for (const z of map.extracts) {
+        if (z.siren) continue; // rivals do not use the noisy exit
         const d = U.dist(l.x, l.y, z.x + z.w / 2, z.y + z.h / 2);
         if (d < bd) {
           best = z;

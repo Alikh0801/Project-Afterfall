@@ -55,7 +55,7 @@
       try {
         localStorage.setItem(VIEW_KEY, JSON.stringify({ tilt: n.tilt, zoom: n.zoom }));
       } catch (err) {}
-      renderer.note('Kamera: bucaq ' + n.deg + '°, görünən en ≈ ' + n.metres + ' m   ·   [ ] bucaq, − = məsafə, 0 əvvəlki');
+      renderer.note('Kamera: bucaq ' + n.deg + '°, yaxınlıq ' + n.pct + '%   ·   [ ] bucaq, − = məsafə, 0 əvvəlki');
       e.preventDefault();
       return;
     }

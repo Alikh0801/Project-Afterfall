@@ -105,13 +105,13 @@
       applyView(tilt, zoom);
       return this.view();
     };
-    // angle above the ground in degrees, and the width of ground the view shows in metres (33 px = 1 m, from D-39)
+    // the camera's angle above the ground in degrees, and how close it is (100% = the default distance)
     let note = null;
     let coneOn = !!C.view.cone.on;
     this.setCone = (on) => (coneOn = !!on);
     this.cone = () => coneOn;
     this.note = (text) => (note = { text, t: performance.now() });
-    this.view = () => ({ tilt: TILT, zoom: ZOOM, deg: Math.round((Math.asin(TILT) * 180) / Math.PI), metres: Math.round(WV / 33.3) });
+    this.view = () => ({ tilt: TILT, zoom: ZOOM, deg: Math.round((Math.asin(TILT) * 180) / Math.PI), pct: Math.round(ZOOM * 100) });
     // text that stays upright: drawn on screen at a world point, z above the ground
     function gText(ctx, s, x, y, z) {
       ctx.save();
@@ -545,14 +545,15 @@
       for (const z of map.extracts) {
         if (!rectInView(z, 40)) continue;
         const pulse = 0.5 + 0.5 * Math.sin(t * 3);
-        ctx.fillStyle = 'rgba(159, 194, 106, ' + (0.08 + pulse * 0.06) + ')';
+        const zc = z.siren ? '224, 166, 59' : '159, 194, 106', zcol = z.siren ? COL.warn : COL.extract; // v0.4: the noisy exit is amber
+        ctx.fillStyle = 'rgba(' + zc + ', ' + (0.08 + pulse * 0.06) + ')';
         ctx.fillRect(z.x, z.y, z.w, z.h);
-        ctx.strokeStyle = 'rgba(159, 194, 106, 0.55)';
+        ctx.strokeStyle = 'rgba(' + zc + ', 0.55)';
         ctx.lineWidth = 2;
         ctx.setLineDash([10, 8]);
         ctx.strokeRect(z.x + 1, z.y + 1, z.w - 2, z.h - 2);
         ctx.setLineDash([]);
-        ctx.strokeStyle = COL.extract;
+        ctx.strokeStyle = zcol;
         ctx.lineWidth = 4;
         const L = 22;
         ctx.beginPath();
@@ -563,12 +564,17 @@
         }
         ctx.stroke();
         ctx.globalCompositeOperation = 'lighter';
-        glow(ctx, z.x + z.w / 2, z.y + z.h / 2, 60 + pulse * 20, 'rgba(159, 194, 106, 0.16)');
+        glow(ctx, z.x + z.w / 2, z.y + z.h / 2, 60 + pulse * 20, 'rgba(' + zc + ', 0.16)');
+        // the siren's light turns while it sounds
+        if (z.siren && p.extractZone === z) {
+          const a = t * 6;
+          glow(ctx, z.x + z.w / 2 + Math.cos(a) * 50, z.y + z.h / 2 + Math.sin(a) * 50, 90, 'rgba(224, 86, 59, 0.3)');
+        }
         ctx.globalCompositeOperation = 'source-over';
-        ctx.fillStyle = COL.extract;
+        ctx.fillStyle = zcol;
         ctx.font = '600 15px ' + FONT;
         ctx.textAlign = 'center';
-        gText(ctx, 'Extraction', z.x + z.w / 2, z.y + z.h / 2, 4);
+        gText(ctx, z.siren ? 'Sirenalı extraction' : 'Extraction', z.x + z.w / 2, z.y + z.h / 2, 4);
         ctx.font = '500 13px ' + FONT;
         gText(ctx, z.name, z.x + z.w / 2, z.y + z.h / 2, -13);
       }
@@ -731,10 +737,10 @@
         if (k >= 1) continue;
         const rr = n.r * (n.kind === 'call' ? 0.15 + 0.85 * k : 0.25 + 0.75 * Math.sqrt(k));
         if (!inView(n.x, n.y, rr)) continue;
-        const rgb = n.kind === 'call' ? COL.noiseCall : n.team === 'rival' ? COL.noiseRival : COL.noisePlayer;
-        const alpha = (1 - k) * (n.kind === 'call' ? 0.75 : n.kind === 'shot' ? 0.55 : 0.35);
+        const rgb = n.kind === 'call' ? COL.noiseCall : n.kind === 'siren' ? '224, 86, 59' : n.team === 'rival' ? COL.noiseRival : COL.noisePlayer;
+        const alpha = (1 - k) * (n.kind === 'call' || n.kind === 'siren' ? 0.75 : n.kind === 'shot' ? 0.55 : 0.35);
         ctx.strokeStyle = 'rgba(' + rgb + ',' + alpha + ')';
-        ctx.lineWidth = n.kind === 'call' ? 4 : n.kind === 'shot' ? 2 : 1.5;
+        ctx.lineWidth = n.kind === 'call' || n.kind === 'siren' ? 4 : n.kind === 'shot' ? 2 : 1.5;
         ctx.beginPath();
         ctx.arc(n.x, n.y, rr, 0, Math.PI * 2);
         ctx.stroke();
@@ -1412,8 +1418,10 @@
       for (const b of map.buildings) x.fillRect(b.floor.x, b.floor.y, b.floor.w, b.floor.h);
       x.fillStyle = '#a19d8c';
       for (const b of map.buildings) for (const w2 of b.walls) x.fillRect(w2.x, w2.y, Math.max(w2.w, 18), Math.max(w2.h, 18));
-      x.fillStyle = 'rgba(159, 194, 106, 0.9)';
-      for (const z of map.extracts) x.fillRect(z.x, z.y, z.w, z.h);
+      for (const z of map.extracts) {
+        x.fillStyle = z.siren ? 'rgba(224, 166, 59, 0.9)' : 'rgba(159, 194, 106, 0.9)';
+        x.fillRect(z.x, z.y, z.w, z.h);
+      }
       return cv;
     }
     function mapLayers(map) {
@@ -1499,9 +1507,9 @@
         const right = z.x + z.w / 2 < map.w / 2;
         const lx = right ? x0 + (z.x + z.w) * k + 8 : x0 + z.x * k - 8, cy = y0 + (z.y + z.h / 2) * k;
         ctx.textAlign = right ? 'left' : 'right';
-        ctx.fillStyle = COL.extract;
+        ctx.fillStyle = z.siren ? COL.warn : COL.extract;
         ctx.font = '700 14px ' + FONT;
-        ctx.fillText('Extraction: ' + z.name, lx, cy - 2);
+        ctx.fillText((z.siren ? 'Sirenalı extraction: ' : 'Extraction: ') + z.name, lx, cy - 2);
         if (p.alive) {
           ctx.font = '500 13px ' + FONT;
           ctx.fillText(Math.round(U.dist(p.x, p.y, z.x + z.w / 2, z.y + z.h / 2) / 10) + ' m', lx, cy + 14);
@@ -1571,7 +1579,7 @@
       if (p.alive) {
         for (const z of g.map.extracts) {
           const d = Math.round(U.dist(p.x, p.y, z.x + z.w / 2, z.y + z.h / 2) / 10);
-          arrow(z.x + z.w / 2, z.y + z.h / 2, COL.extract, d + 'm');
+          arrow(z.x + z.w / 2, z.y + z.h / 2, z.siren ? COL.warn : COL.extract, d + 'm');
         }
         if (g.lastCall && g.time - g.lastCall.t < 2.5) arrow(g.lastCall.x, g.lastCall.y, COL.caller, 'çağırış');
       }
@@ -1704,7 +1712,10 @@
         };
         if (p.search) progress('Axtarılır...', p.search.t / C.player.searchTime, COL.loot);
         else if (p.healT > 0) progress('Müalicə', 1 - p.healT / C.player.healTime, COL.good);
-        else if (p.extractZone) progress('Extraction: ' + Math.ceil(C.player.extractTime - p.extractT) + ' san', p.extractT / C.player.extractTime, COL.extract);
+        else if (p.extractZone) {
+          const need = p.extractZone.siren ? C.sirenExit.time : C.player.extractTime;
+          progress((p.extractZone.siren ? 'Sirena · extraction: ' : 'Extraction: ') + Math.ceil(need - p.extractT) + ' san', p.extractT / need, p.extractZone.siren ? COL.warn : COL.extract);
+        }
         else if (g.prompt) {
           ctx.font = '600 15px ' + FONT;
           ctx.textAlign = 'center';

@@ -63,12 +63,16 @@ AF.CONFIG = {
   },
 
   // Suppressor (v0.2, R-05): camp gear for either weapon. At risk like armor, can be insured.
+  // v0.4 noisy extraction (Q-08) [Balans]: a nearer exit in the middle of the city. While you wait in it, a
+  // siren sounds every `every` seconds: a noise of radius `noise` that aliens and Nexorat hear. Rivals avoid it.
+  sirenExit: { on: true, name: 'Sirena qülləsi', x: 1930, y: 1030, w: 140, h: 140, time: 8, noise: 1100, every: 1 },
+
   suppressor: { noise: 0.55, damage: 0.85 }, // multipliers on the weapon's shot noise and damage
 
   // Alien Reinforcement & Threat Escalation (GDD 8, D-18..D-20).
   threat: {
     hearMultiplier: 1.25, // callers hear further than other aliens
-    add: { shot: 0.8, sprint: 0.3, walk: 0.1, sneak: 0.02, search: 0.3, heal: 0.1 }, // v0.2: shot 1.2 -> 0.8, sprint 0.4 -> 0.3
+    add: { shot: 0.8, sprint: 0.3, walk: 0.1, sneak: 0.02, search: 0.3, heal: 0.1, siren: 3 }, // v0.2: shot 1.2 -> 0.8, sprint 0.4 -> 0.3; v0.4: siren [Balans]
     perSecondAlert: 0.1, // threat keeps rising slowly while a caller is alert (v0.2: 0.15 -> 0.1)
     decayPerSecond: 0, // D-28: threat never falls while the caller lives
     normalAt: 34,

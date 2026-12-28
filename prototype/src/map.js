@@ -79,6 +79,9 @@
       { name: 'Metro girişi', x: 70, y: 70, w: 180, h: 130 },
       { name: 'Kanalizasiya lyuku', x: 3960, y: 2770, w: 170, h: 160 },
     ];
+    // v0.4: the noisy exit (config sirenExit)
+    const SE = AF.CONFIG.sirenExit;
+    if (SE && SE.on) extracts.push({ name: SE.name, siren: true, x: SE.x, y: SE.y, w: SE.w, h: SE.h });
 
     // [x, y, tier]; tier 3 is the richest (Research office, Laboratory).
     const containers = [

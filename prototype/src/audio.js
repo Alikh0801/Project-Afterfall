@@ -270,6 +270,11 @@
       extractTick(o, t, left) {
         T(o, t, { f: left <= 3 ? 1500 : 1100, d: 0.06, g: 0.08 });
       },
+      // v0.4: the noisy exit's siren, a two-tone wail each second
+      siren(o, t) {
+        T(o, t, { w: 'sawtooth', f: 620, f2: 940, d: 0.45, g: 0.06, lp: 2200 });
+        T(o, t + 0.45, { w: 'sawtooth', f: 940, f2: 620, d: 0.45, g: 0.06, lp: 2200 });
+      },
       extractCancel(o, t) {
         T(o, t, { f: 700, f2: 350, d: 0.18, g: 0.08 });
       },
@@ -627,6 +632,9 @@
         break;
       case 'extractTick':
         flat('extractTick', e.a);
+        break;
+      case 'siren':
+        flat('siren');
         break;
       case 'callerAlert':
         at('callerAlert', e.x, e.y, R.call, null, { min: 0.12 });
