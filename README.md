@@ -1,6 +1,6 @@
 # Project: Afterfall
 
-*İşçi adı.* Third-person multiplayer extraction looter shooter (sci-fi survival / horror).
+*İşçi adı.* Top-down multiplayer extraction looter shooter (sci-fi survival / horror); kamera üstdən, bucaq altında (D-44).
 
 Kosmosdan gələn həşərat və yaratıqlar Yer kürəsini işğal edib, sağ qalan insanlar yeraltında yaşayır. Oyunçu yer üzünə ekspedisiyaya çıxır, işğal olunmuş dünyadan dəyərli resurslar toplayır, yadplanetlilərdən və digər oyunçulardan sağ çıxıb çıxış nöqtələrindən yeraltına qayıdır, topladıqları ilə şəxsi bazasını inkişaf etdirir.
 
@@ -74,7 +74,7 @@ Gələcəkdə əlavə olunacaq:
 ## Növbəti addımlar
 
 1. **UE5 Modul 0:** kompüteri yoxlamaq, Unreal Engine 5.9-u quraşdırmaq, Third Person sandbox layihəsi yaratmaq ([plan](docs/UE5_LEARNING_PLAN.md)).
-2. **Modul 1–3 — növbəti oynanıla bilən build:** greybox məhəllə, loot və extraction, səs → Nexorat → dalğalar third-person 3D-də.
+2. **Modul 1–3 — növbəti oynanıla bilən build:** greybox məhəllə, loot və extraction, səs → Nexorat → dalğalar 3D-də, üstdən bucaqlı kamera ilə (D-44).
 3. Lore & Worldbuilding sənədi (təklif).
 
 ## İş qaydası

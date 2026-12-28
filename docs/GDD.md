@@ -15,7 +15,7 @@
 
 ## 0. Xülasə
 
-Yeraltında yaşayan insanlığın sağ qalmaq üçün yadplanetlilərin işğal etdiyi Yer səthinə ekspedisiyalar göndərdiyi, oyunçuların resurs topladığı, yadplanetlilərlə və digər oyunçularla mübarizə apardığı, şəxsi bazalarını inkişaf etdirdiyi **third-person multiplayer extraction looter shooter**.
+Yeraltında yaşayan insanlığın sağ qalmaq üçün yadplanetlilərin işğal etdiyi Yer səthinə ekspedisiyalar göndərdiyi, oyunçuların resurs topladığı, yadplanetlilərlə və digər oyunçularla mübarizə apardığı, şəxsi bazalarını inkişaf etdirdiyi **top-down multiplayer extraction looter shooter** (kamera üstdən, bucaq altında baxır, D-44).
 
 **Əsas oyun prinsipi:** Yeraltı bazadan ekspedisiyaya çıx, işğal olunmuş dünyanı araşdır, resurs topla, digər oyunçular və yadplanetli canlılarla mübarizə apar, extraction vasitəsilə sağ qayıt və şəxsi bazanı inkişaf etdir.
 
@@ -26,7 +26,7 @@ Yeraltında yaşayan insanlığın sağ qalmaq üçün yadplanetlilərin işğal
 | Sistem | Qərar | Status |
 |---|---|---|
 | Janr | Extraction Looter Shooter / Sci-Fi Survival / Horror | [Təsdiq] |
-| Kamera | Third Person, çiyin üstündən (D-36) | [Təsdiq] |
+| Kamera | Üstdən, bir az bucaq altında (top-down); atmosfer: Project Zomboid, Zero Sievert (D-44) | [Təsdiq] |
 | Vizual üslub | Realistic | [Təsdiq] |
 | Oyun rejimi | Online multiplayer | [Təsdiq] |
 | PvP | Full PvP (hər kəs hər kəsə hücum edə bilər) | [Təsdiq] |
@@ -400,7 +400,7 @@ Common → Uncommon → Rare → Biological → Legendary (unikal artefaktlar).
 
 ## 14. Texniki istiqamət
 
-**Mühərrik [Təsdiq] (D-26):** Unreal Engine 5 — realistik 3D, third-person, böyük mühitlər və daxili multiplayer imkanları. Prototipin bir hissəsi Blueprints ilə qurula bilər. Səs mexanikası üçün daxili AI Perception (Hearing) sistemi var. Öyrənmə yolu: [UE5_LEARNING_PLAN.md](UE5_LEARNING_PLAN.md).
+**Mühərrik [Təsdiq] (D-26):** Unreal Engine 5 — realistik 3D, üstdən bucaqlı kamera (D-44), böyük mühitlər və daxili multiplayer imkanları. Prototipin bir hissəsi Blueprints ilə qurula bilər. Səs mexanikası üçün daxili AI Perception (Hearing) sistemi var. Öyrənmə yolu: [UE5_LEARNING_PLAN.md](UE5_LEARNING_PLAN.md).
 
 **UE5-ə keçid [Təsdiq] (D-29):** 2D prototip v0.2.1-də dayandırılıb. Sahib öyrənmə planına Modul 0-dan başlayır, ayrıca sandbox layihəsində. Əsl layihə Modul 7-dən sonra `unreal/` qovluğunda yaradılır.
 
@@ -439,7 +439,7 @@ Common → Uncommon → Rare → Biological → Legendary (unikal artefaktlar).
 | Baza | 1 şəxsi baza |
 | Crafting | Sadə istehsal |
 
-Prototip bu suallara cavab verməlidir: third-person döyüş əyləncəlidirmi? Multiplayer stabil işləyirmi? Loot və extraction maraqlıdırmı? Baza motivasiya verirmi? Yadplanetlilər real təhlükə hissi yaradırmı?
+Prototip bu suallara cavab verməlidir: üstdən görünüşdə 3D döyüş əyləncəlidirmi? Multiplayer stabil işləyirmi? Loot və extraction maraqlıdırmı? Baza motivasiya verirmi? Yadplanetlilər real təhlükə hissi yaradırmı?
 
 ### 2D brauzer prototipi (v0.2.1-də tamamlandı) **[Təsdiq]** (D-23, D-29)
 Yuxarıda göstərilən UE5 miqyası oyun hazırlamaqda təcrübəsi olmayan biri üçün hələ də böyükdür (bax: [OPEN_QUESTIONS.md → Risklər](OPEN_QUESTIONS.md#c-risklər)). Ona görə UE5-dən əvvəl `prototype/` qovluğunda yuxarıdan görünüşlü 2D brauzer prototipi qurulur. Onun yeganə vəzifəsi bunu sübut etməkdir: səs → Nexorat → dalğa sistemi raidi gərginləşdirir və atışmanı riskli qərara çevirir. Tapşırıqlar [GAME_BRIEF.md](../GAME_BRIEF.md)-dədir. UE5 vertical slice bu sınaqdan sonra gəlir.
@@ -457,7 +457,7 @@ Yuxarıda göstərilən UE5 miqyası oyun hazırlamaqda təcrübəsi olmayan bir
 **v0.2.1 — playtest düzəlişləri [Balans]:** sahibin rəyi: Nexorat dalğanı görməmiş ölürdü, raid səssiz idi. Nexorat eşidən və ya vurulan kimi ilk dalğanı dərhal çağırır, sağlamlığı artıb və yanında mühafizə gəzir (Q-07 sınağı). Xəritədə gəzən yadplanetlilər və 3 rəqib squad var. Squad-lar bir-biri ilə də vuruşa bilir. **[Təklif]:** təhlükə göstəricisi yalnız oyunçu ilə bağlı Nexorat-ı göstərir (səni eşidən və ya dalğaları sənə yaxın toplaşan), çünki rəqiblərin oyatdığı uzaq Nexorat-lar göstəricini oyunçunun səsindən asılı olmadan doldururdu (pillar 2).
 
 ### Növbəti build — UE5 sandbox, öyrənmə planı Modul 1–3 **[Təsdiq]** (D-29)
-Prototip əsas dövrün yuxarıdan görünüşdə işlədiyini göstərdi. Növbəti build eyni dövrü third-person 3D-də yoxlayır: Dead City məhəlləsinin greybox-u, loot, 2 çıxış, raid taymeri, səs hadisələri, Nexorat, təhlükə göstəricisi və EASY / NORMAL / HARD dalğaları. Tapşırıqlar [UE5_LEARNING_PLAN.md](UE5_LEARNING_PLAN.md)-dədir. Sığorta və baza Modul 4-də, multiplayer Modul 7-də gəlir. Prototipdəki **[Təklif]** və **[Balans]** bəndləri UE5-də yenidən sınanır, rəqəmlər üçün başlanğıc `prototype/src/config.js`-dir.
+Prototip əsas dövrün yuxarıdan görünüşdə işlədiyini göstərdi. Növbəti build eyni dövrü 3D-də, üstdən bucaqlı kamera ilə (D-44) yoxlayır: Dead City məhəlləsinin greybox-u, loot, 2 çıxış, raid taymeri, səs hadisələri, Nexorat, təhlükə göstəricisi və EASY / NORMAL / HARD dalğaları. Tapşırıqlar [UE5_LEARNING_PLAN.md](UE5_LEARNING_PLAN.md)-dədir. Sığorta və baza Modul 4-də, multiplayer Modul 7-də gəlir. Prototipdəki **[Təklif]** və **[Balans]** bəndləri UE5-də yenidən sınanır, rəqəmlər üçün başlanğıc `prototype/src/config.js`-dir.
 
 **Greybox məhəllə planı [Təsdiq] (D-30):** 80×60 m, əsas küçə boyunca 4 bina: yaşayış binası, xaraba ev, mağaza/anbar və ən qiymətli loot-un olduğu Laboratoriya. Laboratoriyadan iki yol var: yaxın Kanalizasiya lyuku dar keçiddən, uzaq Metro girişi isə açıq küçə ilə (pillar 1). **[Balans]:** binaların ölçüləri və aralarındakı məsafələr Play ilə yoxlanıb dəyişəcək.
 
@@ -467,7 +467,9 @@ Prototip əsas dövrün yuxarıdan görünüşdə işlədiyini göstərdi. Növb
 
 **Extraction [Təsdiq] (D-35):** Metro və ya Kanalizasiya platformasında **E** basıb evakuasiya siqnalı verirsən. 10 saniyə geri sayılır və bu vaxt istədiyin yerə gedə bilərsən. Sayım bitəndə platformada yaşıl işıq yanır və 8 saniyəlik pəncərə açılır. Pəncərə bitən anda platformada olan çıxır. O anda platformada deyilsənsə, işıq sönür və yenidən siqnal verməlisən. Siqnal verib uzaqlaşmaq olar, amma geri qayıtmaq və pəncərənin sonuna qədər açıq platformada dayanmaq lazımdır, yəni çıxışın vaxtı və riski oyunçunun qərarıdır (pillar 1). **[Balans]:** 10 və 8 saniyə Modul 3-də təhlükə gələndə yoxlanıb dəyişəcək.
 
-**Çiyin kamerası [Təsdiq] (D-36):** kamera personajın sağ çiynindən baxır. **X** hər basılanda kamera yumşaq keçidlə o biri çiyinə keçir. Personaj getdiyi tərəfə dönür, kamera isə sərbəst fırlanır. Qaçarkən kameranı arxaya çevirib geri basanda personaj üzü kameraya tərəf tam sürətlə qaçır, oyunçu isə arxasındakı təhlükəni görür (pillar 1). Nişan rejimi (sağ siçan) silah modelindən əvvəl, D-39 ilə gəldi. Çiyni dəyişib künc arxasına özünü az göstərərək baxmaq olur (pillar 1). **[Balans]:** kameranın məsafəsi (təxminən 2,5 m) və çiyindən yana sürüşməsi (təxminən 60 sm) Play ilə yoxlanıb dəyişəcək.
+**Çiyin kamerası [Təsdiq] (D-36), D-44 ilə əvəz edilib:** kamera personajın sağ çiynindən baxır. **X** hər basılanda kamera yumşaq keçidlə o biri çiyinə keçir. Personaj getdiyi tərəfə dönür, kamera isə sərbəst fırlanır. Qaçarkən kameranı arxaya çevirib geri basanda personaj üzü kameraya tərəf tam sürətlə qaçır, oyunçu isə arxasındakı təhlükəni görür (pillar 1). Nişan rejimi (sağ siçan) silah modelindən əvvəl, D-39 ilə gəldi. Çiyni dəyişib künc arxasına özünü az göstərərək baxmaq olur (pillar 1). **[Balans]:** kameranın məsafəsi (təxminən 2,5 m) və çiyindən yana sürüşməsi (təxminən 60 sm) Play ilə yoxlanıb dəyişəcək.
+
+**Üstdən kamera [Təsdiq] (D-44):** third-person kamera ləğv edilib. Kamera personajın üstündədir və bir az bucaq altında baxır, tam yuxarıdan yox. Atmosfer Project Zomboid və Zero Sievert kimidir. Oyunun məntiqi dəyişmir, mühərrik UE5 qalır (D-26). **[Təklif]:** nişan siçanın yerdə göstərdiyi nöqtəyə alınır; oyunçu binaya girəndə dam və ön divarlar gizlənir; personajın görmədiyi yerlər qaranlıqda qalır (2D prototipdəki qaranlıq və görmə xətti kimi), yəni düşməni çox vaxt əvvəlcə səsindən tapmaq lazımdır (pillar 2). **[Balans]:** kameranın bucağı, hündürlüyü və məsafəsi Play ilə seçiləcək.
 
 **HUD [Təsdiq] (D-37):** düzülüş prototipdəki kimidir. Yuxarı solda loot paneli həmişə görünür: neçə əşya və cəmi neçə kr daşıdığını göstərir, yəni oyunçu nəyi itirə biləcəyini daim görür (pillar 1). Raid taymeri də bu paneldədir (D-38). Yuxarı ortada extraction paneli yalnız siqnal veriləndən sonra çıxır: çıxışın adı və geri sayım. Aşağı ortada "[E]" ipucu, axtarış zolağı və qısa mesajlar var. Çıxanda son ekranda böyük EXTRACTED yazısı, çıxışın adı, hər əşya öz dəyəri ilə və cəmi göstərilir. **[Balans]:** panellərin yeri və ölçüsü, mesajların ekranda qalma vaxtı (2–4 s) Play ilə yoxlanıb dəyişəcək.
 
@@ -504,3 +506,4 @@ Prototip əsas dövrün yuxarıdan görünüşdə işlədiyini göstərdi. Növb
 | v0.3.9 | Editorda texniki işi Claude MCP plugin-i ilə görür (D-31) |
 | v0.3.10 | Nexorat UE5 sandbox-da qurulub (D-41): kisələr dolandan sonra yalnız yeni səsdə atır, D-28-i əvəz edir; Swarmer gördüyü oyunçunu buraxmır (D-42) |
 | v0.3.11 | Təhlükə göstəricisi və dalğalar UE5 sandbox-da (D-43): səssizlikdə azalır, ekranda görünmür, güclü canlılar kənardan gəlir; Q-06 bağlandı, normal canlı və mini-boss seçimi açıqdır (Q-15) |
+| v0.3.12 | Kamera üstdən, bucaq altında (D-44): third-person (D-04) və çiyin kamerası (D-36) əvəz edildi, oyun məntiqi dəyişmir |
