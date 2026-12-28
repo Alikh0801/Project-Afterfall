@@ -338,6 +338,8 @@
     Sahib göstəricini və rəngləri təsdiqlədi. Claude-un əlavələrini də (30 həddi, kisələr dolarkən artan göstərici) qəbul etdi.
 - [ ] Nexorat sağ olduqca dalğalar davam edir, ölən kimi dayanır (D-20, D-43).
   - Gedişat (2026-12-27): qayda qurulub və müvəqqəti canlı ilə yoxlanıb. Normal canlı və mini-boss hazır olanda onlarla da yoxlanacaq.
+- [ ] Üstdən bucaqlı kamera (D-44): çiyin kamerası (D-36) ləğv olunur. Kamera personajın üstündən bucaq altında baxır, prototipdəki kimi WASD ilə hərəkət, siçanla nişan. Güllə kursorun olduğu yerə qədər uçur, canlının yanında kiçik radius var (D-46, D-47). Bucaq və məsafə hələ son deyil (D-50): başlanğıc təxminən 49°-dir, məsafəni Play ilə seçmək kifayətdir.
+  - Sıra **[Təklif]**: Claude bunu yuxarıdakı iki tapşırıqdan əvvəl etməyi təklif edir, çünki onlar normal canlını və mini-boss-u (Q-15) gözləyir, sonrakı yoxlamalar da yeni kamerada aparılmalıdır.
 
 **Hazırdır, əgər:** atəş açanda raid hiss olunacaq dərəcədə təhlükəli olur, Nexorat-ı tapıb öldürəndə isə sakitləşir.
 
