@@ -1,8 +1,8 @@
 # Unreal Engine 5 öyrənmə planı — Project: Afterfall
 
 **Status:** sahib bu planla Modul 0-dan başlayır (D-29). Tapşırıqlar **[Təklif]**-dir və sahib irəlilədikcə yenilənir.
-**Hazırkı modul:** Modul 3 (Modul 0 və Modul 1 2026-12-18-də, Modul 2 isə 2026-12-19-da bitdi).
-**Son yenilənmə:** 2026-12-28
+**Hazırkı iş:** Modul 3-ün tapşırıqları hazırdır (Modul 0 və Modul 1 2026-12-18-də, Modul 2 isə 2026-12-19-da bitdi). İndi görünüş və yeni xəritə qurulur (D-57), növbəti addımı sahib seçəcək (Q-18).
+**Son yenilənmə:** 2026-12-30
 **Kimin üçün:** Unity ilə qısa təcrübəsi olan, Unreal Engine və game development təcrübəsi olmayan layihə sahibi.
 
 ## Necə işləyir
@@ -180,7 +180,7 @@
   - Nəticə (2026-12-20, D-39): ✅ Dəyişən və yeni hissələr:
     - Yeni input-lar `IMC_Default`-dadır: `IA_Sprint` (Left Shift), `IA_Crouch` (C), `IA_Fire` (sol siçan), `IA_Aim` (sağ siçan).
     - `BP_ThirdPersonCharacter`, `Movement` kateqoriyası:
-      - Sürətlər: `WalkSpeed` 450, `SprintSpeed` 700, `CrouchSpeed` 250.
+      - Sürətlər: `WalkSpeed` 450 (D-56 ilə 350), `SprintSpeed` 700, `CrouchSpeed` 250.
       - `CrouchHoldTime` 0,3 s: C bundan uzun basılı qalsa, buraxanda qalxırsan.
       - Tullanma: `JumpVelocity` 500, `JumpGravityScale` 1,2.
       - `BeginPlay` bunları CharacterMovement-ə yazır. Hava idarəsi (`AirControl`) və havada əyləc (`BrakingDecelerationFalling`) 0-dır. Şablonun 1500-lük havada əyləci qaçıb tullanan personajı havada saxlayırdı.
@@ -407,6 +407,34 @@
     - Ölüm ekranında nişan işarəsi gizlənir. Sakit anda 59 kadr/s. Jurnalda "Accessed None" xətası yoxdur.
 
     Sahib: "başlanğıc üçün yaxşıdı, xırda düzəlişləri sonra edərik". Kameranın bucağı və məsafəsi xəritə dizaynından sonra seçiləcək (D-50).
+- [x] İdarəetmə: baxış, nişan və hərəkət (D-56). Siçan sərbəst olanda yalnız baş dönür, sol klik sinədən, sağ klik dəqiq atəşdir, WASD ilə dönüş yumşaqdır.
+  - Nəticə (2026-12-29 və 2026-12-30): ✅ Dəyişən və yeni hissələr:
+    - `BP_ThirdPersonCharacter`:
+      - `UpdateLook` (yeni): baş kursora dönür, bədənə görə ən çox `LookMaxAngle` 90°. Görüş (D-55) başın istiqamətini izləyir.
+      - `UpdateBody` (yeni): bədəni yumşaq döndərir. `GroundTurnRate` 420°/s (əvvəl 900), `TurnEase` 7, nişanda `AimTurnRate` 720 və `AimTurnEase` 12. Mühərrikin öz sərt dönməsi bağlıdır. Dönəndə yol bədəndən ən çox `TurnLead` 30° qabaqda gedir, tam arxaya dönəndə sürət `TurnSlow` 35%-ə qədər düşür.
+      - Sürətlər: `WalkSpeed` 350 (əvvəl 450), `GunUpSpeed` 250 (sinədən), `AimSpeed` 170 (dəqiq nişan), `SprintSpeed` 700, `CrouchSpeed` 250. Sürətin yığılması `MoveAccel` 1200, azalması `MoveBrake` 1100 sm/s².
+      - Nişan: `GunUpTime` 5 s, `HipSpread` 6°, `AimSpread` 0,5°, `ShotTurnAngle` 20° (bədən nişana bu qədər yaxınlaşanda atəş çıxır).
+      - Silindi: sağ siçanla kameranın yaxınlaşması (`AimArmLength`).
+      - Müvəqqəti silah modeli: Epic-in şablon tüfəngi, sağ ələ bağlıdır.
+    - `ABP_Unarmed`: başın dönməsi, sinə səviyyəsində duruş, dönəndə addımlayan ayaqlar və gövdənin yüngül əyilməsi, əyilmə animasiyaları (Modul 5).
+    - `IMC_Default`: `IA_Crouch` indi həm Left Ctrl, həm də C-dir.
+
+    Claude PIE-də yoxladı (hərəkət proqramla, Ctrl isə əsl düymə basılışı ilə verildi):
+    - Baş hər iki tərəfə 90°-də dayandı. Sol klikdən sonra silah 5,02 s-də endi. Sağ klikdə kameranın məsafəsi dəyişmədi.
+    - İsabət, dəyən güllə / atılan güllə:
+
+      | Hədəf | Sinədən | Dəqiq nişan |
+      |---|---|---|
+      | KLYRVAX, 10 m | 16 / 23 | 24 / 24 |
+      | KLYRVAX, 16 m | 5 / 24 | 24 / 24 |
+
+    - 90° dönüş 0,33 s, tam arxaya dönüş 0,55 s çəkdi. Arxadakı hədəfə atəş təxminən 0,26 s-dən sonra çıxdı.
+    - Sürətlər: adi 350, qaçış 700, sinədən 250, dəqiq nişan 170, əyilmiş 250, əyilmiş dəqiq nişan 121 sm/s.
+    - Ctrl ilə W, A, S, D-nin dördü də işlədi. Qısa basış əyilməni saxladı, ikinci basış qaldırdı, Shift də qaldırdı. Havada bədən dönmədi.
+    - Jurnalda Blueprint xətası yoxdur, 60 kadr/s.
+    - Yoxlanmadı: yeni sürətlərlə canlılara qarşı döyüş. Mini-boss (360) indi adi sürətdən tezdir.
+
+    Sahib: "ilkin mərhələ üçün pis deyil", xırda animasiya düzəlişləri sonraya qaldı.
 
 **Hazırdır, əgər:** atəş açanda raid hiss olunacaq dərəcədə təhlükəli olur, Nexorat-ı tapıb öldürəndə isə sakitləşir.
 
@@ -414,18 +442,51 @@
 
 ## Modul 3-dən sonra — prototipdə saxlanılan mexanikalar (D-51)
 
-Sahib bu üç mexanikanı 2D prototipdə oynayıb saxladı (D-49). Binaların açılması artıq Modul 3-də qurulub (D-52), görünməyən yerlərin qaranlığı isə baxış konusu ilə birlikdə gəlir. Onlar Modul 3 bitəndən sonra gəlir ki, əvvəlcə sandbox oynanabilən olsun (D-50). Sıra **[Təklif]**-dir: əvvəlcə ən kiçik iş.
+Sahib bu üç mexanikanı 2D prototipdə oynayıb saxladı (D-49). Binaların açılması artıq Modul 3-də qurulub (D-52), baxış konusunun və qaranlığın yerinə isə UE5-də D-55 qaydası qurulub. Onlar Modul 3 bitəndən sonra gəlir ki, əvvəlcə sandbox oynanabilən olsun (D-50). Sıra **[Təklif]**-dir: əvvəlcə ən kiçik iş.
 
 **Öyrən:** təkrarlanan Timer, `Spawn Actor` ilə oyun zamanı yeni obyekt yaratmaq, actor-u göstərib gizlətmək (`Set Actor Hidden In Game`).
 
 **Afterfall tapşırığı** (pillar 1, 2, 3; GDD §6, §9.2, §15):
 - [ ] Sirenalı extraction: üçüncü çıxış. Orada gözləyəndə hər saniyə sirena çalır və bu, səs hadisəsi kimi Nexorat-ı oyadır. Modul 2-nin extraction zonası və Modul 3-ün səs hadisələri ilə qurulur.
-- [ ] Baxış konusu: personaj tam məsafəni yalnız nişan aldığı tərəfdə görür, arxadakı canlılar gizlənir, onları səsdən bilirsən.
+  - Sahib bunu sonraya saxladı (2026-12-28). Yer və qayda variantları: `OPEN_QUESTIONS.md`, park edilmiş ideyalar.
+- [x] Görmə (baxış konusunun yerinə, D-55): personaj üzünün döndüyü tərəfi görür, arxadakı canlılar gizlənir, onları səsdən bilirsən.
+  - Nəticə (2026-12-28): ✅ Dəyişən və yeni hissələr:
+    - `BP_ThirdPersonCharacter`: `UpdateSight` (hər kadr) və `CanSeeActor` funksiyaları. `SightHalfAngle` 90, `SightEdge` 6, `UnseenLight` 0,6 (arxanın parlaqlığı), `UnseenColor` 0,25 (arxada qalan rəng). Səsi eşidən nöqtə kamerada yox, personajın yerindədir.
+    - `M_Sight` və `MPC_Sight` (yeni, `Afterfall_Materials`): kameranın son şəklini arxada sönük və solğun edən material və onun rəqəmləri.
+    - `BPC_AlienVoice` (yeni, `Afterfall_Blueprints/Aliens`): dörd canlının hamısında olan səs hissəsi. 8 səs prototipdəndir (`Afterfall_Audio`). Oyunçu ilə canlının arasında divar varsa, səs 55%-ə düşür və boğuqlaşır.
+
+    Claude PIE-də yoxladı (hərəkət proqramla verildi):
+    - Dörd istiqamətin hamısında qarşıdakı canlılar göründü, arxadakılar və arxadan toxunan canlı gizli qaldı. Divarın arxasındakı gizləndi, qapıdan görünən göründü. Şərqə qaçanda, kursor qərbdə olsa da, personaj şərqi gördü.
+    - Gizli canlılar yaxınlaşdı, KLYRVAX arxadan vurdu. Onun tikanı arxada gizli idi, personajın önünə keçəndə göründü.
+    - Soldakı səs solda, sağdakı sağda çıxdı, 30 m-dən zəif gəldi. Divar arxasında səs təxminən iki dəfə zəif idi.
+    - Jurnalda xəta yoxdur, 60 kadr/s.
+
+    Arxa əvvəlcə tam qara idi, sahib bunu yorucu saydı. İndiki görünüş üçün Play-dən sonra: "bu mərhələ üçün yaxşıdır".
 - [ ] Canlı ekosistem: güclü səslərin yeri yadda qalır, oranın yaxınlığında yeni yuva böyüyür, gəzən canlılar da oraya toplaşır.
+  - Sahib bunu da sonraya saxladı (2026-12-28): `OPEN_QUESTIONS.md`, park edilmiş ideyalar.
 
 Rəqəmlər üçün başlanğıc: `prototype/src/config.js` → `sirenExit`, `view.cone`, `ecosystem`.
 
 **Hazırdır, əgər:** sirenalı çıxış yaxın olsa da onu seçmək qorxulu qərardır, arxanı səsdən izləyirsən, atışma olan yerə qayıdanda yadplanetlilər çoxalıb.
+
+---
+
+## Görünüş və yeni xəritə — Dead City v2 (D-57)
+
+Sahib yeni sistemdən əvvəl görünüş və modelləmə ilə işləməyi seçdi (2026-12-28). Xəritə hissə-hissə, onun öz assetləri ilə qurulur.
+
+**Afterfall tapşırığı** (pillar 1 və 3; GDD §15):
+- [x] Görünüş nümunəsi: `Lvl_DeadCity_Block01`-də A binası və qarşısındakı küçə xaraba şəhər görünüşündədir (2026-12-28). Yaradılan materiallar və modellər: `Content/Afterfall_City`.
+- [x] Dizayn: 400×300 m çay vadisi, 25 bina, 17 yer (2026-12-29). Çıxışların və hadisələrin siyahısı hələ təklifdir (Q-18). Görünüş üçün xəritə: `Afterfall_Concept/Lvl_DeadCity_Concept2`, oynamaq üçün deyil.
+- [x] Birinci hissə, qərb tərəf (2026-12-29): `Lvl_DeadCity_V2`, təxminən 100×78 m gəzilən yer.
+  - Küçə, Metro girişi və 6 bina: A yaşayış binası, D xaraba ev, B mağaza, F klinika, PO polis, H6 köhnə blok. Ağaclar dizayndakından azdır.
+  - Hələ yoxdur: loot, çıxışlar, canlılar. Kənardakı maneələr müvəqqəti sərhəddir, Metronun qapısı bağlıdır, ona görə orada raid taymeri həmişə MIA ilə bitir.
+  - Mağazanın sınıq vitrinindən içəri girmək olur. Bu, əlavə yol kimi qalıb, sahib istəsə bağlanacaq.
+  - Sürət: əsasən 60 kadr/s, GPU 12–14 ms (4 GB video yaddaş). Əsas məhdudiyyət video yaddaşdır, ona görə paketlərin 4096-lıq teksturlarının 1024-lük surətləri işlədilir.
+  - Sahibin qərb tərəf haqqında yekun rəyi hələ yoxdur.
+- [ ] Növbəti addım (sahib seçəcək, Q-18): qərb tərəfə loot, çıxış və canlılar, və ya xəritənin növbəti hissəsi.
+
+**Hazırdır, əgər:** yeni xəritədə bir raid başdan axıra oynanılır və iki fərqli yol fərqli risk verir.
 
 ---
 
@@ -438,6 +499,7 @@ Rəqəmlər üçün başlanğıc: `prototype/src/config.js` → `sirenExit`, `vi
 - [ ] `InventoryComponent` — personajın daşıdığı əşyalar.
 - [ ] Ayrıca baza səviyyəsi: Storage — extraction olunan loot orada saxlanılır və oyun bağlananda itmir.
 - [ ] Sığorta: raiddən əvvəl əşyanı işarələmək; ölümdən sonra əşya bazaya qayıdır (D-16, D-17).
+- Qeyd (2026-12-28), hələ qərar deyil: sahibin ilkin seçimi bazanın **gəzilən otaq** olmasıdır. Çantanın həddi seçilməyib; variantlar: 6 yer (Claude-un tövsiyəsi), çəki ilə və ya həddsiz. Modul 4 başlayanda təsdiqlənəcək.
 
 **Hazırdır, əgər:** baza → raid → extraction və ya ölüm → baza dövrü əvvəldən axıra qədər işləyir.
 
@@ -448,7 +510,8 @@ Rəqəmlər üçün başlanğıc: `prototype/src/config.js` → `sirenExit`, `vi
 **Öyrən:** Skeletal Mesh, Animation Blueprint, Blend Space, retargeting; asset importu (FBX, GLB); Fab-dan pulsuz assetlər; səs: Sound Cue və ya MetaSounds, attenuation (məsafə ilə səsin zəifləməsi).
 
 **Afterfall tapşırığı** (pillar 2 və 3):
-- [ ] Oyunçunun əyilmə animasiyası: əyilib durmaq və əyilib yerimək. Şablonda bu animasiyalar yoxdur, ona görə Modul 3-də C basanda personaj yalnız yavaşlayır və səssizləşir, bədən isə dik qalır. Mənbə: Fab-da Epic-in pulsuz "Game Animation Sample" paketi (skelet eynidir) və ya Mixamo (retargeting lazımdır). Nişan alıb yana yeriyəndə personaj sürüşür. Bunu düzəltmək üçün şablondakı 8 istiqamətli yerimə və qaçış animasiyaları (`MF_Unarmed_Walk_*`, `MF_Unarmed_Jog_*`) eyni Blend Space-ə qoşulur. Sahib 2026-12-20-də bunu Modul 5-ə saxladı (D-39).
+- [x] Oyunçunun əyilmə animasiyası: əyilib durmaq və əyilib yerimək. Şablonda bu animasiyalar yoxdur, ona görə Modul 3-də C basanda personaj yalnız yavaşlayırdı və səssizləşirdi, bədən isə dik qalırdı. Mənbə: Fab-da Epic-in pulsuz "Game Animation Sample" paketi (skelet eynidir) və ya Mixamo (retargeting lazımdır). Nişan alıb yana yeriyəndə personaj sürüşür. Bunu düzəltmək üçün şablondakı 8 istiqamətli yerimə və qaçış animasiyaları (`MF_Unarmed_Walk_*`, `MF_Unarmed_Jog_*`) eyni Blend Space-ə qoşulur. Sahib 2026-12-20-də bunu Modul 5-ə saxladı (D-39).
+  - Nəticə (2026-12-30, D-56): ✅ Sahib bunu vaxtından əvvəl istədi. Animasiyalar Unreal 5.9 ilə gələn `MoverExamples` nümunəsindəndir: əyilib durmaq və dörd tərəfə getmək. Yeri: `Content/Characters/Mannequins/Anims/Crouch`, qarışığı `BS_MM_CrouchStrafe`. Fab və ya Mixamo lazım olmadı. Nişan alıb yana yeriyəndə 8 istiqamətli animasiyalar işləyir. Xırda düzəlişlər: `OPEN_QUESTIONS.md`, park edilmiş ideyalar.
 - [ ] Bir yadplanetli üçün placeholder model və hərəkət animasiyası.
 - [ ] Nexorat-ın səs siqnalı: oyunçu onu eşidib yerini təxmin edə bilməlidir (GDD §8.2).
 - [ ] Atəş, addım və partlayış səsləri.
@@ -460,6 +523,15 @@ Rəqəmlər üçün başlanğıc: `prototype/src/config.js` → `sirenExit`, `vi
 4. Sahib seçir, Claude yerləşdirir (D-30 planına görə), sonra FPS və VRAM xəbərdarlığını yoxlayır.
 5. Sahib: Play → saxla və ya at.
 6. İşlədilən hər paket və onun lisenziyası qeyd olunur (R-08: üçüncü tərəf assetləri public repoya düşməməlidir).
+
+**Sandbox-dakı üçüncü tərəf paketləri** (yalnız sahibin PC-sində, repoda yoxdur):
+
+| Paket | Müəllif | Harada işlənir | Lisenziya |
+|---|---|---|---|
+| Unfinished Building, Junkyard, Roadside Construction | Quixel | binalar, küçə, xarabalıq | Fab Standard License |
+| Free Shrubs Pack | Greenleaf Vision | kollar və ot | Fab Standard License |
+| Vehicle Variety Pack | Switchboard Studios | küçədəki maşınlar | Fab Standard License |
+| Şablon tüfəngi və `MoverExamples` əyilmə animasiyaları | Epic Games | oyunçunun personajı | Unreal Engine EULA |
 
 **Hazırdır, əgər:** düşmənlər kub deyil, hərəkət edən canlılardır və Nexorat-ı gözlə görmədən səsindən tapmaq olur.
 

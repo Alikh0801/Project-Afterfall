@@ -14,7 +14,7 @@ Kosmosdan gələn həşərat və yaratıqlar Yer kürəsini işğal edib, sağ q
 
 **Pre-production.**
 
-- **Dizayn:** GDD v0.3, 54 təsdiqlənmiş qərar (D-01…D-54).
+- **Dizayn:** GDD v0.3, 57 təsdiqlənmiş qərar (D-01…D-57).
 - **Prototip:** 2D brauzer prototipi **v0.2.1**-də tamamlandı: [prototype/](prototype/README.md). O, əsas dövrü yoxladı: səs → çağırışçı → dalğalar → extraction. Sahib onu bir neçə dəfə oynayıb və rəqəmlər onun rəylərinə görə tənzimlənib. İndi istinad kimi qalır (D-29). v0.3-də üstdən bucaqlı görünüş (D-45), v0.4-də baxış konusu, sirenalı extraction və canlı ekosistem sınandı və saxlanıldı (D-48, D-49).
 - **Unreal:** sahib [öyrənmə planına](docs/UE5_LEARNING_PLAN.md) Modul 0-dan başlayıb (D-29). Öyrənmə ayrıca sandbox layihəsində gedir və repoya düşmür; əsl layihə Modul 7-dən sonra `unreal/` qovluğunda yaradılacaq.
 
@@ -42,6 +42,9 @@ Kosmosdan gələn həşərat və yaratıqlar Yer kürəsini işğal edib, sağ q
 | 2026-12-28 | UE5 kamera | Sandbox-da üstdən kamera, kursorla nişan və binaya girəndə açılan dam və divarlar | D-52 |
 | 2026-12-28 | UE5 mini-boss | HARD dalğasında kənardan 2 mini-boss gəlir: yavaş, 40 gülləyə ölən, yerə vuran yaratıq | D-53 |
 | 2026-12-28 | UE5 KLYRVAX | NORMAL dalğasında kənardan 3 KLYRVAX gəlir: məsafədən tikan atır, yaxında qapanıb partlayır. Modul 3-ün bütün tapşırıqları hazırdır | D-54 |
+| 2026-12-28 | UE5 görmə və səslər | Personaj üzünün döndüyü tərəfi görür. Arxa sönükdür, oradakı canlılar görünmür, onları səsdən bilirsən | D-55 |
+| 2026-12-29 | UE5 yeni xəritə | Çay vadisi dizaynı; birinci hissə, qərb tərəf, qurulub: küçə, Metro girişi və 6 bina. Loot, çıxış və canlılar hələ yoxdur | D-57 |
+| 2026-12-30 | UE5 idarəetmə | Sərbəst baxışda yalnız baş dönür, sol klik sinədən, sağ klik dəqiq atəşdir. Yumşaq dönüş, nişanda yavaşlama, Ctrl ilə əyilmə animasiyası | D-56 |
 
 Hər versiyanın rəqəmlərlə ölçülmüş təfərrüatı: [prototype/README.md](prototype/README.md) → "Dəyişikliklər".
 
