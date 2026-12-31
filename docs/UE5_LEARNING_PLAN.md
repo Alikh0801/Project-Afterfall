@@ -1,8 +1,8 @@
 # Unreal Engine 5 öyrənmə planı — Project: Afterfall
 
 **Status:** sahib bu planla Modul 0-dan başlayır (D-29). Tapşırıqlar **[Təklif]**-dir və sahib irəlilədikcə yenilənir.
-**Hazırkı iş:** Modul 3-ün tapşırıqları hazırdır (Modul 0 və Modul 1 2026-12-18-də, Modul 2 isə 2026-12-19-da bitdi). İndi görünüş və yeni xəritə qurulur (D-57), növbəti addımı sahib seçəcək (Q-18).
-**Son yenilənmə:** 2026-12-30
+**Hazırkı iş:** Modul 3-ün tapşırıqları hazırdır (Modul 0 və Modul 1 2026-12-18-də, Modul 2 isə 2026-12-19-da bitdi). İndi görünüş və yeni xəritə qurulur (D-57), qərb tərəfə loot qoyulub (D-58), növbəti addımı sahib seçəcək (Q-18).
+**Son yenilənmə:** 2026-12-31
 **Kimin üçün:** Unity ilə qısa təcrübəsi olan, Unreal Engine və game development təcrübəsi olmayan layihə sahibi.
 
 ## Necə işləyir
@@ -144,7 +144,7 @@
   - Nəticə (2026-12-19, D-37): ✅ Yeni `/Game/Afterfall_Blueprints/UI/WBP_HUD` widget-i ekranı yalnız göstərir, oyunun qaydasına toxunmur. Onun dörd hissəsi var:
     - `LootPanel` (yuxarı sol): `LootCountText` və `LootValueText`, həmişə görünür.
     - `ExtractPanel` (yuxarı orta): `ExtractTitle` (çıxışın adı) və `ExtractLine` (geri sayım), yalnız siqnaldan sonra görünür.
-    - `PromptBox` (aşağı orta): `PromptText` və axtarış zolağı `SearchBar`. Onun üstündə qısa mesajlar üçün `MessageText` var.
+    - `PromptBox`: `PromptText` və axtarış zolağı `SearchBar`. Əvvəl aşağı ortada idi, 2026-12-31-dən əşyanın öz üzərindədir (D-59). Qısa mesajlar üçün `MessageText` aşağı ortada qalır.
     - `ExtractedScreen`: bütün ekranı tündləşdirir, içində EXTRACTED, çıxışın adı, əşya siyahısı (`ExtractedList`) və cəmi (`ExtractedTotal`) var.
 
     Funksiyalar: `SetLoot`, `SetPrompt`, `SetSearchProgress`, `ShowMessage`, `SetExtract`, `ShowExtracted`. Qısa mesaj oyun saatına baxıb gizlənir (`MessageHideTime`), çünki editor pəncərəsi önə çıxarılmayanda widget-in `Tick`-i seyrək gəlir. `BP_ThirdPersonCharacter` `BeginPlay`-də HUD-u yaradıb ekrana çıxarır (`HUD` dəyişəni) və hər əşyanı dəyəri ilə `LootLines`-a yazır. `BP_ExtractionZone` HUD-a `Player.HUD` vasitəsilə yazır. Bütün `Print String` mesajları silindi. Standart şriftdə böyük **Ə** yoxdur, ona görə mətnlərdə işlədilmir (park edildi). Claude PIE-də yoxladı: ipucu, axtarış zolağı, "Tapdın" və "Axtarış dayandı" mesajları, loot panelinin sayı (3 əşya, 460 kr), hər iki geri sayım, "gecikdin" mesajı, əşya siyahılı və boş EXTRACTED ekranı. Sahib Play ilə yoxladı: başlanğıc üçün yaxşıdır, UI və dizayn sonrakı mərhələlərdə işlənəcək.
@@ -480,11 +480,25 @@ Sahib yeni sistemdən əvvəl görünüş və modelləmə ilə işləməyi seçd
 - [x] Dizayn: 400×300 m çay vadisi, 25 bina, 17 yer (2026-12-29). Çıxışların və hadisələrin siyahısı hələ təklifdir (Q-18). Görünüş üçün xəritə: `Afterfall_Concept/Lvl_DeadCity_Concept2`, oynamaq üçün deyil.
 - [x] Birinci hissə, qərb tərəf (2026-12-29): `Lvl_DeadCity_V2`, təxminən 100×78 m gəzilən yer.
   - Küçə, Metro girişi və 6 bina: A yaşayış binası, D xaraba ev, B mağaza, F klinika, PO polis, H6 köhnə blok. Ağaclar dizayndakından azdır.
-  - Hələ yoxdur: loot, çıxışlar, canlılar. Kənardakı maneələr müvəqqəti sərhəddir, Metronun qapısı bağlıdır, ona görə orada raid taymeri həmişə MIA ilə bitir.
+  - Hələ yoxdur: çıxışlar və canlılar (loot 2026-12-31-də qoyuldu, D-58). Kənardakı maneələr müvəqqəti sərhəddir, Metronun qapısı bağlıdır, ona görə orada raid taymeri həmişə MIA ilə bitir.
   - Mağazanın sınıq vitrinindən içəri girmək olur. Bu, əlavə yol kimi qalıb, sahib istəsə bağlanacaq.
   - Sürət: əsasən 60 kadr/s, GPU 12–14 ms (4 GB video yaddaş). Əsas məhdudiyyət video yaddaşdır, ona görə paketlərin 4096-lıq teksturlarının 1024-lük surətləri işlədilir.
   - Sahibin qərb tərəf haqqında yekun rəyi hələ yoxdur.
-- [ ] Növbəti addım (sahib seçəcək, Q-18): qərb tərəfə loot, çıxış və canlılar, və ya xəritənin növbəti hissəsi.
+- [x] Qərb tərəfə loot (2026-12-31, D-58): binaların bütün otaqları və maşınların kapotu ilə baqajı, 84 yer (əvvəl 34 idi).
+  - `BP_LootItem` indi hər yerdə ayrıca tənzimlənir (Details → `Loot`): `PropMesh` (şkafın və ya əşyanın modeli), iki qapağa qədər `LidMeshA/B`, onların menteşəsi `HingePosA/B` və açılma bucağı `OpenTurnA/B`, `ZoneOffset` və `ZoneRadius` (axtarış zonası), `PromptText` (ipucu, hər yerdə standart "[E] Axtar", D-59), `bShowBox`, `bHideWhenTaken`, `OpenTime`. Standart dəyərlərlə o, D-34-dəki köhnə kubdur.
+  - `SetOpen` qapağı yumşaq açıb bağlayır. `Tick` yalnız qapaq tərpənəndə işləyir.
+  - `BP_ThirdPersonCharacter`: `FindNearbyLoot` zonasında olduğun yerlərdən ən yaxınını seçir və arada divar varsa, onu saymır. `ShowLootPrompt` ipucunu yerin üzərində göstərir (D-59). `StopSearch` axtarışı dayandırıb qapağı bağlayır (hərəkət, zərbə, atəş). Axtarış səsi zonanın yerindən gəlir.
+  - Yerlər: maşınlarda 13 (3 növdən 2 maşın, hərəsində kapot və baqaj və ya kuzov, üstəgəl yük maşını), A 8, B 15, D 4, F 13, H6 15, PO 16. Outliner: `Yasayis/Loot`.
+  - Maşınların qapaqları modeldən kəsilib ayrıldı (`SM_V2_CarL_*`), əsl modellərə toxunulmayıb. Şkaflar və digər axtarılan mebel (`SM_V2_Loot_*`: tumba, komod, soyuducu, seyf, masa, kassa, piştaxta, metal qutu) müvəqqəti sadə modellərdir. Siyirtmə də qapaq kimi işləyir: menteşəsi 10 m kənardadır, ona görə 1–2° dönmə onu düz çıxarır.
+  - Claude PIE-də yoxladı: 84 yerin 84-ü axtarıldı (orta hesabla 17 ms, ən yavaş kadr 21 ms), divarın o tayından ipucu çıxmadı, tərpənəndə qapaq bağlandı. Zərbənin və atəşin axtarışı dayandırması, `Lvl_DeadCity_Block01`-dəki 10 qutu isə ilk 34 yer qoyulanda yoxlanıb.
+  - Yük maşını yerində 180° çevrildi: qapıları şimala baxanda oyunçu maşının arxasında görünmürdü. Qalan problem: iki polis dolabı şimala baxır, oyunçu onların arxasında az görünür.
+  - **[Təklif]**, hələ seçilməyib: müvəqqəti şkafların yerinə Fab-dan pulsuz paketlər: Post Soviet Furniture – Living Room (Tessermind, CC BY, müəllifin adı yazılmalıdır), Single Animateable Locker (VIS-Games) və First Aid Cabinet (Phoneme Interactive), ikisi də Fab Standard License.
+- [x] Qarşılıqlı təsir yazısı əşyanın öz üzərində (2026-12-31, D-59). Sahib təsdiqlədi.
+  - `WBP_HUD`: `SetPromptPoint` dünyadakı nöqtəni alır, `PlacePrompt` onu hər kadrda ekrana köçürür (`Project World Location To Widget Position`) və `PromptBox`-u oraya qoyur. Yalnız ipucu görünəndə işləyir (`bPromptOn`).
+  - `BP_LootItem`: `PromptPoint` `BeginPlay`-də hesablanır (modelin üstü, maşında qapağın üstü). `PromptOffset` ilə hər yerdə ayrıca sürüşdürmək olur. `BP_ExtractionZone`-un da öz `PromptOffset`-i var.
+  - Yeni qarşılıqlı təsir əlavə olunanda əvvəlcə `SetPromptPoint`, sonra `SetPrompt` çağırılmalıdır.
+  - Claude PIE-də yoxladı: 84 yerin hamısında "[E] Axtar" çıxdı, kamera sürüşəndə yazı nöqtədən 1 pikseldən az ayrıldı. Yeni xəritədə çıxış olmadığı üçün siqnal yazısı müvəqqəti platforma ilə yoxlanıb, `Lvl_DeadCity_Block01`-in öz çıxışlarında isə hələ yoxlanılmayıb.
+- [ ] Növbəti addım (sahib seçəcək, Q-18): qərb tərəfə çıxış və canlılar, və ya xəritənin növbəti hissəsi.
 
 **Hazırdır, əgər:** yeni xəritədə bir raid başdan axıra oynanılır və iki fərqli yol fərqli risk verir.
 
@@ -530,7 +544,7 @@ Sahib yeni sistemdən əvvəl görünüş və modelləmə ilə işləməyi seçd
 |---|---|---|---|
 | Unfinished Building, Junkyard, Roadside Construction | Quixel | binalar, küçə, xarabalıq | Fab Standard License |
 | Free Shrubs Pack | Greenleaf Vision | kollar və ot | Fab Standard License |
-| Vehicle Variety Pack | Switchboard Studios | küçədəki maşınlar | Fab Standard License |
+| Vehicle Variety Pack | Switchboard Studios | küçədəki maşınlar və onlardan kəsilmiş qapaqlar (D-58) | Fab Standard License |
 | Şablon tüfəngi və `MoverExamples` əyilmə animasiyaları | Epic Games | oyunçunun personajı | Unreal Engine EULA |
 
 **Hazırdır, əgər:** düşmənlər kub deyil, hərəkət edən canlılardır və Nexorat-ı gözlə görmədən səsindən tapmaq olur.

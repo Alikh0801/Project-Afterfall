@@ -21,7 +21,7 @@ Bir sual cavablananda: cavab [DECISIONS.md](DECISIONS.md)-yə yeni qərar kimi y
 | Q-14 | Komanda və büdcə necədir? Layihə üzərində kim işləyəcək? | Məqsəd D-25-də qərarlaşdırılıb, komanda və büdcə hələ açıqdır | — |
 | Q-15 | HARD mərhələsinin mini-boss-unun adı nə olsun? (Özü D-53-dədir. NORMAL-ın canlısı KLYRVAX-dır, D-54.) | Sahib sonra seçəcək, o vaxta qədər layihədə MiniBoss adlanır. Claude-un variantları: GRAVOTH, MOLGRAX | §8.3 |
 | Q-16 | UE5 sandbox-da başlanğıc nöqtəsi harada olsun: D-30-dakı kimi qərb kənarında, yoxsa indiki kimi xəritənin ortasına yaxın (X -450)? | Claude: qərb kənarına qaytarmaq, Nexorat-a qədər daha çox yol olar | §15 |
-| Q-18 | Yeni xəritədə (D-57) çıxışlar, xəritə hadisələri və Nexorat harada olsun, oyun sistemləri oraya nə vaxt keçsin? | Dizaynda 5 çıxış (ikisi yenidir: Tunel, Şimal yolu) və 4 hadisə var: şlüzü bağlamaq, elektriki qoşmaq, karusel, karxanada partlayış. Hamısı təklifdir. Növbəti addım üçün iki yol: qərb tərəfə loot və canlıları qoymaq (Claude-un tövsiyəsi: hissə dərhal oynanılır) və ya xəritənin növbəti hissəsini qurmaq | §15 |
+| Q-18 | Yeni xəritədə (D-57) çıxışlar, xəritə hadisələri və Nexorat harada olsun, canlılar və çıxışlar oraya nə vaxt keçsin? Loot binalardan və maşınlardan başqa yerlərdə də olsunmu? (Loot-un birinci hissəsi D-58-dədir.) | Dizaynda 5 çıxış (ikisi yenidir: Tunel, Şimal yolu) və 4 hadisə var: şlüzü bağlamaq, elektriki qoşmaq, karusel, karxanada partlayış. Hamısı təklifdir. Növbəti addım üçün iki yol: qərb tərəfə çıxış və canlıları qoymaq (Claude-un tövsiyəsi: loot artıq var, hissə başdan axıra oynanılar) və ya xəritənin növbəti hissəsini qurmaq | §15 |
 
 ---
 
