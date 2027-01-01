@@ -1,7 +1,7 @@
 # Project: Afterfall — Game Design Document v0.3
 
 **Mərhələ:** Pre-production
-**Son yenilənmə:** 2026-12-31
+**Son yenilənmə:** 2027-01-01
 **Mənbə:** ChatGPT ilə aparılmış dizayn sessiyası (dekabr 2026), bu repoya köçürülüb və təmizlənib.
 
 > **İşarələr**
@@ -204,6 +204,8 @@ Nəticə: işarələmə raiddən əvvəl edildiyi üçün raid zamanı tapılan 
 | Qapı və mexanizmlər | Dəyişkən | Yaxınlıqdakı varlıqları xəbərdar edə bilər |
 
 **UE5 sandbox-da səs hadisələri [Təsdiq] (D-39):** addımlar, qutu axtarışı və atəş Unreal-ın səs hadisəsi (`Report Noise Event`) kimi göndərilir. Səs ekranda görünmür: nə halqa, nə HUD göstəricisi var (sahibin istəyi: bu, qeyri-professional görünər). Oyunçu nə qədər səs saldığını hərəkət rejimindən bilir: qaçış ən səs-küylü, əyilmə ən səssizdir (pillar 2). **[Balans]:** radiuslar prototipdən götürülüb (1 px ≈ 3,3 sm): əyilib yerimək 1 m, yerimək 3 m, qaçmaq 8,5 m, qutu axtarmaq 4,7 m (hər 0,6 s), atəş 20 m. Addım səsi təxminən hər 0,42 s-dən bir çıxır: əyiləndə daha seyrək (×1,4), qaçanda daha tez-tez (×0,8).
+
+**Oyunçu öz səs-küyünü eşidir [Təsdiq] (D-65):** yuxarıdakı qayda canlıların nə eşitdiyini deyir, D-65 isə oyunçunun nə eşitdiyini. İkisi ayrı qurulub, amma eyni şeyi bildirir: qaçış uca, əyilmə sakitdir, atəş isə hər şeydən ucadır. Yəni oyunçu risk götürdüyünü ekrandan yox, qulağından bilir (pillar 2). Hansı səthin üstündə gəzməyin canlılar üçün hələ fərqi yoxdur.
 
 **Susdurucu [Təsdiq] (D-27):** atəş səsini azaldan susdurucu seçimi var. Hamı üçün məcburi seçimə çevrilib-çevrilmədiyi playtest-də yoxlanılır (bax: [OPEN_QUESTIONS.md → R-05](OPEN_QUESTIONS.md#c-risklər)).
 
@@ -521,6 +523,14 @@ Siçan sərbəst olanda bədən gedilən tərəfə baxır, yalnız baş kursora 
 
 **Əsgər hərəkətləri [Təsdiq] (D-63):** personaj təlim keçmiş hərbçi kimi hərəkət edir. Silahı həmişə iki əllə tutur, qaçanda və sprintdə silah addımla birlikdə yellənir. Dayananda silah aşağı, hazır vəziyyətdədir. Nişan alanda kiçik, sabit addımlarla 8 istiqamətə yeriyir və lülə hədəfə baxır. Əyiləndə də silah hazırdır: əyilib gedir və əyilib nişan alır. Yerində dönəndə ayaqlar addımlayır, sprintdə gövdə irəli əyilir, atəşdə geri təpmə görünür. Silahın aşağı, sinədə və nişanda olması yuxarıdan bir-birindən seçilir, yəni oyunçu atəşə nə qədər hazır olduğunu görür (pillar 1). Animasiyalar idarəetməni və sürətləri dəyişmir (D-56). **[Balans]:** silahın yellənməsi, geri təpmənin və əyilmənin gücü.
 
+**Səslər [Təsdiq] (D-65):** səslər realistikdir, real yazılardan hazırlanıb (pillar 2 və 3).
+- **Hərəkət:** addım səsi ayağın yerə dəydiyi anda çıxır və səthə görə dəyişir: beton, çınqıl, torpaq, ot, yarpaq, palçıq, su, metal, taxta. Paltarın, avadanlığın, əyilmənin, tullanmanın, yerə düşmənin və yaralanmanın da səsi var.
+- **Tüfəng:** əks-səda çöldə uzun, otaqda qısa, böyük zalda başqa cürdür, yəni oyunçu harada olduğunu atəşdən də eşidir. Giliz yalnız bərk yerdə cingildəyir. Güllə dəydiyi şeyə görə səslənir: beton, metal, taxta, çınqıl, torpaq, su və ya canlı.
+- **Loot:** hər növ yerin öz açılma, axtarış və bağlanma səsi, hər əşyanın öz səsi var. Əşyanı götürəndə çanta da səslənir.
+- **Ətraf mühit:** açıq yerdə külək, ağacların yanında yarpaqlar, çay və bənd, bina içində sakitlik, uzaqdan gələn cırıltılar. Metro çıxışında radio və qapı səslənir (D-60).
+
+Canlıların səsləri dəyişməyib (D-55). Canlılarla döyüşdə hələ yoxlanmayıb. **[Balans]:** bütün ucalıqlar.
+
 **Swarmer, can və ölüm [Təsdiq] (D-40):** Modul 3-ün ikinci tapşırığı. Swarmer-in davranışı və rəqəmləri §8.3-də, oyunçunun canı və ölümü §7.1-dədir. Swarmer-ləri Nexorat buraxır. Nexorat qurulana qədər xəritədə yoxlamaq üçün 4 müvəqqəti Swarmer var idi, Nexorat tapşırığında silindilər (D-41). Swarmer-in müvəqqəti görünüşü sahibin konseptindəki kimidir: sadə formalardan yığılmış alçaq həşərat, təxminən 50 sm uzunluğunda və 25 sm hündürlüyündə, tünd gövdəli, narıncı parlayan gözlü. Animasiyası yoxdur, sürüşərək hərəkət edir. Əsl model Modul 5-də gəlir. Dişləyəndə Swarmer qısa irəli atılır, öləndə arxası üstə çevrilir və 4 saniyə sonra yox olur (Claude-un əlavəsi, sahib qəbul etdi).
 
 **Nexorat [Təsdiq] (D-41, D-42):** Modul 3-ün üçüncü tapşırığı. Nexorat-ın davranışı, görünüşü və rəqəmləri §8.2-də, Swarmer-in dəyişən hissəsi (D-42) §8.3-dədir. Xəritədə 1 Nexorat var, anbar ilə Laboratoriya arasındakı dar keçidin ağzında, və bütün Swarmer-lər ondan gəlir. Səs salan oyunçunun üstünə 10 + 10 Swarmer gəlir, səssiz qalan isə yeni sürü görmür (pillar 2). Swarmer-lər gördüyü oyunçunu buraxmır, ona görə səs-küyün qiyməti çıxışa qədər ödənir. Nexorat-ı öldürmək üçün ona yaxınlaşmaq lazımdır: o qaçır, atəşdən gizlənir və küncə sıxılanda vurur (pillar 1).
@@ -571,3 +581,4 @@ Siçan sərbəst olanda bədən gedilən tərəfə baxır, yalnız baş kursora 
 | v0.3.30 | Yeni xəritə bütöv qurulub (D-62): Fab ağacları və modelləri, daha çox ağac, oyunçunu örtən ağac şəffaflaşır, xətalı tərpənən kollar çıxarılıb |
 | v0.3.31 | Personajın əsgər hərəkətləri (D-63): silah addımla tərpənir, sol əl həmişə silahdadır, nişanda və əyiləndə 8 istiqamətə taktiki yeriş |
 | v0.3.32 | Loot pəncərəsi (D-64): solda 5 ekipman yeri və 12 xanalı çanta, sağda loot yeri; əşyalar bir-bir tapılır, hər yerin öz siyahısı var. E basanda personaj dərhal axtarış duruşuna keçir |
+| v0.3.33 | Səslər (D-65): 9 səthdə addım, paltar, tüfəng və güllə, loot, ətraf mühit; real yazılardan, canlıların eşitmə radiusları dəyişmir |

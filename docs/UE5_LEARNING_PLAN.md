@@ -1,7 +1,7 @@
 # Unreal Engine 5 öyrənmə planı — Project: Afterfall
 
 **Status:** sahib bu planla Modul 0-dan başlayır (D-29). Tapşırıqlar **[Təklif]**-dir və sahib irəlilədikcə yenilənir.
-**Hazırkı iş:** Modul 3-ün tapşırıqları hazırdır (Modul 0 və Modul 1 2026-12-18-də, Modul 2 isə 2026-12-19-da bitdi). İndi görünüş və yeni xəritə qurulur (D-57), xəritə artıq bütövdür (D-62), qərb tərəfində loot (D-58) və Metro çıxışı (D-60) var, personajın əsgər hərəkətləri (D-63) və loot pəncərəsi (D-64) hazırdır, növbəti addımı sahib seçəcək (Q-18).
+**Hazırkı iş:** Modul 3-ün tapşırıqları hazırdır (Modul 0 və Modul 1 2026-12-18-də, Modul 2 isə 2026-12-19-da bitdi). İndi görünüş və yeni xəritə qurulur (D-57), xəritə artıq bütövdür (D-62), qərb tərəfində loot (D-58) və Metro çıxışı (D-60) var, personajın əsgər hərəkətləri (D-63), loot pəncərəsi (D-64) və səslər (D-65) hazırdır, növbəti addımı sahib seçəcək (Q-18).
 **Son yenilənmə:** 2027-01-01
 **Kimin üçün:** Unity ilə qısa təcrübəsi olan, Unreal Engine və game development təcrübəsi olmayan layihə sahibi.
 
@@ -565,7 +565,16 @@ Sahib yeni sistemdən əvvəl görünüş və modelləmə ilə işləməyi seçd
   - Dərs 2: skriptlə qoyulan işarələr öz-özünə fayla yazılmır. Belə dəyişiklikdən sonra asset məcburi saxlanılır və fayldan yoxlanılır.
 - [ ] Bir yadplanetli üçün placeholder model və hərəkət animasiyası.
 - [ ] Nexorat-ın səs siqnalı: oyunçu onu eşidib yerini təxmin edə bilməlidir (GDD §8.2).
-- [ ] Atəş, addım və partlayış səsləri.
+- [x] Addım, hərəkət, tüfəng, loot və ətraf mühit səsləri (2027-01-01, D-65). Sahib Play-də dinlədi, ucalığı artırtdı və təsdiqlədi.
+  - Mənbə: 7 pulsuz Fab paketi (aşağıdakı cədvəl). Lazım olan yazılar kəsilib hazırlanıb: 524 səs. Yeri: `Content/Afterfall_Audio` (`Steps`, `Move`, `Weapon`, `Loot`, `Ambience`, `Settings`). Paketlərin öz faylları dəyişməyib.
+  - **Sound Cue** bir neçə oxşar səsdən birini təsadüfi seçən siyahıdır, ona görə iki addım eyni səslənmir. 122 dənədir (`Cue_*`). **Attenuation** (`ATT_*`) məsafə ilə səsin necə zəiflədiyini deyir.
+  - `BP_PlayerSounds` oyunçunun komponentidir (`Sounds`) və bütün oyunçu səslərini çıxarır. Ucalıqlar onun `Vol…` dəyişənləridir. Addım vaxtla yox, ayağın yerə dəyməsi ilə çıxır. Canlılara gedən səs-küy (`MakeNoiseAt`) ayrıdır və dəyişməyib.
+  - `BP_Ambience` (Outliner: `Xerite/Ses/Muhit_sesi`) küləyi, yarpaqları, çayı, bəndi, bina içini və uzaq səsləri idarə edir.
+  - Ümumi ucalıq bir ədəddir: `Settings/Loud_Main` → `Input Gain Db` (10). O, həm də ən uca anları məhdudlaşdırır ki, atəş xırıldamasın. Orada `Attack Time Msec` 0 qalmalıdır, yoxsa atəşin zirvəsi kəsilir.
+  - Cədvəllər (`Content/Afterfall_Data`): `DT_SurfaceSounds` səthin səsləri, `DT_SurfaceOfMesh` hansı model hansı səthdir, `DT_GroundDeadCity` xəritənin yerinin hər kvadrat metri, `DT_LootSounds` loot yerləri, `DT_ItemSounds` əşyalar. Xəritənin yeri və ya binaları dəyişəndə `DT_GroundDeadCity` də yenilənməlidir. Görünməyən toqquşma kublarının səthi onların `Metal` və ya `Wood` tag-ındadır.
+  - Claude PIE-də yoxladı (`Lvl_DeadCity_V2`): 9 səthin hamısı düzgün tanınır; atəşin əks-sədası yerə uyğun seçilir; 3 loot yerində açılma, axtarış, əşya və bağlanma; Metro radiosu və qapısı; yazılan səsdə kəsilmə yoxdur; səslərin kadra təsiri 0,3 ms-dən azdır. Yoxlanmayıb: canlılarla döyüş və `Lvl_DeadCity_Block01`.
+  - Dərs: səs faylı yenidən import olunanda təkrarlanma (`Looping`) və `Sound Class` ayarları sıfırlanır, onları yenidən qoymaq lazımdır.
+- [ ] Partlayış səsləri.
 
 **Fab assetini layihəyə gətirmək** (D-31 iş bölgüsü ilə):
 1. Sahib: Fab-da "Add to My Library". Bu yalnız lisenziyanı hesaba yazır, layihəyə heç nə düşmür.
@@ -585,6 +594,13 @@ Sahib yeni sistemdən əvvəl görünüş və modelləmə ilə işləməyi seçd
 | Şablon tüfəngi və şablonun tüfəng animasiyaları | Epic Games | oyunçunun personajı: nişan, atəş, qaçışda ayaqlar, tullanma (D-63) | Unreal Engine EULA |
 | `MoverExamples` əyilmə animasiyaları | Epic Games | indi heç yerdə: D-63 ilə əvəz olundu | Unreal Engine EULA |
 | [Pistol and Rifle Locomotion Animations 1700](https://www.fab.com/listings/509f8c0a-3eb8-46cb-bda9-3cf1a48d6aa0) | Kingboars | oyunçunun personajı: dayanma, sprint, əyilmə, qaçışda qollar, nişanda ayaqlar (D-63) | Fab Standard License (Personal) |
+| [Essential Footsteps SFX](https://www.fab.com/listings/d8833d76-3270-41d5-8fd0-efeae4057750) | Sound Kajiya | addımlar, tullanma, yerə düşmə (D-65) | Fab Standard License (Personal) |
+| [Essential Ambience SFX](https://www.fab.com/listings/c4e9f60e-f1c1-433c-8b1b-fb5867da0d64) | Sound Kajiya | külək, yarpaqlar, çay, bənd, bina içi (D-65) | Fab Standard License (Personal) |
+| [Modern Pistols SFX](https://www.fab.com/listings/3a3822f6-8f07-4139-8d53-e93bc760f3f5) | Sound Kajiya | atəşin kəskin hissəsi və çöldəki əks-səda (D-65) | Fab Standard License (Personal) |
+| [Free Weapon Sound Effects](https://www.fab.com/listings/1697af22-7e2a-410e-b8c0-88239216520d) | SoundLab1 | tüfəngin atəşi və silahın qaldırılması (D-65) | Fab Standard License (Personal) |
+| [Small Sound Kit](https://www.fab.com/listings/7191b22b-b183-4d21-8beb-cb29f641f333) | Sound Works 12 | paltar, avadanlıq, qapılar və siyirtmələr, addımların bir hissəsi (D-65) | Fab Standard License (Personal) |
+| [Latches: Mechanical Locking / Unlocking_SFX_Pack1](https://www.fab.com/listings/2a90a855-ec57-4475-bcb4-fe5a8af60813) | ShashiRaj Productions | kilidlər, qapaqlar, loot yerləri (D-65) | Fab Standard License (Personal) |
+| [Promo Sound FX - Free](https://www.fab.com/listings/875e3bdb-8e39-444a-94c1-12c4cf1f2ac9) | Grafinery Interaktiv | əşyalar, axtarış, gilizlər, güllənin dəyməsi (D-65) | Fab Standard License (Personal) |
 | [European Beech](https://www.fab.com/listings/d11cc01d-9422-41b7-950f-416c9ce79caf) | Quixel | fıstıq ağacları (D-62) | Fab Standard License (Personal) |
 | [temperate Vegetation: Spruce Forest](https://www.fab.com/listings/f8044501-17a2-498f-b198-5f1bc71ee87a) | Project Nature | küknarlar, meşə yerinin teksturu (D-62) | Fab Standard License (Personal) |
 | [temperate Vegetation: optimized Grass Library](https://www.fab.com/listings/8b68642e-35f4-438e-82b4-799fc2228303) | Project Nature | yerin teksturları (D-62) | Fab Standard License (Personal) |

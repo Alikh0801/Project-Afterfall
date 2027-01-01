@@ -14,7 +14,7 @@ Kosmosdan gələn həşərat və yaratıqlar Yer kürəsini işğal edib, sağ q
 
 **Pre-production.**
 
-- **Dizayn:** GDD v0.3, 64 təsdiqlənmiş qərar (D-01…D-64).
+- **Dizayn:** GDD v0.3, 65 təsdiqlənmiş qərar (D-01…D-65).
 - **Prototip:** 2D brauzer prototipi **v0.2.1**-də tamamlandı: [prototype/](prototype/README.md). O, əsas dövrü yoxladı: səs → çağırışçı → dalğalar → extraction. Sahib onu bir neçə dəfə oynayıb və rəqəmlər onun rəylərinə görə tənzimlənib. İndi istinad kimi qalır (D-29). v0.3-də üstdən bucaqlı görünüş (D-45), v0.4-də baxış konusu, sirenalı extraction və canlı ekosistem sınandı və saxlanıldı (D-48, D-49).
 - **Unreal:** sahib [öyrənmə planına](docs/UE5_LEARNING_PLAN.md) Modul 0-dan başlayıb (D-29). Öyrənmə ayrıca sandbox layihəsində gedir və repoya düşmür; əsl layihə Modul 7-dən sonra `unreal/` qovluğunda yaradılacaq.
 
@@ -52,6 +52,7 @@ Kosmosdan gələn həşərat və yaratıqlar Yer kürəsini işğal edib, sağ q
 | 2027-01-01 | UE5 bütöv xəritə | Yeni xəritənin hamısı qurulub: 25 bina, çay, park, hərbi baza, karxana, ferma, meşələr. Ağaclar və modellər Fab-dandır, xətalı tərpənən kollar çıxarılıb | D-62 |
 | 2027-01-01 | UE5 əsgər hərəkətləri | Personaj hərbçi kimi hərəkət edir: silah addımla tərpənir, sol əl həmişə silahdadır, nişanda və əyiləndə 8 istiqamətə taktiki yeriş var | D-63 |
 | 2027-01-01 | UE5 loot pəncərəsi | E basanda personaj axtarmağa başlayır və pəncərə açılır: solda ekipman və 12 xanalı çanta, sağda loot yeri. Əşyalar bir-bir tapılır, hər yerin öz siyahısı var | D-64 |
+| 2027-01-01 | UE5 səslər | Real yazılardan: 9 səthdə addım, paltar, tüfəngin çöldə və binada fərqli əks-sədası, güllənin dəyməsi, loot və ətraf mühit | D-65 |
 
 Hər versiyanın rəqəmlərlə ölçülmüş təfərrüatı: [prototype/README.md](prototype/README.md) → "Dəyişikliklər".
 
