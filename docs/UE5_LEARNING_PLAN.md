@@ -1,7 +1,7 @@
 # Unreal Engine 5 öyrənmə planı — Project: Afterfall
 
 **Status:** sahib bu planla Modul 0-dan başlayır (D-29). Tapşırıqlar **[Təklif]**-dir və sahib irəlilədikcə yenilənir.
-**Hazırkı iş:** Modul 3-ün tapşırıqları hazırdır (Modul 0 və Modul 1 2026-12-18-də, Modul 2 isə 2026-12-19-da bitdi). İndi görünüş və yeni xəritə qurulur (D-57), qərb tərəfə loot qoyulub (D-58), növbəti addımı sahib seçəcək (Q-18).
+**Hazırkı iş:** Modul 3-ün tapşırıqları hazırdır (Modul 0 və Modul 1 2026-12-18-də, Modul 2 isə 2026-12-19-da bitdi). İndi görünüş və yeni xəritə qurulur (D-57), xəritə artıq bütövdür (D-62), qərb tərəfində loot (D-58) və Metro çıxışı (D-60) var, növbəti addımı sahib seçəcək (Q-18).
 **Son yenilənmə:** 2026-12-31
 **Kimin üçün:** Unity ilə qısa təcrübəsi olan, Unreal Engine və game development təcrübəsi olmayan layihə sahibi.
 
@@ -480,12 +480,12 @@ Sahib yeni sistemdən əvvəl görünüş və modelləmə ilə işləməyi seçd
 - [x] Dizayn: 400×300 m çay vadisi, 25 bina, 17 yer (2026-12-29). Çıxışların və hadisələrin siyahısı hələ təklifdir (Q-18). Görünüş üçün xəritə: `Afterfall_Concept/Lvl_DeadCity_Concept2`, oynamaq üçün deyil.
 - [x] Birinci hissə, qərb tərəf (2026-12-29): `Lvl_DeadCity_V2`, təxminən 100×78 m gəzilən yer.
   - Küçə, Metro girişi və 6 bina: A yaşayış binası, D xaraba ev, B mağaza, F klinika, PO polis, H6 köhnə blok. Ağaclar dizayndakından azdır.
-  - Hələ yoxdur: çıxışlar və canlılar (loot 2026-12-31-də qoyuldu, D-58). Kənardakı maneələr müvəqqəti sərhəddir, Metronun qapısı bağlıdır, ona görə orada raid taymeri həmişə MIA ilə bitir.
+  - Hələ yoxdur: canlılar (loot və Metro çıxışı 2026-12-31-də qoyuldu, D-58, D-60).
   - Mağazanın sınıq vitrinindən içəri girmək olur. Bu, əlavə yol kimi qalıb, sahib istəsə bağlanacaq.
   - Sürət: əsasən 60 kadr/s, GPU 12–14 ms (4 GB video yaddaş). Əsas məhdudiyyət video yaddaşdır, ona görə paketlərin 4096-lıq teksturlarının 1024-lük surətləri işlədilir.
-  - Sahibin qərb tərəf haqqında yekun rəyi hələ yoxdur.
+  - Sahib onu bütöv xəritə ilə birlikdə təsdiqlədi (2027-01-01, D-62).
 - [x] Qərb tərəfə loot (2026-12-31, D-58): binaların bütün otaqları və maşınların kapotu ilə baqajı, 84 yer (əvvəl 34 idi).
-  - `BP_LootItem` indi hər yerdə ayrıca tənzimlənir (Details → `Loot`): `PropMesh` (şkafın və ya əşyanın modeli), iki qapağa qədər `LidMeshA/B`, onların menteşəsi `HingePosA/B` və açılma bucağı `OpenTurnA/B`, `ZoneOffset` və `ZoneRadius` (axtarış zonası), `PromptText` (ipucu, hər yerdə standart "[E] Axtar", D-59), `bShowBox`, `bHideWhenTaken`, `OpenTime`. Standart dəyərlərlə o, D-34-dəki köhnə kubdur.
+  - `BP_LootItem` indi hər yerdə ayrıca tənzimlənir (Details → `Loot`): `PropMesh` (şkafın və ya əşyanın modeli), iki qapağa qədər `LidMeshA/B`, onların menteşəsi `HingePosA/B` və açılma bucağı `OpenTurnA/B`, `ZoneOffset` və `ZoneRadius` (axtarış zonası), `PromptText` (ipucu, hər yerdə standart "[E] Search", D-59, D-61), `bShowBox`, `bHideWhenTaken`, `OpenTime`. Standart dəyərlərlə o, D-34-dəki köhnə kubdur.
   - `SetOpen` qapağı yumşaq açıb bağlayır. `Tick` yalnız qapaq tərpənəndə işləyir.
   - `BP_ThirdPersonCharacter`: `FindNearbyLoot` zonasında olduğun yerlərdən ən yaxınını seçir və arada divar varsa, onu saymır. `ShowLootPrompt` ipucunu yerin üzərində göstərir (D-59). `StopSearch` axtarışı dayandırıb qapağı bağlayır (hərəkət, zərbə, atəş). Axtarış səsi zonanın yerindən gəlir.
   - Yerlər: maşınlarda 13 (3 növdən 2 maşın, hərəsində kapot və baqaj və ya kuzov, üstəgəl yük maşını), A 8, B 15, D 4, F 13, H6 15, PO 16. Outliner: `Yasayis/Loot`.
@@ -497,8 +497,29 @@ Sahib yeni sistemdən əvvəl görünüş və modelləmə ilə işləməyi seçd
   - `WBP_HUD`: `SetPromptPoint` dünyadakı nöqtəni alır, `PlacePrompt` onu hər kadrda ekrana köçürür (`Project World Location To Widget Position`) və `PromptBox`-u oraya qoyur. Yalnız ipucu görünəndə işləyir (`bPromptOn`).
   - `BP_LootItem`: `PromptPoint` `BeginPlay`-də hesablanır (modelin üstü, maşında qapağın üstü). `PromptOffset` ilə hər yerdə ayrıca sürüşdürmək olur. `BP_ExtractionZone`-un da öz `PromptOffset`-i var.
   - Yeni qarşılıqlı təsir əlavə olunanda əvvəlcə `SetPromptPoint`, sonra `SetPrompt` çağırılmalıdır.
-  - Claude PIE-də yoxladı: 84 yerin hamısında "[E] Axtar" çıxdı, kamera sürüşəndə yazı nöqtədən 1 pikseldən az ayrıldı. Yeni xəritədə çıxış olmadığı üçün siqnal yazısı müvəqqəti platforma ilə yoxlanıb, `Lvl_DeadCity_Block01`-in öz çıxışlarında isə hələ yoxlanılmayıb.
-- [ ] Növbəti addım (sahib seçəcək, Q-18): qərb tərəfə çıxış və canlılar, və ya xəritənin növbəti hissəsi.
+  - Claude PIE-də yoxladı: 84 yerin hamısında "[E] Axtar" (indi "[E] Search", D-61) çıxdı, kamera sürüşəndə yazı nöqtədən 1 pikseldən az ayrıldı. O vaxt yeni xəritədə çıxış olmadığı üçün siqnal yazısı müvəqqəti platforma ilə yoxlanıb, `Lvl_DeadCity_Block01`-in öz çıxışlarında isə hələ yoxlanılmayıb.
+- [x] Qərb tərəfə çıxış: Metro (2026-12-31, D-60). Sahib təsdiqlədi.
+  - Outliner: `Cixislar/Cixis_Metro` (`BP_ExtractionZone`), otaq və əşyalar `Yasayis/Metro/Cixis`. Zona qapının qabağındakı meydançanı və qapının içini tutur.
+  - `BP_ExtractionZone` indi hər çıxışda ayrıca tənzimlənir. Yeni komponentlər: `Door`, `Radio`, `Lamp`. Yeni dəyişənlər: `CallWord`, `WaitWord`, `OpenWord`, `LateWord` (ekran yazıları), `DoorLift` (qapı neçə sm qalxır, 0 olsa qapı yoxdur) və `DoorTime`. Standart dəyərlərlə o, D-35-dəki köhnə platformadır.
+  - `Tick` qapını yumşaq qaldırır (`FInterpEaseInOut`), gecikəndə geri endirir. Radionun lampası gözləyəndə yanıb-sönür, qapı açılanda yaşıl olur.
+  - Radio, qapı və qapının arxasındakı kiçik otaq sadə modellərdir (`SM_V2_Radio`, `SM_V2_MetroShutter`, `SM_V2_MetroRoom`), çünki paketlərdə radio yox idi. Qalan əşyalar sahibin paketlərindəndir.
+  - Claude PIE-də yoxladı: çağırış, gözləmə, qapının açılması və çıxış; gecikib yenidən çağırmaq; gözləyərkən raid vaxtının bitməsi (MIA). Girişə qərbdən və şərqdən gedən yollar açıqdır. Orta kadr 16,7 ms.
+  - `Lvl_DeadCity_Block01`-in öz iki çıxışı bu dəyişiklikdən sonra hələ yoxlanılmayıb, yalnız standart ayarlı müvəqqəti platforma yoxlanıb: yazıları və işi əvvəlki kimidir.
+- [x] Oyundakı yazılar ingiliscə, lövhələr real (2026-12-31, D-61). Sahib təsdiqlədi (2027-01-01).
+  - Dəyişən mətnlər: `WBP_HUD`, `BP_LootItem` (ipucu və 13 əşya adı), `BP_ExtractionZone`, `BP_ThirdPersonCharacter`. Metronun yazıları `Cixis_Metro`-nun öz ayarlarındadır: "Call", "Door opens in", "DOOR OPEN, stay at the door".
+  - Lövhələr ayrıca modellərdir (`SM_Sign_*`), hamısı bir teksturdan istifadə edir (`T_City_Signs_D/M`). Yer: `Content/Afterfall_City/Xerite`.
+  - Yeni mətn əlavə olunanda dərhal ingiliscə yazılır. Blueprint şərhləri azərbaycanca qalır.
+- [x] Xəritənin qalan hissəsi (2026-12-31, D-62): daha 19 bina, yollar, çay və bənd, park, təyyarə qəzası, hərbi baza, yuvalı karxana, ferma, bataqlıq, vağzal. Outliner: `Xerite`.
+  - Yer 400×300 m-dir və ayrı-ayrı kvadratlardan ibarətdir (`Yer_*`). Onların hamısı 0,0,0 nöqtəsində, dönməmiş durmalıdır. Viewport-da birini təsadüfən seçib tərpətmək asandır, belə olanda Ctrl+Z.
+  - Claude yoxladı: bütün yerlərə və binalara getmək olur, oyunçunun ilişib qaldığı yer yoxdur.
+- [x] Ağaclar, ot və modellər Fab-dan (2027-01-01, D-62). Sahib Play-də yoxlayıb təsdiqlədi.
+  - Ağaclar: xəritənin içində 624 (əvvəl 117), hasarın çölündə təxminən 450 ağac fon üçün. Ot: təxminən 15 900 dəstə. Outliner: `Xerite/Bitki`. Hamısı HISM-dir (eyni modelin minlərlə surəti bir dəfəyə çəkilir), ona görə sürət düşmür.
+  - Ağac materialları (`M_City_AgacYarpaq`, `M_City_KuknarYarpaq`) oyunçunun üstündə şəffaf pəncərə açır. Küləyin gücü `Kulek` parametridir, 0 olsa ağac tərpənmir.
+  - Köhnə kolların (Free Shrubs Pack) yarpaqları xətalı tərpənirdi. Claude ardıcıl kadrları müqayisə edib onları tapdı və 1002 kolu xəritədən çıxardı.
+  - Claude PIE-də yoxladı: 8 yerdə 60 kadr/s (kollar silinəndən sonra 5 yerdə təkrar), yollar və girişlər açıqdır, 84 loot yeri, 25 bina və Metro çıxışı yerindədir.
+  - Hələ köhnədir: daşlar, ekskavatorlar, traktor, şeytan çarxı və böyük karusel.
+  - Xəritə açılanda ilk 1–2 dəqiqə editor 14 GB-a qədər yaddaş tutur, sonra təxminən 10 GB-a düşür. Play-i ondan sonra bas, başqa ağır proqramları bağla.
+- [ ] Növbəti addım (sahib seçəcək, Q-18): canlılar yeni xəritəyə, yeni yerlərə loot və ya növbəti çıxış.
 
 **Hazırdır, əgər:** yeni xəritədə bir raid başdan axıra oynanılır və iki fərqli yol fərqli risk verir.
 
@@ -543,9 +564,27 @@ Sahib yeni sistemdən əvvəl görünüş və modelləmə ilə işləməyi seçd
 | Paket | Müəllif | Harada işlənir | Lisenziya |
 |---|---|---|---|
 | Unfinished Building, Junkyard, Roadside Construction | Quixel | binalar, küçə, xarabalıq | Fab Standard License |
-| Free Shrubs Pack | Greenleaf Vision | kollar və ot | Fab Standard License |
+| Free Shrubs Pack | Greenleaf Vision | indi heç yerdə: kolları 2027-01-01-də xəritədən çıxarıldı (D-62) | Fab Standard License |
 | Vehicle Variety Pack | Switchboard Studios | küçədəki maşınlar və onlardan kəsilmiş qapaqlar (D-58) | Fab Standard License |
 | Şablon tüfəngi və `MoverExamples` əyilmə animasiyaları | Epic Games | oyunçunun personajı | Unreal Engine EULA |
+| [European Beech](https://www.fab.com/listings/d11cc01d-9422-41b7-950f-416c9ce79caf) | Quixel | fıstıq ağacları (D-62) | Fab Standard License (Personal) |
+| [temperate Vegetation: Spruce Forest](https://www.fab.com/listings/f8044501-17a2-498f-b198-5f1bc71ee87a) | Project Nature | küknarlar, meşə yerinin teksturu (D-62) | Fab Standard License (Personal) |
+| [temperate Vegetation: optimized Grass Library](https://www.fab.com/listings/8b68642e-35f4-438e-82b4-799fc2228303) | Project Nature | yerin teksturları (D-62) | Fab Standard License (Personal) |
+| [Urban Trash](https://www.fab.com/listings/4eb4b87c-92bf-495a-b68a-5877fc07094f) | Quixel | zibil (D-62) | Fab Standard License (Personal) |
+| [Round Hay Bale](https://www.fab.com/listings/fc0388e8-5443-4e54-b618-65790804779b) | Quixel | saman tayları (D-62) | Fab Standard License (Personal) |
+| [Wooden Boat](https://www.fab.com/listings/44ddaeb1-fe4c-4db5-bdec-fa58d5e82622) | Quixel | qayıqlar (D-62) | Fab Standard License (Personal) |
+| [Fallen Pine Tree](https://www.fab.com/listings/39ae2493-34bc-4430-8b21-96ea79325a34) | Quixel | yıxılmış ağaclar (D-62) | Fab Standard License (Personal) |
+| [Old Freight Wagon](https://www.fab.com/listings/fe7e6c8c-cc60-44d7-a4e6-5f8af36f61af) | Exploring Europe and Beyond | vaqonlar (D-62) | Fab Standard License (Personal) |
+| [ZIS-42 Soviet Military Truck](https://www.fab.com/listings/52dd5495-c89f-4ff6-bbe2-92c83e26ea65) | EVOLVE Studio | yük maşınları (D-62) | Fab Standard License (Personal) |
+| [Wooden Watchtower](https://www.fab.com/listings/4d2d6dec-e59d-47cd-9245-2173633b510c) | Max3d | gözətçi qüllələri (D-62) | Fab Standard License (Personal) |
+| [Commercial Long-Range Aircraft](https://www.fab.com/listings/c7c90f53-50b8-4df2-8d29-9a45daf3be4e) | attben | təyyarə qəzası (D-62) | Fab Standard License (Personal) |
+| [Shipping Container PBR](https://www.fab.com/listings/fb24e3a0-7202-44ba-b780-ba37c9c223f3) | Sayantan Biswas | konteynerlər (D-62) | Fab Standard License (Personal); müəllif adının yazılmasını xahiş edir |
+| [PAZ-652](https://www.fab.com/listings/aef21118-043a-4221-a954-06c598337d4e) | Romunql | avtobuslar (D-62) | CC BY: müəllifin adı yazılmalıdır |
+| [Soviet Medium Tank T-34-85](https://www.fab.com/listings/044a3bc7-4c54-447b-b12f-31e5770fd63c) | 3D ARMOR | tanklar (D-62) | CC BY: müəllifin adı yazılmalıdır |
+| [Helicopter NYPD crash](https://www.fab.com/listings/bb4a6e03-bcf2-45d7-9beb-286d0a447a54) | Aidin Salsabili | helikopter (D-62) | CC BY: müəllifin adı yazılmalıdır |
+| [Old Roundabout / Merry-go-round](https://www.fab.com/listings/c36776d1-4173-4c61-9c41-509555661c6d) | crow | kiçik karusel (D-62) | CC BY: müəllifin adı yazılmalıdır |
+
+**Credits siyahısı:** oyun yayımlananda bu adlar yazılmalıdır: Romunql, 3D ARMOR, Aidin Salsabili, crow (CC BY tələb edir) və Sayantan Biswas (xahiş edir).
 
 **Hazırdır, əgər:** düşmənlər kub deyil, hərəkət edən canlılardır və Nexorat-ı gözlə görmədən səsindən tapmaq olur.
 

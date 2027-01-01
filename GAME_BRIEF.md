@@ -24,7 +24,7 @@ Format: Unreal Engine 5 sandbox layihəsi, [UE5 öyrənmə planı](docs/UE5_LEAR
 2. Loot, extraction zonası, raid taymeri və HUD (Modul 2).
 3. Səs hadisələri, Nexorat, təhlükə göstəricisi, EASY / NORMAL / HARD dalğaları (Modul 3).
 4. Kamera üstdən, bucaq altında, nişan kursorla; oyunçu binaya girəndə dam və ön divarlar açılır (D-44, D-46, D-52). Bucaq və məsafə hələ son deyil: xəritə dizaynından sonra seçilir. Bu build-in məqsədi oynanabilən dövrdür, vizual yox (D-50).
-5. Dead City-nin yeni, böyük xəritəsi hissə-hissə, sahibin öz assetləri ilə qurulur (D-57). Birinci hissədə loot var: binaların içində və maşınların kapotu ilə baqajında (D-58). Çıxışlar və canlılar hələlik 1-ci bənddəki məhəllədədir.
+5. Dead City-nin yeni, böyük xəritəsi sahibin öz assetləri və Fab modelləri ilə bütöv qurulub (D-57, D-62). Qərb tərəfində loot var: binaların içində və maşınların kapotu ilə baqajında (D-58). İlk çıxış da oradadır: Metro qapısı radio ilə çağırılır (D-60). Canlılar hələlik 1-ci bənddəki məhəllədədir.
 
 Bu build-də yoxdur: sığorta və baza (Modul 4), rəqib oyunçular və multiplayer (Modul 7), prototipdə saxlanılan sirenalı extraction və canlı ekosistem (Modul 3-dən sonra, D-51). Baxış konusunun yerinə gələn görmə qaydası isə artıq qurulub (D-55). Rəqəmlər üçün başlanğıc nöqtəsi: `prototype/src/config.js`.
 
