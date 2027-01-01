@@ -1,7 +1,7 @@
 # Unreal Engine 5 öyrənmə planı — Project: Afterfall
 
 **Status:** sahib bu planla Modul 0-dan başlayır (D-29). Tapşırıqlar **[Təklif]**-dir və sahib irəlilədikcə yenilənir.
-**Hazırkı iş:** Modul 3-ün tapşırıqları hazırdır (Modul 0 və Modul 1 2026-12-18-də, Modul 2 isə 2026-12-19-da bitdi). İndi görünüş və yeni xəritə qurulur (D-57), xəritə artıq bütövdür (D-62), qərb tərəfində loot (D-58) və Metro çıxışı (D-60) var, personajın əsgər hərəkətləri hazırdır (D-63), növbəti addımı sahib seçəcək (Q-18).
+**Hazırkı iş:** Modul 3-ün tapşırıqları hazırdır (Modul 0 və Modul 1 2026-12-18-də, Modul 2 isə 2026-12-19-da bitdi). İndi görünüş və yeni xəritə qurulur (D-57), xəritə artıq bütövdür (D-62), qərb tərəfində loot (D-58) və Metro çıxışı (D-60) var, personajın əsgər hərəkətləri (D-63) və loot pəncərəsi (D-64) hazırdır, növbəti addımı sahib seçəcək (Q-18).
 **Son yenilənmə:** 2027-01-01
 **Kimin üçün:** Unity ilə qısa təcrübəsi olan, Unreal Engine və game development təcrübəsi olmayan layihə sahibi.
 
@@ -519,6 +519,14 @@ Sahib yeni sistemdən əvvəl görünüş və modelləmə ilə işləməyi seçd
   - Claude PIE-də yoxladı: 8 yerdə 60 kadr/s (kollar silinəndən sonra 5 yerdə təkrar), yollar və girişlər açıqdır, 84 loot yeri, 25 bina və Metro çıxışı yerindədir.
   - Hələ köhnədir: daşlar, ekskavatorlar, traktor, şeytan çarxı və böyük karusel.
   - Xəritə açılanda ilk 1–2 dəqiqə editor 14 GB-a qədər yaddaş tutur, sonra təxminən 10 GB-a düşür. Play-i ondan sonra bas, başqa ağır proqramları bağla.
+- [x] Loot pəncərəsi və axtarış animasiyası (2027-01-01, D-64). Sahib Play-də yoxlayıb təsdiqlədi.
+  - Əşyalar Data Table-dadır (cədvəl, Unity-dəki ScriptableObject siyahısına bənzəyir): `DT_Items` (28 əşya: ad, dəyər, səviyyə, ikon) və `DT_LootPlaces` (24 növ yer və köhnə xəritə üçün 3 növ: ad, ən az və ən çox əşya, siyahı). Siyahıda iki dəfə yazılan əşya iki dəfə tez-tez çıxır. Yeri: `Content/Afterfall_Data`. Balansı dəyişmək üçün Blueprint-ə toxunmaq lazım deyil.
+  - Hər loot yerinin növü onun `Kind` ayarındadır (Details → `Loot`). `Lvl_DeadCity_V2`-dəki 84 yerin hamısında qoyulub. Boşdursa, yer köhnə xəritədəki kimi səviyyəsinə görə bir əşya verir.
+  - `WBP_Loot` pəncərədir, `WBP_ItemCell` bir xanadır. Yeri: `Content/Afterfall_Blueprints/UI`. İkonlar (`UI/Icons`) Claude-un öz çəkdikləridir, kənar lisenziya yoxdur.
+  - `BP_ThirdPersonCharacter`: `Bag` çantadakı əşyalar, `BagSize` xanaların sayı, `SearchTime` bir əşyanın vaxtı, `SearchLockTime` bloklama. `TakeItem`, `PutItem`, `TakeAll`, `CloseLoot` pəncərənin əməlləridir. Yeni düymə: `IA_TakeAll` (F).
+  - Axtarış animasiyası `ABP_Unarmed`-in içində qurulub, çünki Fab-da əsl axtarış hərəkəti olan pulsuz paket tapılmadı: sol əl IK ilə yerin içində gəzir, alçaq yerlərdə personaj çökür.
+  - Claude PIE-də yoxladı (`Lvl_DeadCity_V2`): 84 yerin hamısında növünə uyğun əşyalar var; 8 yerdə pəncərə, götürmək və dolu çanta işləyir; E, sol klik və F əsl düymələrlə; Metro çıxışının siyahısı düzgündür; 60 kadr/s. Geri qoymaq, zərbə, ölüm və MIA kiçik sınaq səhnəsində yoxlanıb. Yoxlanmayıb: canlılarla döyüş və `Lvl_DeadCity_Block01`.
+  - Dərs: düymənin əmrini (Input Action) yoxlamaq düymənin özünü yoxlamaq deyil. F ilk dəfə fayla yazılmamışdı və editor yenidən açılanda itmişdi. Bunu yalnız əsl düyməni basmaq göstərdi.
 - [ ] Növbəti addım (sahib seçəcək, Q-18): canlılar yeni xəritəyə, yeni yerlərə loot və ya növbəti çıxış.
 
 **Hazırdır, əgər:** yeni xəritədə bir raid başdan axıra oynanılır və iki fərqli yol fərqli risk verir.
@@ -530,11 +538,11 @@ Sahib yeni sistemdən əvvəl görünüş və modelləmə ilə işləməyi seçd
 **Öyrən:** Struct, Enum; Data Table və ya Primary Data Asset; Actor Component; SaveGame; `Open Level` ilə səviyyələr arası keçid; Game Instance.
 
 **Afterfall tapşırığı** (pillar 1; GDD §7, §11, §12):
-- [ ] Loot üçün Data Table: ad, qrup, nadirlik, çəki.
-- [ ] `InventoryComponent` — personajın daşıdığı əşyalar.
+- [ ] Loot üçün Data Table: ad, qrup, nadirlik, çəki. Birinci hissə hazırdır (D-64): ad, dəyər, səviyyə və ikon `DT_Items`-dədir, qrup hələ yoxdur. Çanta xanalı seçildiyi üçün çəki lazım deyil.
+- [ ] `InventoryComponent` — personajın daşıdığı əşyalar. Hələlik çanta `BP_ThirdPersonCharacter`-in içindədir (`Bag`, D-64).
 - [ ] Ayrıca baza səviyyəsi: Storage — extraction olunan loot orada saxlanılır və oyun bağlananda itmir.
 - [ ] Sığorta: raiddən əvvəl əşyanı işarələmək; ölümdən sonra əşya bazaya qayıdır (D-16, D-17).
-- Qeyd (2026-12-28), hələ qərar deyil: sahibin ilkin seçimi bazanın **gəzilən otaq** olmasıdır. Çantanın həddi seçilməyib; variantlar: 6 yer (Claude-un tövsiyəsi), çəki ilə və ya həddsiz. Modul 4 başlayanda təsdiqlənəcək.
+- Qeyd (2026-12-28), hələ qərar deyil: sahibin ilkin seçimi bazanın **gəzilən otaq** olmasıdır. Bu, Modul 4 başlayanda təsdiqlənəcək. Çantanın həddi isə artıq qərardır: 12 xana, hər əşya bir xana (D-64, rəqəm [Balans]).
 
 **Hazırdır, əgər:** baza → raid → extraction və ya ölüm → baza dövrü əvvəldən axıra qədər işləyir.
 
