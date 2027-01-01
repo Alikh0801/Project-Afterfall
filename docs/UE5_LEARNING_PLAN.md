@@ -1,8 +1,8 @@
 # Unreal Engine 5 öyrənmə planı — Project: Afterfall
 
 **Status:** sahib bu planla Modul 0-dan başlayır (D-29). Tapşırıqlar **[Təklif]**-dir və sahib irəlilədikcə yenilənir.
-**Hazırkı iş:** Modul 3-ün tapşırıqları hazırdır (Modul 0 və Modul 1 2026-12-18-də, Modul 2 isə 2026-12-19-da bitdi). İndi görünüş və yeni xəritə qurulur (D-57), xəritə artıq bütövdür (D-62), qərb tərəfində loot (D-58) və Metro çıxışı (D-60) var, növbəti addımı sahib seçəcək (Q-18).
-**Son yenilənmə:** 2026-12-31
+**Hazırkı iş:** Modul 3-ün tapşırıqları hazırdır (Modul 0 və Modul 1 2026-12-18-də, Modul 2 isə 2026-12-19-da bitdi). İndi görünüş və yeni xəritə qurulur (D-57), xəritə artıq bütövdür (D-62), qərb tərəfində loot (D-58) və Metro çıxışı (D-60) var, personajın əsgər hərəkətləri hazırdır (D-63), növbəti addımı sahib seçəcək (Q-18).
+**Son yenilənmə:** 2027-01-01
 **Kimin üçün:** Unity ilə qısa təcrübəsi olan, Unreal Engine və game development təcrübəsi olmayan layihə sahibi.
 
 ## Necə işləyir
@@ -434,7 +434,7 @@
     - Jurnalda Blueprint xətası yoxdur, 60 kadr/s.
     - Yoxlanmadı: yeni sürətlərlə canlılara qarşı döyüş. Mini-boss (360) indi adi sürətdən tezdir.
 
-    Sahib: "ilkin mərhələ üçün pis deyil", xırda animasiya düzəlişləri sonraya qaldı.
+    Sahib: "ilkin mərhələ üçün pis deyil", xırda animasiya düzəlişləri sonraya qaldı (D-63 ilə görüldü, Modul 5).
 
 **Hazırdır, əgər:** atəş açanda raid hiss olunacaq dərəcədə təhlükəli olur, Nexorat-ı tapıb öldürəndə isə sakitləşir.
 
@@ -546,7 +546,15 @@ Sahib yeni sistemdən əvvəl görünüş və modelləmə ilə işləməyi seçd
 
 **Afterfall tapşırığı** (pillar 2 və 3):
 - [x] Oyunçunun əyilmə animasiyası: əyilib durmaq və əyilib yerimək. Şablonda bu animasiyalar yoxdur, ona görə Modul 3-də C basanda personaj yalnız yavaşlayırdı və səssizləşirdi, bədən isə dik qalırdı. Mənbə: Fab-da Epic-in pulsuz "Game Animation Sample" paketi (skelet eynidir) və ya Mixamo (retargeting lazımdır). Nişan alıb yana yeriyəndə personaj sürüşür. Bunu düzəltmək üçün şablondakı 8 istiqamətli yerimə və qaçış animasiyaları (`MF_Unarmed_Walk_*`, `MF_Unarmed_Jog_*`) eyni Blend Space-ə qoşulur. Sahib 2026-12-20-də bunu Modul 5-ə saxladı (D-39).
-  - Nəticə (2026-12-30, D-56): ✅ Sahib bunu vaxtından əvvəl istədi. Animasiyalar Unreal 5.9 ilə gələn `MoverExamples` nümunəsindəndir: əyilib durmaq və dörd tərəfə getmək. Yeri: `Content/Characters/Mannequins/Anims/Crouch`, qarışığı `BS_MM_CrouchStrafe`. Fab və ya Mixamo lazım olmadı. Nişan alıb yana yeriyəndə 8 istiqamətli animasiyalar işləyir. Xırda düzəlişlər: `OPEN_QUESTIONS.md`, park edilmiş ideyalar.
+  - Nəticə (2026-12-30, D-56): ✅ Sahib bunu vaxtından əvvəl istədi. Animasiyalar Unreal 5.9 ilə gələn `MoverExamples` nümunəsindəndir: əyilib durmaq və dörd tərəfə getmək. Yeri: `Content/Characters/Mannequins/Anims/Crouch`, qarışığı `BS_MM_CrouchStrafe`. Fab və ya Mixamo lazım olmadı. Nişan alıb yana yeriyəndə 8 istiqamətli animasiyalar işləyir. D-63 bu animasiyaları silahlı variantlarla əvəz etdi.
+- [x] Personajın əsgər hərəkətləri (2027-01-01, D-63). Sahib Play-də oynayıb təsdiqlədi.
+  - Mənbə: Fab-dakı pulsuz "Pistol and Rifle Locomotion Animations 1700". 1700 animasiyadan yalnız lazım olan 42-si gətirildi və personajın skeletinə köçürüldü (retarget). Yeri: `Content/Afterfall_Anims/Rifle1700/Clips`.
+  - `ABP_Unarmed` yenidən quruldu. Dayanma, sprint, əyilmə, qaçışda qollar və nişanda ayaqlar paketdəndir. Nişan və atəş duruşu, qaçışda ayaqlar və tullanma Epic-in tüfəng animasiyalarıdır. `BP_ThirdPersonCharacter` dəyişmədi.
+  - İstiqamətə görə qarışıqlar (Blend Space): `BS_Rifle_Move`, `BS_Rifle_Aim`, `BS_Rifle_AimWalk`, `BS_Rifle_Crouch`. Yeri: `Content/Characters/Mannequins/Anims/Soldier`.
+  - Sol əl IK ilə silaha bağlıdır: IK əlin yerini verir, Unreal isə dirsəyi özü bükür. Ona görə hansı animasiya oynasa da, əl silahdan ayrılmır.
+  - Claude PIE-də yoxladı (`Lvl_DeadCity_V2`): bütün hərəkətlərdə 60 kadr/s; lülə hədəfdən ən çox 3° kənara çıxır (əvvəl 8–14°); nişanda yerə basan ayaq 7–9 sm/s sürüşür; sürətlər D-56-dakı kimidir. Canlılarla döyüşdə yoxlanmayıb.
+  - Dərs 1: addımların uyğun gəlməsi üçün hər animasiyada sol və sağ addım işarəsi (Sync Marker) olmalıdır. İşarə olmasa, iki istiqamət qarışanda ayaqlar atılır.
+  - Dərs 2: skriptlə qoyulan işarələr öz-özünə fayla yazılmır. Belə dəyişiklikdən sonra asset məcburi saxlanılır və fayldan yoxlanılır.
 - [ ] Bir yadplanetli üçün placeholder model və hərəkət animasiyası.
 - [ ] Nexorat-ın səs siqnalı: oyunçu onu eşidib yerini təxmin edə bilməlidir (GDD §8.2).
 - [ ] Atəş, addım və partlayış səsləri.
@@ -566,7 +574,9 @@ Sahib yeni sistemdən əvvəl görünüş və modelləmə ilə işləməyi seçd
 | Unfinished Building, Junkyard, Roadside Construction | Quixel | binalar, küçə, xarabalıq | Fab Standard License |
 | Free Shrubs Pack | Greenleaf Vision | indi heç yerdə: kolları 2027-01-01-də xəritədən çıxarıldı (D-62) | Fab Standard License |
 | Vehicle Variety Pack | Switchboard Studios | küçədəki maşınlar və onlardan kəsilmiş qapaqlar (D-58) | Fab Standard License |
-| Şablon tüfəngi və `MoverExamples` əyilmə animasiyaları | Epic Games | oyunçunun personajı | Unreal Engine EULA |
+| Şablon tüfəngi və şablonun tüfəng animasiyaları | Epic Games | oyunçunun personajı: nişan, atəş, qaçışda ayaqlar, tullanma (D-63) | Unreal Engine EULA |
+| `MoverExamples` əyilmə animasiyaları | Epic Games | indi heç yerdə: D-63 ilə əvəz olundu | Unreal Engine EULA |
+| [Pistol and Rifle Locomotion Animations 1700](https://www.fab.com/listings/509f8c0a-3eb8-46cb-bda9-3cf1a48d6aa0) | Kingboars | oyunçunun personajı: dayanma, sprint, əyilmə, qaçışda qollar, nişanda ayaqlar (D-63) | Fab Standard License (Personal) |
 | [European Beech](https://www.fab.com/listings/d11cc01d-9422-41b7-950f-416c9ce79caf) | Quixel | fıstıq ağacları (D-62) | Fab Standard License (Personal) |
 | [temperate Vegetation: Spruce Forest](https://www.fab.com/listings/f8044501-17a2-498f-b198-5f1bc71ee87a) | Project Nature | küknarlar, meşə yerinin teksturu (D-62) | Fab Standard License (Personal) |
 | [temperate Vegetation: optimized Grass Library](https://www.fab.com/listings/8b68642e-35f4-438e-82b4-799fc2228303) | Project Nature | yerin teksturları (D-62) | Fab Standard License (Personal) |
