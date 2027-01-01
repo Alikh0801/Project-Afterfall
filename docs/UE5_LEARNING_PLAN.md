@@ -1,7 +1,7 @@
 # Unreal Engine 5 öyrənmə planı — Project: Afterfall
 
 **Status:** sahib bu planla Modul 0-dan başlayır (D-29). Tapşırıqlar **[Təklif]**-dir və sahib irəlilədikcə yenilənir.
-**Hazırkı iş:** Modul 3-ün tapşırıqları hazırdır (Modul 0 və Modul 1 2026-12-18-də, Modul 2 isə 2026-12-19-da bitdi). İndi görünüş və yeni xəritə qurulur (D-57), xəritə artıq bütövdür (D-62), qərb tərəfində loot (D-58) və Metro çıxışı (D-60) var, personajın əsgər hərəkətləri (D-63), loot pəncərəsi (D-64) və səslər (D-65) hazırdır, növbəti addımı sahib seçəcək (Q-18).
+**Hazırkı iş:** Modul 3-ün tapşırıqları hazırdır (Modul 0 və Modul 1 2026-12-18-də, Modul 2 isə 2026-12-19-da bitdi). İndi görünüş və yeni xəritə qurulur (D-57), xəritə artıq bütövdür (D-62), qərb tərəfində loot (D-58) və Metro çıxışı (D-60) var, personajın əsgər hərəkətləri (D-63), loot pəncərəsi (D-64), səslər (D-65) və daha hündür, qabağı açıq kamera (D-66) hazırdır, növbəti addımı sahib seçəcək (Q-18).
 **Son yenilənmə:** 2027-01-01
 **Kimin üçün:** Unity ilə qısa təcrübəsi olan, Unreal Engine və game development təcrübəsi olmayan layihə sahibi.
 
@@ -384,7 +384,7 @@
   - Sıra: sahib bunu yuxarıdakı iki tapşırıqdan əvvəl etməyi seçdi, ki sonrakı yoxlamalar yeni kamerada aparılsın.
   - Nəticə (2026-12-28, D-52): ✅ Dəyişən və yeni hissələr:
     - `BP_ThirdPersonCharacter`:
-      - `CameraBoom`: bucaq 49°, məsafə 3700 sm, siçanla fırlanmır, divara dəyəndə yaxınlaşmır. `FollowCamera` görüş bucağı 55°. Ekranın yuxarısı xəritədə −Y, sağı +X tərəfdir.
+      - `CameraBoom`: bucaq 49°, məsafə 3700 sm (D-66 ilə 4500), siçanla fırlanmır, divara dəyəndə yaxınlaşmır. `FollowCamera` görüş bucağı 55°. Ekranın yuxarısı xəritədə −Y, sağı +X tərəfdir.
       - `UpdateAim` hər kadr kursorun altındakı nöqtəni tapır, `AimFromRay` nişanı canlıya və ya yerə qoyur. `AimAssist` 30 sm: kursor canlıya bu qədər yaxındırsa da nişan ona keçir. Bağlı damın altında görünməyən canlıya nişan keçmir.
       - `Shoot`: güllə nişan nöqtəsindən ən çox `AimReach` 50 sm o yana uçur, ən uzağı `ShotRange` 24 m-dir. Yolda divar və ya canlı varsa, ona dəyir. Alçaq Swarmer-lərə də dəyir.
       - Personaj kursora baxır, `Shift` ilə qaçanda getdiyi tərəfə.
@@ -406,7 +406,7 @@
     - Oyunçu 8 fərqli yerdə ikən kənar nöqtə 96 dəfə seçildi: heç biri ekranda deyildi, hamısı 28 m-dən uzaq idi.
     - Ölüm ekranında nişan işarəsi gizlənir. Sakit anda 59 kadr/s. Jurnalda "Accessed None" xətası yoxdur.
 
-    Sahib: "başlanğıc üçün yaxşıdı, xırda düzəlişləri sonra edərik". Kameranın bucağı və məsafəsi xəritə dizaynından sonra seçiləcək (D-50).
+    Sahib: "başlanğıc üçün yaxşıdı, xırda düzəlişləri sonra edərik". Kameranın bucağı və məsafəsi xəritə dizaynından sonra seçiləcək (D-50); məsafə D-66 ilə seçildi.
 - [x] İdarəetmə: baxış, nişan və hərəkət (D-56). Siçan sərbəst olanda yalnız baş dönür, sol klik sinədən, sağ klik dəqiq atəşdir, WASD ilə dönüş yumşaqdır.
   - Nəticə (2026-12-29 və 2026-12-30): ✅ Dəyişən və yeni hissələr:
     - `BP_ThirdPersonCharacter`:
@@ -435,6 +435,14 @@
     - Yoxlanmadı: yeni sürətlərlə canlılara qarşı döyüş. Mini-boss (360) indi adi sürətdən tezdir.
 
     Sahib: "ilkin mərhələ üçün pis deyil", xırda animasiya düzəlişləri sonraya qaldı (D-63 ilə görüldü, Modul 5).
+- [x] Kameranın hündürlüyü, scroll və açıq görünüş (2027-01-01, D-66). Sahib Play-də oynayıb təsdiqlədi.
+  - `BP_ThirdPersonCharacter` → `Kamera`: `CamFar` 4500 (əvvəl 3700), `CamNear` 2100, `ZoomStep` 400, `ZoomSpeed` 8. Yeni düymə: `IA_Zoom` (siçanın təkəri). `CamFar` yenə artırılsa, xəritədə ot və xırda zibilin görünmə məsafəsi də eyni nisbətdə artmalıdır, yoxsa onlar ekranın künclərində itir.
+  - **Material Parameter Collection** bir neçə materialın birlikdə oxuduğu ədədlər siyahısıdır. `MPC_Kamera` personajın yerini saxlayır, `BP_ThirdPersonCharacter` onu hər kadr yeniləyir. Materiallar hansı nöqtənin kameranın qabağında olduğunu buradan hesablayır. Editorda oyun işləmirsə, obyektlər bütöv görünür.
+  - Şəffaflaşan materiallar: `Content/Afterfall_City/Materials/Seyrek` (16 əsas, 51 nüsxə). Onlar `Lvl_DeadCity_V2`-də 172 obyektə və quru ağaclara verilib. Modellər və paketlərin öz materialları dəyişməyib. Canlı ağacların dörd materialı da eyni qayda ilə işləyir.
+  - **Qayda:** xəritəyə təxminən 2 m-dən hündür yeni obyekt qoyulanda ona `Seyrek` qovluğundan material verilməlidir, yoxsa kameranın qabağını kəsəcək.
+  - `BP_BuildingReveal`: kamera hündürlüyünün `TallShare` 30%-indən hündür bina üçün oyunçudan kameraya tərəf 15 nöqtə də yoxlanır (`ScreenStep` 0,22). Bina maneə olmayandan yarım saniyə sonra bütöv görünür ki, sərhəddə yanıb-sönməsin.
+  - Loot pəncərəsi: Ctrl + sol klik (`IA_Fire`, `WBP_Loot`). Öz-özünə atəşin səbəbi: pəncərədəki hər klik həm də atəşi növbəyə qoyurdu. Atəşin növbəsi indi ayrıca `StartShot` funksiyasındadır.
+  - Claude yoxladı (`Lvl_DeadCity_V2`): xəritədə 16 052 nöqtədən təxminən 20-də görüşü nəsə kəsir (əsasən 1,4 m-lik saman tayları və kənardakı yamaclar); su qülləsi, çarx, dirəklər, körpülər və hündür binalar PIE-də şəkillə; 3 loot yerində əsl Ctrl ilə götürmək və geri qoymaq işləyir, öz-özünə atəş yoxdur; kadr vaxtı dəyişməyib (küçədə 16,6, meşədə 20,3 ms). Bir sınaqda loot pəncərəsi açılmadı, sonrakı yoxlamalarda təkrarlanmadı, səbəbi bilinmir. Yoxlanmayıb: canlılarla döyüş və `Lvl_DeadCity_Block01`.
 
 **Hazırdır, əgər:** atəş açanda raid hiss olunacaq dərəcədə təhlükəli olur, Nexorat-ı tapıb öldürəndə isə sakitləşir.
 
@@ -525,7 +533,7 @@ Sahib yeni sistemdən əvvəl görünüş və modelləmə ilə işləməyi seçd
   - `WBP_Loot` pəncərədir, `WBP_ItemCell` bir xanadır. Yeri: `Content/Afterfall_Blueprints/UI`. İkonlar (`UI/Icons`) Claude-un öz çəkdikləridir, kənar lisenziya yoxdur.
   - `BP_ThirdPersonCharacter`: `Bag` çantadakı əşyalar, `BagSize` xanaların sayı, `SearchTime` bir əşyanın vaxtı, `SearchLockTime` bloklama. `TakeItem`, `PutItem`, `TakeAll`, `CloseLoot` pəncərənin əməlləridir. Yeni düymə: `IA_TakeAll` (F).
   - Axtarış animasiyası `ABP_Unarmed`-in içində qurulub, çünki Fab-da əsl axtarış hərəkəti olan pulsuz paket tapılmadı: sol əl IK ilə yerin içində gəzir, alçaq yerlərdə personaj çökür.
-  - Claude PIE-də yoxladı (`Lvl_DeadCity_V2`): 84 yerin hamısında növünə uyğun əşyalar var; 8 yerdə pəncərə, götürmək və dolu çanta işləyir; E, sol klik və F əsl düymələrlə; Metro çıxışının siyahısı düzgündür; 60 kadr/s. Geri qoymaq, zərbə, ölüm və MIA kiçik sınaq səhnəsində yoxlanıb. Yoxlanmayıb: canlılarla döyüş və `Lvl_DeadCity_Block01`.
+  - Claude PIE-də yoxladı (`Lvl_DeadCity_V2`): 84 yerin hamısında növünə uyğun əşyalar var; 8 yerdə pəncərə, götürmək və dolu çanta işləyir; E, sol klik (D-66 ilə Ctrl + sol klik) və F əsl düymələrlə; Metro çıxışının siyahısı düzgündür; 60 kadr/s. Geri qoymaq, zərbə, ölüm və MIA kiçik sınaq səhnəsində yoxlanıb. Yoxlanmayıb: canlılarla döyüş və `Lvl_DeadCity_Block01`.
   - Dərs: düymənin əmrini (Input Action) yoxlamaq düymənin özünü yoxlamaq deyil. F ilk dəfə fayla yazılmamışdı və editor yenidən açılanda itmişdi. Bunu yalnız əsl düyməni basmaq göstərdi.
 - [ ] Növbəti addım (sahib seçəcək, Q-18): canlılar yeni xəritəyə, yeni yerlərə loot və ya növbəti çıxış.
 
