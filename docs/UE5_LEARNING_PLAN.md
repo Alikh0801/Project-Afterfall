@@ -1,7 +1,7 @@
 # Unreal Engine 5 öyrənmə planı — Project: Afterfall
 
 **Status:** sahib bu planla Modul 0-dan başlayır (D-29). Tapşırıqlar **[Təklif]**-dir və sahib irəlilədikcə yenilənir.
-**Hazırkı iş:** Modul 3-ün tapşırıqları hazırdır (Modul 0 və Modul 1 2026-12-18-də, Modul 2 isə 2026-12-19-da bitdi). İndi görünüş və yeni xəritə qurulur (D-57), xəritə artıq bütövdür (D-62), qərb tərəfində loot (D-58) və Metro çıxışı (D-60) var, personajın əsgər hərəkətləri (D-63), loot pəncərəsi (D-64), səslər (D-65) və daha hündür, qabağı açıq kamera (D-66) hazırdır, növbəti addımı sahib seçəcək (Q-18).
+**Hazırkı iş:** Modul 3-ün tapşırıqları hazırdır (Modul 0 və Modul 1 2026-12-18-də, Modul 2 isə 2026-12-19-da bitdi). İndi görünüş və yeni xəritə qurulur (D-57), xəritə artıq bütövdür (D-62), qərb tərəfində loot (D-58) və Metro çıxışı (D-60) var, personajın əsgər hərəkətləri (D-63), loot pəncərəsi (D-64), səslər (D-65), daha hündür, qabağı açıq kamera (D-66) və full auto silah (D-67) hazırdır, növbəti addımı sahib seçəcək (Q-18).
 **Son yenilənmə:** 2027-01-01
 **Kimin üçün:** Unity ilə qısa təcrübəsi olan, Unreal Engine və game development təcrübəsi olmayan layihə sahibi.
 
@@ -190,7 +190,7 @@
     - `BP_ThirdPersonCharacter`, `Combat` kateqoriyası:
       - `Shoot` əvvəlcə kameradan ekranın ortasına Line Trace atır, sonra personajın sinəsindən (50 sm yuxarı) həmin nöqtəyə ikinci trace.
       - Güllə dəyəndə `BP_ImpactMark` qoyulur və `ApplyDamage` (`ShotDamage` 20) göndərilir.
-      - `FireDelay` 0,28 s, `ShotRange` 24 m.
+      - `FireDelay` 0,28 s (D-67 ilə 0,11), `ShotRange` 24 m.
       - Nişanda (`bAiming`) `CameraBoom` 250 → 150 sm, FOV isə 90° → 70° yumşaq keçir və personaj kameranın tərəfinə dönür. Nişanda qaçmaq olmur.
     - `BP_ThirdPersonCharacter`, `Noise` kateqoriyası:
       - `MakeNoiseAt` `Report Noise Event` göndərir. Son səsi `LastNoiseTag`, `LastNoiseRadius` və `NoiseCount`-a yazır: bunlar yalnız yoxlamaq üçündür, ekranda görünmür.
@@ -413,7 +413,7 @@
       - `UpdateLook` (yeni): baş kursora dönür, bədənə görə ən çox `LookMaxAngle` 90°. Görüş (D-55) başın istiqamətini izləyir.
       - `UpdateBody` (yeni): bədəni yumşaq döndərir. `GroundTurnRate` 420°/s (əvvəl 900), `TurnEase` 7, nişanda `AimTurnRate` 720 və `AimTurnEase` 12. Mühərrikin öz sərt dönməsi bağlıdır. Dönəndə yol bədəndən ən çox `TurnLead` 30° qabaqda gedir, tam arxaya dönəndə sürət `TurnSlow` 35%-ə qədər düşür.
       - Sürətlər: `WalkSpeed` 350 (əvvəl 450), `GunUpSpeed` 250 (sinədən), `AimSpeed` 170 (dəqiq nişan), `SprintSpeed` 700, `CrouchSpeed` 250. Sürətin yığılması `MoveAccel` 1200, azalması `MoveBrake` 1100 sm/s².
-      - Nişan: `GunUpTime` 5 s, `HipSpread` 6°, `AimSpread` 0,5°, `ShotTurnAngle` 20° (bədən nişana bu qədər yaxınlaşanda atəş çıxır).
+      - Nişan: `GunUpTime` 5 s, `HipSpread` 6°, `AimSpread` 0,5° (D-67 ilə 1,5°, əyiləndə 0°), `ShotTurnAngle` 20° (bədən nişana bu qədər yaxınlaşanda atəş çıxır).
       - Silindi: sağ siçanla kameranın yaxınlaşması (`AimArmLength`).
       - Müvəqqəti silah modeli: Epic-in şablon tüfəngi, sağ ələ bağlıdır.
     - `ABP_Unarmed`: başın dönməsi, sinə səviyyəsində duruş, dönəndə addımlayan ayaqlar və gövdənin yüngül əyilməsi, əyilmə animasiyaları (Modul 5).
@@ -443,6 +443,13 @@
   - `BP_BuildingReveal`: kamera hündürlüyünün `TallShare` 30%-indən hündür bina üçün oyunçudan kameraya tərəf 15 nöqtə də yoxlanır (`ScreenStep` 0,22). Bina maneə olmayandan yarım saniyə sonra bütöv görünür ki, sərhəddə yanıb-sönməsin.
   - Loot pəncərəsi: Ctrl + sol klik (`IA_Fire`, `WBP_Loot`). Öz-özünə atəşin səbəbi: pəncərədəki hər klik həm də atəşi növbəyə qoyurdu. Atəşin növbəsi indi ayrıca `StartShot` funksiyasındadır.
   - Claude yoxladı (`Lvl_DeadCity_V2`): xəritədə 16 052 nöqtədən təxminən 20-də görüşü nəsə kəsir (əsasən 1,4 m-lik saman tayları və kənardakı yamaclar); su qülləsi, çarx, dirəklər, körpülər və hündür binalar PIE-də şəkillə; 3 loot yerində əsl Ctrl ilə götürmək və geri qoymaq işləyir, öz-özünə atəş yoxdur; kadr vaxtı dəyişməyib (küçədə 16,6, meşədə 20,3 ms). Bir sınaqda loot pəncərəsi açılmadı, sonrakı yoxlamalarda təkrarlanmadı, səbəbi bilinmir. Yoxlanmayıb: canlılarla döyüş və `Lvl_DeadCity_Block01`.
+- [x] Silah: full auto, güllə sayı, reload, güllə izi və dinamik nişangah (2027-01-01, D-67). Sahib ilk variantdan sonra üç düzəliş istədi, sonra təsdiqlədi.
+  - **Data Table** hər sətri bir şeyi təsvir edən cədvəldir. Silahların bütün rəqəmləri `Content/Afterfall_Data/DT_Weapons`-dadır: hər silah bir sətirdir, yeni silah üçün yeni sətir əlavə olunur. İndi `Rifle` işləyir, `Pistol` isə yalnız hazır sətirdir.
+  - `BP_ThirdPersonCharacter` → `Silah`: `UpdateGun` səpələnməni hesablayır, `FireBullet` atəş açır, `StartReload` reload-u başladır. Yeni düymələr: R (reload) və B (rejim). `AmmoPerBox` 30, `CrouchSpread` 0,6, `MoveSpread` 4°, `MoveSpreadAim` 1,2°, `BloomMax` 4°, `BurstGrace` 1,8°.
+  - Reload animasiyası Epic-in `MM_Rifle_Reload`-udur: yalnız gövdə və əllər oynayır, ayaqlar öz hərəkətində qalır (`ABP_Unarmed`).
+  - `BP_Tracer` qısa izi və lülə alovunu, `BP_ImpactMark` qığılcım, toz və deşiyi göstərir. Materiallar: `M_Tracer`, `M_MuzzleFlash`, `M_Sparks`, `M_Dust`, `M_BulletHole`, `M_UI_Reticle`.
+  - Örtük: silah 140 sm hündürlükdədir, maşınların çoxunun görünməz qutusu isə 110–130 sm-dir, ona görə güllə üstündən keçirdi. `CheckCover` indi 75 sm hündürlükdə ikinci yoxlama edir (`CoverHeight`), yerin meylini `FindMiddle` izləyir. `OverHeight` 105 və `CoverNear` 170 sm: bundan alçaq və yaxın örtüyün üstündən ayaqüstə atəş açmaq olur.
+  - Claude PIE-də yoxladı (`Lvl_DeadCity_V2`): yolu maşından keçən 120 güllənin 120-si maşında dayandı, yamacda da; açıqdakı Nexorat-a 3 atəşdən 3-ü dəydi, maşın hündürlüyündə qutunun arxasındakına heç biri; 90 sm-lik blok qaydası; loot pəncərəsində nişangah gizlənir; full auto-da kadr vaxtı 17,3 ms. Yoxlanmayıb: çox canlı ilə uzun döyüş və son ekranlar.
 
 **Hazırdır, əgər:** atəş açanda raid hiss olunacaq dərəcədə təhlükəli olur, Nexorat-ı tapıb öldürəndə isə sakitləşir.
 
@@ -605,7 +612,7 @@ Sahib yeni sistemdən əvvəl görünüş və modelləmə ilə işləməyi seçd
 | [Essential Footsteps SFX](https://www.fab.com/listings/d8833d76-3270-41d5-8fd0-efeae4057750) | Sound Kajiya | addımlar, tullanma, yerə düşmə (D-65) | Fab Standard License (Personal) |
 | [Essential Ambience SFX](https://www.fab.com/listings/c4e9f60e-f1c1-433c-8b1b-fb5867da0d64) | Sound Kajiya | külək, yarpaqlar, çay, bənd, bina içi (D-65) | Fab Standard License (Personal) |
 | [Modern Pistols SFX](https://www.fab.com/listings/3a3822f6-8f07-4139-8d53-e93bc760f3f5) | Sound Kajiya | atəşin kəskin hissəsi və çöldəki əks-səda (D-65) | Fab Standard License (Personal) |
-| [Free Weapon Sound Effects](https://www.fab.com/listings/1697af22-7e2a-410e-b8c0-88239216520d) | SoundLab1 | tüfəngin atəşi və silahın qaldırılması (D-65) | Fab Standard License (Personal) |
+| [Free Weapon Sound Effects](https://www.fab.com/listings/1697af22-7e2a-410e-b8c0-88239216520d) | SoundLab1 | tüfəngin atəşi və silahın qaldırılması (D-65), reload (D-67) | Fab Standard License (Personal) |
 | [Small Sound Kit](https://www.fab.com/listings/7191b22b-b183-4d21-8beb-cb29f641f333) | Sound Works 12 | paltar, avadanlıq, qapılar və siyirtmələr, addımların bir hissəsi (D-65) | Fab Standard License (Personal) |
 | [Latches: Mechanical Locking / Unlocking_SFX_Pack1](https://www.fab.com/listings/2a90a855-ec57-4475-bcb4-fe5a8af60813) | ShashiRaj Productions | kilidlər, qapaqlar, loot yerləri (D-65) | Fab Standard License (Personal) |
 | [Promo Sound FX - Free](https://www.fab.com/listings/875e3bdb-8e39-444a-94c1-12c4cf1f2ac9) | Grafinery Interaktiv | əşyalar, axtarış, gilizlər, güllənin dəyməsi (D-65) | Fab Standard License (Personal) |
