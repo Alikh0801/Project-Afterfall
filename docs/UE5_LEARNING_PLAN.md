@@ -1,7 +1,7 @@
 # Unreal Engine 5 öyrənmə planı — Project: Afterfall
 
 **Status:** sahib bu planla Modul 0-dan başlayır (D-29). Tapşırıqlar **[Təklif]**-dir və sahib irəlilədikcə yenilənir.
-**Hazırkı iş:** Modul 3-ün tapşırıqları hazırdır (Modul 0 və Modul 1 2026-12-18-də, Modul 2 isə 2026-12-19-da bitdi). İndi görünüş və yeni xəritə qurulur (D-57), xəritə artıq bütövdür (D-62), qərb tərəfində loot (D-58) və Metro çıxışı (D-60) var, personajın əsgər hərəkətləri (D-63), loot pəncərəsi (D-64), səslər (D-65), daha hündür, qabağı açıq kamera (D-66) və full auto silah (D-67) hazırdır, növbəti addımı sahib seçəcək (Q-18).
+**Hazırkı iş:** Modul 3-ün tapşırıqları hazırdır (Modul 0 və Modul 1 2026-12-18-də, Modul 2 isə 2026-12-19-da bitdi). İndi görünüş və yeni xəritə qurulur (D-57), xəritə artıq bütövdür (D-62), qərb tərəfində loot (D-58) və Metro çıxışı (D-60) var, personajın əsgər hərəkətləri (D-63), loot pəncərəsi (D-64), səslər (D-65), daha hündür, qabağı açıq kamera (D-66) və full auto silah (D-67, D-68) hazırdır, növbəti addımı sahib seçəcək (Q-18).
 **Son yenilənmə:** 2027-01-01
 **Kimin üçün:** Unity ilə qısa təcrübəsi olan, Unreal Engine və game development təcrübəsi olmayan layihə sahibi.
 
@@ -190,7 +190,7 @@
     - `BP_ThirdPersonCharacter`, `Combat` kateqoriyası:
       - `Shoot` əvvəlcə kameradan ekranın ortasına Line Trace atır, sonra personajın sinəsindən (50 sm yuxarı) həmin nöqtəyə ikinci trace.
       - Güllə dəyəndə `BP_ImpactMark` qoyulur və `ApplyDamage` (`ShotDamage` 20) göndərilir.
-      - `FireDelay` 0,28 s (D-67 ilə 0,11), `ShotRange` 24 m.
+      - `FireDelay` 0,28 s (D-67 ilə 0,11), `ShotRange` 24 m (D-68 ilə 100 m).
       - Nişanda (`bAiming`) `CameraBoom` 250 → 150 sm, FOV isə 90° → 70° yumşaq keçir və personaj kameranın tərəfinə dönür. Nişanda qaçmaq olmur.
     - `BP_ThirdPersonCharacter`, `Noise` kateqoriyası:
       - `MakeNoiseAt` `Report Noise Event` göndərir. Son səsi `LastNoiseTag`, `LastNoiseRadius` və `NoiseCount`-a yazır: bunlar yalnız yoxlamaq üçündür, ekranda görünmür.
@@ -386,7 +386,7 @@
     - `BP_ThirdPersonCharacter`:
       - `CameraBoom`: bucaq 49°, məsafə 3700 sm (D-66 ilə 4500), siçanla fırlanmır, divara dəyəndə yaxınlaşmır. `FollowCamera` görüş bucağı 55°. Ekranın yuxarısı xəritədə −Y, sağı +X tərəfdir.
       - `UpdateAim` hər kadr kursorun altındakı nöqtəni tapır, `AimFromRay` nişanı canlıya və ya yerə qoyur. `AimAssist` 30 sm: kursor canlıya bu qədər yaxındırsa da nişan ona keçir. Bağlı damın altında görünməyən canlıya nişan keçmir.
-      - `Shoot`: güllə nişan nöqtəsindən ən çox `AimReach` 50 sm o yana uçur, ən uzağı `ShotRange` 24 m-dir. Yolda divar və ya canlı varsa, ona dəyir. Alçaq Swarmer-lərə də dəyir.
+      - `Shoot`: güllə nişan nöqtəsindən ən çox `AimReach` 50 sm o yana uçur, ən uzağı `ShotRange` 24 m-dir (D-68 ilə 100 m). Yolda divar və ya canlı varsa, ona dəyir. Alçaq Swarmer-lərə də dəyir.
       - Personaj kursora baxır, `Shift` ilə qaçanda getdiyi tərəfə.
       - Sağ siçan basılı olanda məsafə 3700 → 3000 sm (`AimArmLength`) yumşaq keçir və qaçmaq olmur.
       - Kamera kursor tərəfə sürüşür: məsafənin 28%-i qədər (`LookAhead`), ən çoxu 2,2 m (`LookAheadMax`).
@@ -450,6 +450,11 @@
   - `BP_Tracer` qısa izi və lülə alovunu, `BP_ImpactMark` qığılcım, toz və deşiyi göstərir. Materiallar: `M_Tracer`, `M_MuzzleFlash`, `M_Sparks`, `M_Dust`, `M_BulletHole`, `M_UI_Reticle`.
   - Örtük: silah 140 sm hündürlükdədir, maşınların çoxunun görünməz qutusu isə 110–130 sm-dir, ona görə güllə üstündən keçirdi. `CheckCover` indi 75 sm hündürlükdə ikinci yoxlama edir (`CoverHeight`), yerin meylini `FindMiddle` izləyir. `OverHeight` 105 və `CoverNear` 170 sm: bundan alçaq və yaxın örtüyün üstündən ayaqüstə atəş açmaq olur.
   - Claude PIE-də yoxladı (`Lvl_DeadCity_V2`): yolu maşından keçən 120 güllənin 120-si maşında dayandı, yamacda da; açıqdakı Nexorat-a 3 atəşdən 3-ü dəydi, maşın hündürlüyündə qutunun arxasındakına heç biri; 90 sm-lik blok qaydası; loot pəncərəsində nişangah gizlənir; full auto-da kadr vaxtı 17,3 ms. Yoxlanmayıb: çox canlı ilə uzun döyüş və son ekranlar.
+- [x] Silah: sprintdə reload və nişangaha qədər uçan güllə (2027-01-01, D-68). Sahib oynadı və təsdiqlədi.
+  - `BP_ThirdPersonCharacter` → `Silah`: `SprintReloadScale` 1,5 reload-un sprintdə neçə dəfə uzun çəkdiyini, `SprintReloadSpeed` 600 isə həmin vaxtın sürətini verir. `ReloadStep` reload-un hansı hissəsinin keçdiyini (`ReloadPart`) hər kadr toplayır, ona görə sprint ortada başlayıb bitəndə də reload davam edir.
+  - `ABP_Unarmed`: `ReloadRun` adi reload-dan sprintdəkinə yumşaq keçir. Sprintdə gövdə və ayaqlar qaçışda qalır, `MM_Rifle_Reload` yalnız qollarda oynayır.
+  - `DT_Weapons` → `Range` hər iki silahda 10000 sm-dir. `FireBullet` heç nəyə dəyməyən gülləni ən azı nişangahın məsafəsinə (`AimDist`) qədər aparır.
+  - Claude PIE-də skriptlə yoxladı (`Lvl_DeadCity_V2`): reload dayananda və adi qaçışda 2,2 s, sprintdə 3,3 s, sürət 700 → 600 → 700 sm/san; 3 Swarmer qovanda daraq tam doldu. Xəritənin 4 yerində ekran boyu 384 atəşdən 94-ü maneəyə dəydi, qalan 290-ının hamısı nişangaha çatdı; 32 m-dəki Nexorat-a 6 güllədən 5-i dəydi. Yoxlanmayıb: axtarışın reload-u kəsməsi bu dəyişiklikdən sonra və çox canlı ilə uzun döyüş.
 
 **Hazırdır, əgər:** atəş açanda raid hiss olunacaq dərəcədə təhlükəli olur, Nexorat-ı tapıb öldürəndə isə sakitləşir.
 
