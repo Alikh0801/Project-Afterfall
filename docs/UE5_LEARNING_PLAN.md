@@ -1,8 +1,8 @@
 # Unreal Engine 5 öyrənmə planı — Project: Afterfall
 
 **Status:** sahib bu planla Modul 0-dan başlayır (D-29). Tapşırıqlar **[Təklif]**-dir və sahib irəlilədikcə yenilənir.
-**Hazırkı iş:** Modul 3-ün tapşırıqları hazırdır (Modul 0 və Modul 1 2026-12-18-də, Modul 2 isə 2026-12-19-da bitdi). İndi görünüş və yeni xəritə qurulur (D-57), xəritə artıq bütövdür (D-62), qərb tərəfində loot (D-58) və Metro çıxışı (D-60) var, personajın əsgər hərəkətləri (D-63), loot pəncərəsi (D-64), səslər (D-65), daha hündür, qabağı açıq kamera (D-66) və full auto silah (D-67, D-68) hazırdır, növbəti addımı sahib seçəcək (Q-18).
-**Son yenilənmə:** 2027-01-01
+**Hazırkı iş:** Modul 3-ün tapşırıqları hazırdır (Modul 0 və Modul 1 2026-12-18-də, Modul 2 isə 2026-12-19-da bitdi). İndi görünüş və yeni xəritə qurulur (D-57), xəritə artıq bütövdür (D-62), qərb tərəfində loot (D-58) və Metro çıxışı (D-60) var, personajın əsgər hərəkətləri (D-63), loot pəncərəsi (D-64), səslər (D-65), daha hündür, qabağı açıq kamera (D-66) və full auto silah (D-67, D-68) hazırdır, KLYRVAX-ın 3D modeli var və o, Nexorat-ın yaxınlığından çıxır (D-69), növbəti addımı sahib seçəcək (Q-18).
+**Son yenilənmə:** 2027-01-02
 **Kimin üçün:** Unity ilə qısa təcrübəsi olan, Unreal Engine və game development təcrübəsi olmayan layihə sahibi.
 
 ## Necə işləyir
@@ -356,11 +356,11 @@
 
     Sahib Play-dən sonra təsdiqlədi. Rəqəmlər ümumi balansda dəqiqləşəcək.
   - Nəticə, NORMAL-ın canlısı KLYRVAX (qurulub 2026-12-27, təsdiqlənib 2026-12-28, D-54): ✅ Dəyişən və yeni hissələr:
-    - `BP_Klyrvax` (yeni): dörd ayaqlı bədən, önə baxan kürək tikanları və qapananda görünən tikanlı kürə, hamısı sadə fiqurlardan.
+    - `BP_Klyrvax` (yeni): dörd ayaqlı bədən, önə baxan kürək tikanları və qapananda görünən tikanlı kürə, hamısı sadə fiqurlardan (D-69 ilə 3D model).
       - `Health` 80 (4 güllə), `CurlArmor` 0,25 (qapalı olanda zərərin dörddə biri keçir), `CurlTime` 1,5 s, `BurstRadius` 500 sm, `BurstDamage` 25, `RegrowTime` 3 s.
     - `AIC_Klyrvax` (yeni): vəziyyətlər 0 sakit, 1 səsə gedir, 2 döyüşür, 3 axtarır, 4 qapanıb, 5 tikanları yenidən çıxır. `MinDistance` 800, `PreferredDistance` 1000, `MaxDistance` 1200, `CurlDistance` 400, `RetreatDistance` 900 sm; `ShotDelay` 2 s, `BurstSize` 3, `SpikeDamage` 5; `ChaseSpeed` 560, `BackSpeed` 300, `SightRange` 1400 sm.
     - `BP_KlyrvaxSpike` (yeni): uçan tikan.
-    - `AIC_Nexorat`: `NormalWaveClass` `BP_Klyrvax`-dır, `NormalWaveCount` 3.
+    - `AIC_Nexorat`: `NormalWaveClass` `BP_Klyrvax`-dır, `NormalWaveCount` 3. Kənardan gəlməsi D-69 ilə dəyişdi.
 
     Claude PIE-də yoxladı (hərəkət və zərər proqramla verildi):
     - NORMAL-da ilk 10 Swarmer-dən 5 s sonra kənardan 3 KLYRVAX gəldi.
@@ -455,6 +455,11 @@
   - `ABP_Unarmed`: `ReloadRun` adi reload-dan sprintdəkinə yumşaq keçir. Sprintdə gövdə və ayaqlar qaçışda qalır, `MM_Rifle_Reload` yalnız qollarda oynayır.
   - `DT_Weapons` → `Range` hər iki silahda 10000 sm-dir. `FireBullet` heç nəyə dəyməyən gülləni ən azı nişangahın məsafəsinə (`AimDist`) qədər aparır.
   - Claude PIE-də skriptlə yoxladı (`Lvl_DeadCity_V2`): reload dayananda və adi qaçışda 2,2 s, sprintdə 3,3 s, sürət 700 → 600 → 700 sm/san; 3 Swarmer qovanda daraq tam doldu. Xəritənin 4 yerində ekran boyu 384 atəşdən 94-ü maneəyə dəydi, qalan 290-ının hamısı nişangaha çatdı; 32 m-dəki Nexorat-a 6 güllədən 5-i dəydi. Yoxlanmayıb: axtarışın reload-u kəsməsi bu dəyişiklikdən sonra və çox canlı ilə uzun döyüş.
+- [x] KLYRVAX-ın çıxış yeri (2027-01-02, D-69). Sahib oynadı və təsdiqlədi.
+  - `AIC_Nexorat` → `CallReinforcements`: NORMAL-da hər KLYRVAX üçün `FindNearPoint` yer seçir, HARD-da əvvəlki `FindEntryPoint` qalır. `TryNearRing` Nexorat-ın ətrafında 12, 21 və 30 m-lik dairələrdə təsadüfi yerlər yoxlayır, `ScoreNearPoint` onları qiymətləndirir: gizli yer ən yaxşısıdır, oyunçunun arxası ehtiyatdır, görünən yer olmaz. Ayarlar: `NearRadius` 1200, `NearMinDistance` 1200 sm, `NearTries` 16.
+  - Yeni KLYRVAX görünməz yaranır, oyunçunun görmə qaydası (D-55) onu göstərir.
+  - Claude PIE-də yoxladı. `Lvl_DeadCity_Block01`: 420 yerin heç biri görünmürdü; atəşdən sonra 10 Swarmer, 5,3 s sonra divarın arxasında, Nexorat-dan 6–9 m aralıda 3 KLYRVAX çıxdı. `Lvl_DeadCity_V2` (orada sınaq üçün bir Nexorat var, yeri hələ qərar deyil): son variantda 135 yerin və ardıcıl 12 çağırışdakı 36 KLYRVAX-ın heç biri çıxanda görünmədi; Nexorat-dan ən çox 30 m, oyunçudan ən azı 12 m. HARD-da mini-boss-lar 30–33 m-dən gəlir, əvvəlki kimi. Yoxlanmayıb: çox canlı ilə uzun döyüş.
+  - Dərs: `GetRandomReachablePointInRadius` hər oxunanda yeni nöqtə verir. Nəticəni əvvəl bir dəyişənə yazmaq lazımdır, yoxsa yoxlanan nöqtə ilə işlədilən nöqtə fərqli olur.
 
 **Hazırdır, əgər:** atəş açanda raid hiss olunacaq dərəcədə təhlükəli olur, Nexorat-ı tapıb öldürəndə isə sakitləşir.
 
@@ -583,7 +588,10 @@ Sahib yeni sistemdən əvvəl görünüş və modelləmə ilə işləməyi seçd
   - Claude PIE-də yoxladı (`Lvl_DeadCity_V2`): bütün hərəkətlərdə 60 kadr/s; lülə hədəfdən ən çox 3° kənara çıxır (əvvəl 8–14°); nişanda yerə basan ayaq 7–9 sm/s sürüşür; sürətlər D-56-dakı kimidir. Canlılarla döyüşdə yoxlanmayıb.
   - Dərs 1: addımların uyğun gəlməsi üçün hər animasiyada sol və sağ addım işarəsi (Sync Marker) olmalıdır. İşarə olmasa, iki istiqamət qarışanda ayaqlar atılır.
   - Dərs 2: skriptlə qoyulan işarələr öz-özünə fayla yazılmır. Belə dəyişiklikdən sonra asset məcburi saxlanılır və fayldan yoxlanılır.
-- [ ] Bir yadplanetli üçün placeholder model və hərəkət animasiyası.
+- [x] Bir yadplanetli üçün placeholder model və hərəkət animasiyası: KLYRVAX (2027-01-02, D-69). Sahib oynadı və təsdiqlədi.
+  - Model sahibin konsept şəkli ilə AI xidmətində yaradılıb: bədən və qapananda görünən kürə. Skeleti (43 sümük) və 8 hərəkəti Claude kodla qurub. Yeri: `Content/Afterfall_Creatures/Klyrvax`.
+  - `BP_Klyrvax`: sadə fiqurlar silinib, yerinə `Mesh`, `BallMesh` və gülləni tutan `HitBox` gəlib. `ABP_Klyrvax` hərəkətləri seçir. Davranış və rəqəmlər D-54-dəki kimidir.
+  - Claude PIE-də yoxladı: 4 güllə ilə ölür, atış 3 × 5 zərər, qapalı olanda 20 əvəzinə 5 zərər alır; yerişdə pəncə 4, qaçışda 45 sm/s sürüşür. Bilinən: 34 m-lik kameradan kiçik görünür və yaşılı solğundur.
 - [ ] Nexorat-ın səs siqnalı: oyunçu onu eşidib yerini təxmin edə bilməlidir (GDD §8.2).
 - [x] Addım, hərəkət, tüfəng, loot və ətraf mühit səsləri (2027-01-01, D-65). Sahib Play-də dinlədi, ucalığı artırtdı və təsdiqlədi.
   - Mənbə: 7 pulsuz Fab paketi (aşağıdakı cədvəl). Lazım olan yazılar kəsilib hazırlanıb: 524 səs. Yeri: `Content/Afterfall_Audio` (`Steps`, `Move`, `Weapon`, `Loot`, `Ambience`, `Settings`). Paketlərin öz faylları dəyişməyib.
@@ -637,6 +645,7 @@ Sahib yeni sistemdən əvvəl görünüş və modelləmə ilə işləməyi seçd
 | [Soviet Medium Tank T-34-85](https://www.fab.com/listings/044a3bc7-4c54-447b-b12f-31e5770fd63c) | 3D ARMOR | tanklar (D-62) | CC BY: müəllifin adı yazılmalıdır |
 | [Helicopter NYPD crash](https://www.fab.com/listings/bb4a6e03-bcf2-45d7-9beb-286d0a447a54) | Aidin Salsabili | helikopter (D-62) | CC BY: müəllifin adı yazılmalıdır |
 | [Old Roundabout / Merry-go-round](https://www.fab.com/listings/c36776d1-4173-4c61-9c41-509555661c6d) | crow | kiçik karusel (D-62) | CC BY: müəllifin adı yazılmalıdır |
+| KLYRVAX modeli və teksturları | sahibin konsepti, AI xidməti (Creative Claw) | KLYRVAX-ın bədəni və kürəsi (D-69) | xidmətin kommersiya şərtləri hələ yoxlanmayıb |
 
 **Credits siyahısı:** oyun yayımlananda bu adlar yazılmalıdır: Romunql, 3D ARMOR, Aidin Salsabili, crow (CC BY tələb edir) və Sayantan Biswas (xahiş edir).
 
