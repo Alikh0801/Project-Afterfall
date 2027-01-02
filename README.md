@@ -14,7 +14,7 @@ Kosmosdan gələn həşərat və yaratıqlar Yer kürəsini işğal edib, sağ q
 
 **Pre-production.**
 
-- **Dizayn:** GDD v0.3, 74 təsdiqlənmiş qərar (D-01…D-74).
+- **Dizayn:** GDD v0.3, 76 təsdiqlənmiş qərar (D-01…D-76).
 - **Prototip:** 2D brauzer prototipi **v0.2.1**-də tamamlandı: [prototype/](prototype/README.md). O, əsas dövrü yoxladı: səs → çağırışçı → dalğalar → extraction. Sahib onu bir neçə dəfə oynayıb və rəqəmlər onun rəylərinə görə tənzimlənib. İndi istinad kimi qalır (D-29). v0.3-də üstdən bucaqlı görünüş (D-45), v0.4-də baxış konusu, sirenalı extraction və canlı ekosistem sınandı və saxlanıldı (D-48, D-49).
 - **Unreal:** sahib [öyrənmə planına](docs/UE5_LEARNING_PLAN.md) Modul 0-dan başlayıb (D-29). Öyrənmə ayrıca sandbox layihəsində gedir və repoya düşmür; əsl layihə Modul 7-dən sonra `unreal/` qovluğunda yaradılacaq.
 
@@ -61,6 +61,8 @@ Kosmosdan gələn həşərat və yaratıqlar Yer kürəsini işğal edib, sağ q
 | 2027-01-02 | UE5 nişan | Nişan canlıya özü keçmir, oyunçu özü vurur. Güllə kursorun göstərdiyi yerə gedir: ikinci mərtəbəyə, dama, yoxuşa və aşağıya da | D-71 |
 | 2027-01-02 | UE5 Nexorat: model, çağırış və eşitmə | Nexorat-ın 3D modeli və dörd ayaqlı hərəkətləri var, 600 canı ilə 7 m/s qaçır. Atəşi 150 m-dən eşidir, ilk mərmidə Swarmer-ləri atıb gizlənir, güclü canlıları iki ayaq üstə qalxıb bağıraraq çağırır. Yeni xəritədədir | D-72 |
 | 2027-01-02 | UE5 canlıların balansı | Swarmer bir az yavaş, KLYRVAX daha sürətli və davamlıdır, tikanı əsl tikana bənzəyir. HARD mini-boss yeni modellə qayıdana qədər bağlıdır | D-73, D-74 |
+| 2027-01-03 | UE5 Swarmer: model və hərəkətlər | Swarmer altıayaqlı 3D modeldir, 30 sm hündürlüyündədir. Gəzir, qaçır, dişləyir, Nexorat atanda uçub yerə enir | D-75 |
+| 2027-01-03 | UE5 Nexorat-ın eşitməsi | Eşitmə məsafələri xəritənin ölçüsünə uyğunlaşdırılıb və təxminən yarıya enib: atəşi 150 yox, 80 m-dən eşidir | D-76 |
 
 Hər versiyanın rəqəmlərlə ölçülmüş təfərrüatı: [prototype/README.md](prototype/README.md) → "Dəyişikliklər".
 

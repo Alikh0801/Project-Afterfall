@@ -1,7 +1,7 @@
 # Unreal Engine 5 öyrənmə planı — Project: Afterfall
 
 **Status:** sahib bu planla Modul 0-dan başlayır (D-29). Tapşırıqlar **[Təklif]**-dir və sahib irəlilədikcə yenilənir.
-**Hazırkı iş:** Modul 3-ün tapşırıqları hazırdır (Modul 0 və Modul 1 2026-12-18-də, Modul 2 isə 2026-12-19-da bitdi). İndi görünüş və yeni xəritə qurulur (D-57), xəritə artıq bütövdür (D-62), loot bütün xəritədədir (D-58, D-70), qərb tərəfdə Metro çıxışı (D-60) var, personajın əsgər hərəkətləri (D-63), loot pəncərəsi (D-64), səslər (D-65), daha hündür, qabağı açıq kamera (D-66) və full auto silah (D-67, D-68) və kilidsiz nişan (D-71) hazırdır, KLYRVAX-ın 3D modeli var və o, Nexorat-ın yaxınlığından çıxır (D-69). Nexorat-ın da 3D modeli, çağırışı və güclü eşitməsi var (D-72), canlıların sürəti düzəldilib (D-73), HARD boss gələnə qədər bağlıdır (D-74). Növbəti addım Swarmer-in 3D modelidir, qalan çıxışlar açıqdır (Q-18).
+**Hazırkı iş:** Modul 3-ün tapşırıqları hazırdır (Modul 0 və Modul 1 2026-12-18-də, Modul 2 isə 2026-12-19-da bitdi). İndi görünüş və yeni xəritə qurulur (D-57), xəritə artıq bütövdür (D-62), loot bütün xəritədədir (D-58, D-70), qərb tərəfdə Metro çıxışı (D-60) var, personajın əsgər hərəkətləri (D-63), loot pəncərəsi (D-64), səslər (D-65), daha hündür, qabağı açıq kamera (D-66) və full auto silah (D-67, D-68) və kilidsiz nişan (D-71) hazırdır, KLYRVAX-ın 3D modeli var və o, Nexorat-ın yaxınlığından çıxır (D-69). Nexorat-ın da 3D modeli, çağırışı və güclü eşitməsi var (D-72), canlıların sürəti düzəldilib (D-73), HARD boss gələnə qədər bağlıdır (D-74). Swarmer-in 3D modeli var (D-75), Nexorat-ın eşitməsi xəritəyə uyğun azalıb (D-76). Növbəti addım HARD boss-unun yeni modelidir, qalan çıxışlar açıqdır (Q-18).
 **Son yenilənmə:** 2027-01-02
 **Kimin üçün:** Unity ilə qısa təcrübəsi olan, Unreal Engine və game development təcrübəsi olmayan layihə sahibi.
 
@@ -218,9 +218,9 @@
     - Materiallar: `M_AlienCarapace` (tünd, bir az parlaq qabıq) və `M_AlienGlow` (narıncı parıltı).
     - `BP_Swarmer` (Character):
       - Kapsul 28×28 sm-dir və `Visibility` kanalını bloklayır ki, güllə dəysin.
-      - Görünüş `Visual` altında 15 sadə formadır: qarın, döş, baş, 2 göz, 2 parıltı, 2 çənə, 6 ayaq. Heç biri toqquşmur.
+      - Görünüş `Visual` altında 15 sadə formadır: qarın, döş, baş, 2 göz, 2 parıltı, 2 çənə, 6 ayaq. Heç biri toqquşmur. D-75 ilə bunların yerinə 3D model (`Mesh`) gəlib.
       - `Health` 10. `Any Damage` canı azaldır. 0-da `bDead` olur, AI ayrılır, hərəkət dayanır, gövdə arxası üstə çevrilir və `CorpseTime` 4 s sonra silinir.
-      - `Lunge` dişləmə anında `Visual`-ı 0,22 s ərzində 14 sm irəli atıb qaytarır.
+      - `Lunge` dişləmə anında `Visual`-ı (D-75 ilə `Mesh`-i) 0,22 s ərzində 14 sm irəli atıb qaytarır.
       - AI: `AIC_Swarmer`, `Auto Possess AI` = Placed in World or Spawned. Nexorat-ın buraxacağı Swarmer-lər də AI ilə gələcək.
       - RVO avoidance açıqdır ki, sürü bir-birinə ilişməsin.
     - `AIC_Swarmer` (AIController):
@@ -468,7 +468,7 @@
   - Claude PIE-də yoxladı. `Lvl_DeadCity_Block01`: 420 yerin heç biri görünmürdü; atəşdən sonra 10 Swarmer, 5,3 s sonra divarın arxasında, Nexorat-dan 6–9 m aralıda 3 KLYRVAX çıxdı. `Lvl_DeadCity_V2` (orada bir Nexorat var, D-72): son variantda 135 yerin və ardıcıl 12 çağırışdakı 36 KLYRVAX-ın heç biri çıxanda görünmədi; Nexorat-dan ən çox 30 m, oyunçudan ən azı 12 m. HARD-da mini-boss-lar 30–33 m-dən gəlir, əvvəlki kimi. Yoxlanmayıb: çox canlı ilə uzun döyüş.
   - Dərs: `GetRandomReachablePointInRadius` hər oxunanda yeni nöqtə verir. Nəticəni əvvəl bir dəyişənə yazmaq lazımdır, yoxsa yoxlanan nöqtə ilə işlədilən nöqtə fərqli olur.
 - [x] Nexorat: yeni model, çağırış, eşitmə və ilk mərmi qaydası (2027-01-02, D-72). Sahib oynadı və təsdiqlədi.
-  - `AIC_Nexorat` → Eşitmə: `HearShot` 15000, `HearSprint` 9000, `HearSearch` 4000, `HearWalk` 2000, `HearSneak` 1000 sm. Başqa canlılar əvvəlki kimi eşidir.
+  - `AIC_Nexorat` → Eşitmə: `HearShot` 15000, `HearSprint` 9000, `HearSearch` 4000, `HearWalk` 2000, `HearSneak` 1000 sm (D-76 ilə 8000, 4500, 2000, 1200, 500). Başqa canlılar əvvəlki kimi eşidir.
   - Çağırış: `Cycle` 3. `BeginCall` Nexorat-ı dayandırıb ayağa qaldırır, `RoarTime` 1,6 s-də, yəni uzun bağırtıda, `CallReinforcements` canlıları yaradır. `HardCallRate` 0,86 HARD-ın səsini və hərəkətini birlikdə ağırlaşdırır.
   - İlk mərmi: `TookHit` bir dəfə gizli yer seçir və ora çatana qədər onu dəyişmir. Əvvəl hər güllə yeni yer seçdirirdi, ona görə Nexorat yerində sağa-sola qaçırdı. `IsHiddenAt` indi baş, gövdə və yanların hamısını yoxlayır.
   - Yeri: `BP_Nexorat` ən yaxın `AlienZone` etiketli nöqtəni evi sayır və `AlienGrowth` etiketli bitkilərə baxır. `Lvl_DeadCity_V2`-də `Canlilar` qovluğu: `Nexorat_01` və 4 zona.
@@ -482,6 +482,10 @@
   - `AIC_Nexorat` → `UpdateStage`: HARD yalnız `HardWaveClass` dolu olanda başlayır. İndi boşdur, ona görə mərhələ NORMAL-da qalır. Ora yeni boss yazılan kimi HARD özü açılır.
   - Claude PIE-də yoxladı (`Lvl_DeadCity_V2`, 125 s fasiləsiz full auto): əvvəl NORMAL 7-ci saniyədə başlayıb 14-cüdə HARD-a keçirdi, çağırış isə 38-ci saniyədə idi, ona görə bir KLYRVAX da gəlmirdi. İndi 3 çağırışda 9 KLYRVAX gəldi, hamısı oyunçuya çatdı; birincilər 40-cı saniyədə. Öldürülməsələr, yığılırlar (Q-05). Yoxlanmayıb: boss yazılanda HARD-ın yenidən açılması, çünki boss hələ yoxdur.
   - Dərs: bir canlının "yox olması" onun silinməsi demək deyil. Əvvəl onu çağıran şərtin oyunda nə qədər yaşadığını ölçmək lazımdır.
+- [x] Nexorat-ın eşitməsi xəritəyə uyğunlaşdırıldı (2027-01-03, D-76). Sahib təsdiqlədi.
+  - `AIC_Nexorat` → Eşitmə: `HearShot` 8000, `HearSprint` 4500, `HearSearch` 2000, `HearWalk` 1200, `HearSneak` 500 sm. Yalnız bu beş rəqəm dəyişib.
+  - Claude PIE-də yoxladı (`Lvl_DeadCity_V2`): hər səs sərhədin bir az içindən və çölündən, açıqda və divar arxasında, 18 yoxlamada 0 səhv. Başlanğıc yerindəki atəş (109 m) Nexorat-ı oyatmır. 74 m-dən atəşdə 9 s-yə gəlib Swarmer-ləri atır, gizlənir və 36-cı saniyədə qayıdır. Yoxlanmayıb: divar arxasında əyilmiş addım və əl ilə bütöv döyüş.
+  - Dərs: məsafəni rəqəmlə yox, xəritənin üstündə dairə ilə seçmək lazımdır. 150 m kağızda adi görünürdü, xəritədə isə onun 42%-i imiş.
 
 **Hazırdır, əgər:** atəş açanda raid hiss olunacaq dərəcədə təhlükəli olur, Nexorat-ı tapıb öldürəndə isə sakitləşir.
 
@@ -580,7 +584,7 @@ Sahib yeni sistemdən əvvəl görünüş və modelləmə ilə işləməyi seçd
   - `BP_ThirdPersonCharacter`: `BagSize` 24, `RaidTime` 2700 s. `WBP_Loot`-da çanta 4×6 xanadır, ekipman yerləri bir az alçaldı.
   - Claude PIE-də yoxladı: 278 yerin hamısına piyada çatmaq olur, hamısı açılır, dolur və bağlanır; çanta 24-də dayanır və "Backpack full" yazır; taymer real vaxtla sayır; 60 kadr/s. Yoxlanmayıb: canlılarla döyüşdə axtarış və 45 dəqiqənin əvvəldən axıra oynanması.
   - Dərs: obyektləri bütün xəritədə adı ilə silmək olmaz, çünki adlar təkrarlanır. Qovluğu da yoxlamaq və sonra köhnə siyahı ilə tutuşdurmaq lazımdır.
-- [ ] Növbəti addım: Swarmer-in 3D modeli (sahib 2027-01-02: "svarmerdən əvvəl loot hissəsinə qayıdaq"). Ondan sonra seçim Q-18-dədir: canlılar yeni xəritəyə və ya növbəti çıxış.
+- [ ] Növbəti addım: HARD boss-unun yeni modeli (D-74; adı açıqdır, Q-15). Ondan sonra seçim Q-18-dədir: qalan bənövşəyi zonalara Nexorat və ya növbəti çıxış.
 
 **Hazırdır, əgər:** yeni xəritədə bir raid başdan axıra oynanılır və iki fərqli yol fərqli risk verir.
 
@@ -620,6 +624,12 @@ Sahib yeni sistemdən əvvəl görünüş və modelləmə ilə işləməyi seçd
   - Model sahibin konsept şəkli ilə AI xidmətində yaradılıb: bədən və qapananda görünən kürə. Skeleti (43 sümük) və 8 hərəkəti Claude kodla qurub. Yeri: `Content/Afterfall_Creatures/Klyrvax`.
   - `BP_Klyrvax`: sadə fiqurlar silinib, yerinə `Mesh`, `BallMesh` və gülləni tutan `HitBox` gəlib. `ABP_Klyrvax` hərəkətləri seçir. Davranış və rəqəmlər D-54-dəki kimidir (canı və sürəti D-73 ilə dəyişib).
   - Claude PIE-də yoxladı: 4 güllə ilə ölür, atış 3 × 5 zərər, qapalı olanda 20 əvəzinə 5 zərər alır; yerişdə pəncə 4, qaçışda 45 sm/s sürüşür. Bilinən: 34 m-lik kameradan kiçik görünür və yaşılı solğundur.
+- [x] Swarmer-in 3D modeli və hərəkətləri (2027-01-03, D-75). Sahib təsdiqlədi.
+  - Model sahibin konsept şəkli ilə AI xidmətində yaradılıb. Skeleti (37 sümük) və 7 hərəkəti Claude kodla qurub. Yeri: `Content/Afterfall_Creatures/Swarmer`.
+  - `BP_Swarmer`: sadə formalar və `Visual` silinib, yerinə `Mesh` gəlib. `ABP_Swarmer` hərəkəti sürətə görə seçir, dişləmə, uçuş, enmə və ölüm ayrıca oynayır. `AIC_Swarmer` dəyişməyib.
+  - **LOD** modelin uzaqdan göstərilən sadə nüsxəsidir. Swarmer-də 4 səviyyə var: 40 000 üçbucaqdan başlayır, ən uzaqdakında cəmi 3 200-ə yaxın nöqtə qalır. Xəritədə eyni anda 30 Swarmer ola bildiyi üçün lazımdır.
+  - Claude PIE-də yoxladı (`Lvl_DeadCity_V2`): ayaqlar yerə oturur, yerişdə 1, tam sürətdə 36 sm/s sürüşür; sol və sağ cüt heç vaxt birlikdə yerə basmır; Nexorat-ın atdığı 20 Swarmer-in hamısı uçuş və enmə hərəkəti ilə gəldi; 30 Swarmer kadr vaxtını artırmadı. Yoxlanmayıb: əl ilə uzun döyüş.
+  - Dərs: ekranda görünməyən canlının animasiyası dayanır. Vaxt yığan şərt (məsələn, "0,1 s-dir havadadır") o görünəndə gecikir, ona görə uçuş sürətə görə də yoxlanılır.
 - [ ] Nexorat-ın səs siqnalı: oyunçu onu eşidib yerini təxmin edə bilməlidir (GDD §8.2). Çağırışının bağırtısı hazırdır (D-72), çağırmayanda yerini bildirən siqnal yoxdur.
 - [x] Addım, hərəkət, tüfəng, loot və ətraf mühit səsləri (2027-01-01, D-65). Sahib Play-də dinlədi, ucalığı artırtdı və təsdiqlədi.
   - Mənbə: 7 pulsuz Fab paketi (aşağıdakı cədvəl). Lazım olan yazılar kəsilib hazırlanıb: 524 səs. Yeri: `Content/Afterfall_Audio` (`Steps`, `Move`, `Weapon`, `Loot`, `Ambience`, `Settings`). Paketlərin öz faylları dəyişməyib.
@@ -675,6 +685,7 @@ Sahib yeni sistemdən əvvəl görünüş və modelləmə ilə işləməyi seçd
 | [Old Roundabout / Merry-go-round](https://www.fab.com/listings/c36776d1-4173-4c61-9c41-509555661c6d) | crow | kiçik karusel (D-62) | CC BY: müəllifin adı yazılmalıdır |
 | KLYRVAX modeli və teksturları | sahibin konsepti, AI xidməti (Creative Claw) | KLYRVAX-ın bədəni və kürəsi (D-69) | xidmətin kommersiya şərtləri hələ yoxlanmayıb |
 | Nexorat modeli və teksturları | sahibin konsepti, AI xidməti (Creative Claw) | Nexorat-ın bədəni (D-72) | xidmətin kommersiya şərtləri hələ yoxlanmayıb |
+| Swarmer modeli və teksturları | sahibin konsepti, AI xidməti (Creative Claw) | Swarmer-in bədəni (D-75) | xidmətin kommersiya şərtləri hələ yoxlanmayıb |
 
 **Credits siyahısı:** oyun yayımlananda bu adlar yazılmalıdır: Romunql, 3D ARMOR, Aidin Salsabili, crow (CC BY tələb edir) və Sayantan Biswas (xahiş edir).
 
