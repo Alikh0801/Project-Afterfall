@@ -1,7 +1,7 @@
 # Unreal Engine 5 öyrənmə planı — Project: Afterfall
 
 **Status:** sahib bu planla Modul 0-dan başlayır (D-29). Tapşırıqlar **[Təklif]**-dir və sahib irəlilədikcə yenilənir.
-**Hazırkı iş:** Modul 3-ün tapşırıqları hazırdır (Modul 0 və Modul 1 2026-12-18-də, Modul 2 isə 2026-12-19-da bitdi). İndi görünüş və yeni xəritə qurulur (D-57), xəritə artıq bütövdür (D-62), qərb tərəfində loot (D-58) və Metro çıxışı (D-60) var, personajın əsgər hərəkətləri (D-63), loot pəncərəsi (D-64), səslər (D-65), daha hündür, qabağı açıq kamera (D-66) və full auto silah (D-67, D-68) hazırdır, KLYRVAX-ın 3D modeli var və o, Nexorat-ın yaxınlığından çıxır (D-69), növbəti addımı sahib seçəcək (Q-18).
+**Hazırkı iş:** Modul 3-ün tapşırıqları hazırdır (Modul 0 və Modul 1 2026-12-18-də, Modul 2 isə 2026-12-19-da bitdi). İndi görünüş və yeni xəritə qurulur (D-57), xəritə artıq bütövdür (D-62), loot bütün xəritədədir (D-58, D-70), qərb tərəfdə Metro çıxışı (D-60) var, personajın əsgər hərəkətləri (D-63), loot pəncərəsi (D-64), səslər (D-65), daha hündür, qabağı açıq kamera (D-66) və full auto silah (D-67, D-68) və kilidsiz nişan (D-71) hazırdır, KLYRVAX-ın 3D modeli var və o, Nexorat-ın yaxınlığından çıxır (D-69). Növbəti addım Swarmer-in 3D modelidir, qalan çıxışlar açıqdır (Q-18).
 **Son yenilənmə:** 2027-01-02
 **Kimin üçün:** Unity ilə qısa təcrübəsi olan, Unreal Engine və game development təcrübəsi olmayan layihə sahibi.
 
@@ -148,10 +148,10 @@
     - `ExtractedScreen`: bütün ekranı tündləşdirir, içində EXTRACTED, çıxışın adı, əşya siyahısı (`ExtractedList`) və cəmi (`ExtractedTotal`) var.
 
     Funksiyalar: `SetLoot`, `SetPrompt`, `SetSearchProgress`, `ShowMessage`, `SetExtract`, `ShowExtracted`. Qısa mesaj oyun saatına baxıb gizlənir (`MessageHideTime`), çünki editor pəncərəsi önə çıxarılmayanda widget-in `Tick`-i seyrək gəlir. `BP_ThirdPersonCharacter` `BeginPlay`-də HUD-u yaradıb ekrana çıxarır (`HUD` dəyişəni) və hər əşyanı dəyəri ilə `LootLines`-a yazır. `BP_ExtractionZone` HUD-a `Player.HUD` vasitəsilə yazır. Bütün `Print String` mesajları silindi. Standart şriftdə böyük **Ə** yoxdur, ona görə mətnlərdə işlədilmir (park edildi). Claude PIE-də yoxladı: ipucu, axtarış zolağı, "Tapdın" və "Axtarış dayandı" mesajları, loot panelinin sayı (3 əşya, 460 kr), hər iki geri sayım, "gecikdin" mesajı, əşya siyahılı və boş EXTRACTED ekranı. Sahib Play ilə yoxladı: başlanğıc üçün yaxşıdır, UI və dizayn sonrakı mərhələlərdə işlənəcək.
-- [x] Raid taymeri: vaxt bitəndə çıxa bilməyən oyunçu loot-unu itirir. Raid 5 dəqiqədir, vaxt bitəndə qırmızı MIA ekranı açılır, vaxt bitən an qəti sərhəddir (D-38).
+- [x] Raid taymeri: vaxt bitəndə çıxa bilməyən oyunçu loot-unu itirir. Raid 5 dəqiqədir (D-70 ilə 45), vaxt bitəndə qırmızı MIA ekranı açılır, vaxt bitən an qəti sərhəddir (D-38).
   - Nəticə (2026-12-19, D-38): ✅ Üç Blueprint dəyişdi:
     - `WBP_HUD`: loot panelinin başına `RaidTimeText` (28 pt) əlavə olundu. `SetRaidTime` saniyəni dəqiqə:saniyə kimi yazır (saniyə həmişə iki rəqəmlidir, məsələn 4:05) və `RaidWarnTime` (60 s) qalanda mətni qırmızı edir. `ShowMIA` eyni son ekranı (`ExtractedScreen`) MIA üçün doldurur: qırmızı başlıq, "Vaxt bitdi, çıxışa çatmadın" sətri, itən əşyalar və "İtirildi: ..." cəmi.
-    - `BP_ThirdPersonCharacter`: yeni `Raid` kateqoriyasında `RaidTime` (300 s), `RaidTimeLeft` və `bRaidOver` var. Sayım `BeginPlay`-də başlayır, `Tick`-də azalır. Sıfıra çatanda `bRaidOver` doğru olur, axtarış dayanır, idarə bağlanır və `ShowMIA` çağırılır.
+    - `BP_ThirdPersonCharacter`: yeni `Raid` kateqoriyasında `RaidTime` (300 s, D-70 ilə 2700 s), `RaidTimeLeft` və `bRaidOver` var. Sayım `BeginPlay`-də başlayır, `Tick`-də azalır. Sıfıra çatanda `bRaidOver` doğru olur, axtarış dayanır, idarə bağlanır və `ShowMIA` çağırılır.
     - `BP_ExtractionZone`: oyunçu çıxanda onun `bRaidOver`-ini doğru edir, taymer dayanır. `Tick`-in əvvəlində yoxlayır: oyunçunun raidi bitibsə, zona `Phase` 3-ə keçir, işığı söndürür və **E**-ni artıq dinləmir.
 
     Claude PIE-də yoxladı, gözləməmək üçün oyunu `slomo` ilə sürətləndirdi:
@@ -164,7 +164,7 @@
 
 **Hazırdır, əgər:** loot toplayıb çıxışa çatırsan və "Extracted" ekranını görürsən.
 
-**Nəticə (2026-12-19): ✅ hazırdır.** Bir raid əvvəldən axıra qədər oynanılır: qutuları axtarırsan, loot paneli böyüyür, taymer 5 dəqiqədən geri sayır, çıxışda siqnal verib yaşıl işığı gözləyirsən. Sonda ya əşya siyahısı ilə EXTRACTED, ya da vaxt bitəndə qırmızı MIA ekranı açılır. Hər tapşırığı sahib Play ilə yoxladı. Hər şey hələ greybox-dur, UI və dizayn sonrakı mərhələlərdə işlənəcək.
+**Nəticə (2026-12-19): ✅ hazırdır.** Bir raid əvvəldən axıra qədər oynanılır: qutuları axtarırsan, loot paneli böyüyür, taymer 5 dəqiqədən (D-70 ilə 45) geri sayır, çıxışda siqnal verib yaşıl işığı gözləyirsən. Sonda ya əşya siyahısı ilə EXTRACTED, ya da vaxt bitəndə qırmızı MIA ekranı açılır. Hər tapşırığı sahib Play ilə yoxladı. Hər şey hələ greybox-dur, UI və dizayn sonrakı mərhələlərdə işlənəcək.
 
 ---
 
@@ -380,19 +380,19 @@
     | Xəritədə qalan güclü canlılar | 9 KLYRVAX qaldı, 8-i döyüşdü | 6 mini-boss, hamısı oyunçunu qovdu |
 
     - Müşahidə: 9 KLYRVAX bir yerə yığılanda biri 45 s ərzində oyunçunu görmədi. Ehtimal ki, qabaqdakılar onun qarşısını kəsirdi, səbəbi ayrıca yoxlanmayıb. Eyni anda neçə güclü canlı ola biləcəyi seçiləndə (Q-05) yenidən baxılacaq.
-- [x] Üstdən bucaqlı kamera (D-44): çiyin kamerası (D-36) ləğv olunur. Kamera personajın üstündən bucaq altında baxır, WASD ilə hərəkət, siçanla nişan. Güllə kursorun olduğu yerə qədər uçur, canlının yanında kiçik radius var (D-46). Oyunçu binaya girəndə dam və ön divarlar açılır (D-52).
+- [x] Üstdən bucaqlı kamera (D-44): çiyin kamerası (D-36) ləğv olunur. Kamera personajın üstündən bucaq altında baxır, WASD ilə hərəkət, siçanla nişan. Güllə kursorun olduğu yerə qədər uçur, canlının yanında kiçik radius var (D-46, UE5-də D-71 ilə yoxdur). Oyunçu binaya girəndə dam və ön divarlar açılır (D-52).
   - Sıra: sahib bunu yuxarıdakı iki tapşırıqdan əvvəl etməyi seçdi, ki sonrakı yoxlamalar yeni kamerada aparılsın.
   - Nəticə (2026-12-28, D-52): ✅ Dəyişən və yeni hissələr:
     - `BP_ThirdPersonCharacter`:
       - `CameraBoom`: bucaq 49°, məsafə 3700 sm (D-66 ilə 4500), siçanla fırlanmır, divara dəyəndə yaxınlaşmır. `FollowCamera` görüş bucağı 55°. Ekranın yuxarısı xəritədə −Y, sağı +X tərəfdir.
-      - `UpdateAim` hər kadr kursorun altındakı nöqtəni tapır, `AimFromRay` nişanı canlıya və ya yerə qoyur. `AimAssist` 30 sm: kursor canlıya bu qədər yaxındırsa da nişan ona keçir. Bağlı damın altında görünməyən canlıya nişan keçmir.
+      - `UpdateAim` hər kadr kursorun altındakı nöqtəni tapır, `AimFromRay` nişanı canlıya və ya yerə qoyur. `AimAssist` 30 sm: kursor canlıya bu qədər yaxındırsa da nişan ona keçir. Bağlı damın altında görünməyən canlıya nişan keçmir. D-71 ilə `AimAssist` silinib və nişan kursorun altındakı səthdir.
       - `Shoot`: güllə nişan nöqtəsindən ən çox `AimReach` 50 sm o yana uçur, ən uzağı `ShotRange` 24 m-dir (D-68 ilə 100 m). Yolda divar və ya canlı varsa, ona dəyir. Alçaq Swarmer-lərə də dəyir.
       - Personaj kursora baxır, `Shift` ilə qaçanda getdiyi tərəfə.
       - Sağ siçan basılı olanda məsafə 3700 → 3000 sm (`AimArmLength`) yumşaq keçir və qaçmaq olmur.
       - Kamera kursor tərəfə sürüşür: məsafənin 28%-i qədər (`LookAhead`), ən çoxu 2,2 m (`LookAheadMax`).
       - Silindi: çiyin dəyişmə (`X`), siçanla kamera fırlatmaq və ekranın ortasına nişan.
     - `BP_ThirdPersonPlayerController`: siçan kursoru görünür.
-    - `WBP_HUD`: `Crosshair` indi canlının üstündə görünən narıncı künc işarələridir (`SetAimMark`). Boş yerdə yalnız kursor görünür.
+    - `WBP_HUD`: `Crosshair` indi canlının üstündə görünən narıncı künc işarələridir (`SetAimMark`, D-71 ilə işlənmir). Boş yerdə yalnız kursor görünür.
     - `BP_BuildingReveal` (yeni, hər binada bir dənə, `Bldg_A_Reveal`…`Bldg_D_Reveal`): binanın görünüşünü seçir. 0 adi, 1 yarışəffaf (bina oyunçunu və ya onun kameraya tərəf 7 m-lik yaxınını örtür), 2 açıq (oyunçu içəridədir). Toqquşma, Nav Mesh və yadplanetlilərin görməsi dəyişmir.
     - `Lvl_DeadCity_Block01`: divarların yerini göstərən 18 alçaq hissə (`..._Stub`, 60 sm) və yeni sadə materiallar: `M_Greybox_Ground`, `M_Greybox_Building`, `M_Greybox_SeeThrough`.
     - `AIC_Nexorat`: yaxından keçən güllə indi onun əsl yoluna görə ölçülür (`ShotStart`–`ShotEnd`). `FindEntryPoint` ekranda görünən kənar nöqtəni seçmir.
@@ -455,6 +455,13 @@
   - `ABP_Unarmed`: `ReloadRun` adi reload-dan sprintdəkinə yumşaq keçir. Sprintdə gövdə və ayaqlar qaçışda qalır, `MM_Rifle_Reload` yalnız qollarda oynayır.
   - `DT_Weapons` → `Range` hər iki silahda 10000 sm-dir. `FireBullet` heç nəyə dəyməyən gülləni ən azı nişangahın məsafəsinə (`AimDist`) qədər aparır.
   - Claude PIE-də skriptlə yoxladı (`Lvl_DeadCity_V2`): reload dayananda və adi qaçışda 2,2 s, sprintdə 3,3 s, sürət 700 → 600 → 700 sm/san; 3 Swarmer qovanda daraq tam doldu. Xəritənin 4 yerində ekran boyu 384 atəşdən 94-ü maneəyə dəydi, qalan 290-ının hamısı nişangaha çatdı; 32 m-dəki Nexorat-a 6 güllədən 5-i dəydi. Yoxlanmayıb: axtarışın reload-u kəsməsi bu dəyişiklikdən sonra və çox canlı ilə uzun döyüş.
+- [x] Nişan: kilidsiz, aşağı və yuxarı eyni (2027-01-02, D-71). Sahib təsdiqlədi.
+  - `BP_ThirdPersonCharacter` → `AimFromRay` kursorun altında görünən ilk səthi tapır (`FindSurface`, `IsSolidForAim`, `TakeSurface`). Canlıya yaxınlaşanda nişan ora keçmir, `AimAssist` silinib.
+  - Gülləni iki yol aparır. Divar, dam və əşya üçün `PlanPoint`: lülədən nöqtəyə düz xətt (`bAimExact`). Yer üçün `PlanGround`: güllə yamac boyu sinə hündürlüyündə uçur. `TryStraight` canlı və ya dam `StraightFrom` 120 sm-dən çox yuxarıda və ya aşağıdadırsa və yol açıqdırsa, düz yolu seçir.
+  - İki etiket (Actor Tag) var. `Ground`: yer, yol, səki və körpü, 197 obyekt; sərt yamac örtük sayılmır. `AimThrough`: nişan içindən keçir, quru budaqlar və `BP_BuildingReveal`-ın yarışəffaf etdiyi divarlar. Xəritəyə yeni yer, yol və ya körpü qoyulanda ona `Ground` etiketi lazımdır.
+  - `AimReach` 50 sm düz uçan gülləyə də aiddir: nişanın arxasındakı uzaq canlı zərər almır, yalnız güllənin izi arxadakı səthdə qalır (D-46).
+  - Claude PIE-də yoxladı (`Lvl_DeadCity_V2`, 42 yer, ekranın 54 nöqtəsi): atəş xətti açıq olanda güllə nişangaha çatır, yuxarı divarlarda atəşlərin 95%-i, yoxuş yuxarı 93%-i, enişdə 98%-i, düz yerdə 94%-i. Qalanı əsasən səpələnmə, ağac, qaya və maşındır. Hədəfin 5 m arxasında dayanan canlıya 240 atəşdən heç biri dəymədi. `AimFromRay` 0,06 ms. Yoxlanmayıb: hərəkət edən çox canlı ilə uzun döyüş.
+  - Dərs: kamera çox yuxarıdan baxanda "kursorun altındakı yer" çox vaxt binanın arxasındakı yerdir. Nişan üçün yerin hündürlüyünü yox, görünən səthi tapmaq lazımdır.
 - [x] KLYRVAX-ın çıxış yeri (2027-01-02, D-69). Sahib oynadı və təsdiqlədi.
   - `AIC_Nexorat` → `CallReinforcements`: NORMAL-da hər KLYRVAX üçün `FindNearPoint` yer seçir, HARD-da əvvəlki `FindEntryPoint` qalır. `TryNearRing` Nexorat-ın ətrafında 12, 21 və 30 m-lik dairələrdə təsadüfi yerlər yoxlayır, `ScoreNearPoint` onları qiymətləndirir: gizli yer ən yaxşısıdır, oyunçunun arxası ehtiyatdır, görünən yer olmaz. Ayarlar: `NearRadius` 1200, `NearMinDistance` 1200 sm, `NearTries` 16.
   - Yeni KLYRVAX görünməz yaranır, oyunçunun görmə qaydası (D-55) onu göstərir.
@@ -545,14 +552,20 @@ Sahib yeni sistemdən əvvəl görünüş və modelləmə ilə işləməyi seçd
   - Hələ köhnədir: daşlar, ekskavatorlar, traktor, şeytan çarxı və böyük karusel.
   - Xəritə açılanda ilk 1–2 dəqiqə editor 14 GB-a qədər yaddaş tutur, sonra təxminən 10 GB-a düşür. Play-i ondan sonra bas, başqa ağır proqramları bağla.
 - [x] Loot pəncərəsi və axtarış animasiyası (2027-01-01, D-64). Sahib Play-də yoxlayıb təsdiqlədi.
-  - Əşyalar Data Table-dadır (cədvəl, Unity-dəki ScriptableObject siyahısına bənzəyir): `DT_Items` (28 əşya: ad, dəyər, səviyyə, ikon) və `DT_LootPlaces` (24 növ yer və köhnə xəritə üçün 3 növ: ad, ən az və ən çox əşya, siyahı). Siyahıda iki dəfə yazılan əşya iki dəfə tez-tez çıxır. Yeri: `Content/Afterfall_Data`. Balansı dəyişmək üçün Blueprint-ə toxunmaq lazım deyil.
+  - Əşyalar Data Table-dadır (cədvəl, Unity-dəki ScriptableObject siyahısına bənzəyir): `DT_Items` (28 əşya: ad, dəyər, səviyyə, ikon) və `DT_LootPlaces` (24 növ yer, D-70 ilə 27, və köhnə xəritə üçün 3 növ: ad, ən az və ən çox əşya, siyahı). Siyahıda iki dəfə yazılan əşya iki dəfə tez-tez çıxır. Yeri: `Content/Afterfall_Data`. Balansı dəyişmək üçün Blueprint-ə toxunmaq lazım deyil.
   - Hər loot yerinin növü onun `Kind` ayarındadır (Details → `Loot`). `Lvl_DeadCity_V2`-dəki 84 yerin hamısında qoyulub. Boşdursa, yer köhnə xəritədəki kimi səviyyəsinə görə bir əşya verir.
   - `WBP_Loot` pəncərədir, `WBP_ItemCell` bir xanadır. Yeri: `Content/Afterfall_Blueprints/UI`. İkonlar (`UI/Icons`) Claude-un öz çəkdikləridir, kənar lisenziya yoxdur.
-  - `BP_ThirdPersonCharacter`: `Bag` çantadakı əşyalar, `BagSize` xanaların sayı, `SearchTime` bir əşyanın vaxtı, `SearchLockTime` bloklama. `TakeItem`, `PutItem`, `TakeAll`, `CloseLoot` pəncərənin əməlləridir. Yeni düymə: `IA_TakeAll` (F).
+  - `BP_ThirdPersonCharacter`: `Bag` çantadakı əşyalar, `BagSize` xanaların sayı (D-70 ilə 24), `SearchTime` bir əşyanın vaxtı, `SearchLockTime` bloklama. `TakeItem`, `PutItem`, `TakeAll`, `CloseLoot` pəncərənin əməlləridir. Yeni düymə: `IA_TakeAll` (F).
   - Axtarış animasiyası `ABP_Unarmed`-in içində qurulub, çünki Fab-da əsl axtarış hərəkəti olan pulsuz paket tapılmadı: sol əl IK ilə yerin içində gəzir, alçaq yerlərdə personaj çökür.
   - Claude PIE-də yoxladı (`Lvl_DeadCity_V2`): 84 yerin hamısında növünə uyğun əşyalar var; 8 yerdə pəncərə, götürmək və dolu çanta işləyir; E, sol klik (D-66 ilə Ctrl + sol klik) və F əsl düymələrlə; Metro çıxışının siyahısı düzgündür; 60 kadr/s. Geri qoymaq, zərbə, ölüm və MIA kiçik sınaq səhnəsində yoxlanıb. Yoxlanmayıb: canlılarla döyüş və `Lvl_DeadCity_Block01`.
   - Dərs: düymənin əmrini (Input Action) yoxlamaq düymənin özünü yoxlamaq deyil. F ilk dəfə fayla yazılmamışdı və editor yenidən açılanda itmişdi. Bunu yalnız əsl düyməni basmaq göstərdi.
-- [ ] Növbəti addım (sahib seçəcək, Q-18): canlılar yeni xəritəyə, yeni yerlərə loot və ya növbəti çıxış.
+- [x] Bütün xəritəyə loot, 24 xanalı çanta və 45 dəqiqəlik raid (2027-01-02, D-70). Sahib təsdiqlədi.
+  - `Lvl_DeadCity_V2`-də 278 yeni yer: 19 binada 173, 27 maşında 51, açıq havada 54. Köhnə 84 yerlə cəmi 362. Outliner: `Xerite/Loot` (`Binalar`, `Masinlar`, `Aciq`, `Aciq2`, `Aciq3`).
+  - `DT_LootPlaces`-də üç yeni növ: `MilitaryCrate`, `LabCabinet`, `Wreck`. Əşyalar D-64-dəkilərdir, yeni əşya yoxdur.
+  - `BP_ThirdPersonCharacter`: `BagSize` 24, `RaidTime` 2700 s. `WBP_Loot`-da çanta 4×6 xanadır, ekipman yerləri bir az alçaldı.
+  - Claude PIE-də yoxladı: 278 yerin hamısına piyada çatmaq olur, hamısı açılır, dolur və bağlanır; çanta 24-də dayanır və "Backpack full" yazır; taymer real vaxtla sayır; 60 kadr/s. Yoxlanmayıb: canlılarla döyüşdə axtarış və 45 dəqiqənin əvvəldən axıra oynanması.
+  - Dərs: obyektləri bütün xəritədə adı ilə silmək olmaz, çünki adlar təkrarlanır. Qovluğu da yoxlamaq və sonra köhnə siyahı ilə tutuşdurmaq lazımdır.
+- [ ] Növbəti addım: Swarmer-in 3D modeli (sahib 2027-01-02: "svarmerdən əvvəl loot hissəsinə qayıdaq"). Ondan sonra seçim Q-18-dədir: canlılar yeni xəritəyə və ya növbəti çıxış.
 
 **Hazırdır, əgər:** yeni xəritədə bir raid başdan axıra oynanılır və iki fərqli yol fərqli risk verir.
 
@@ -567,7 +580,7 @@ Sahib yeni sistemdən əvvəl görünüş və modelləmə ilə işləməyi seçd
 - [ ] `InventoryComponent` — personajın daşıdığı əşyalar. Hələlik çanta `BP_ThirdPersonCharacter`-in içindədir (`Bag`, D-64).
 - [ ] Ayrıca baza səviyyəsi: Storage — extraction olunan loot orada saxlanılır və oyun bağlananda itmir.
 - [ ] Sığorta: raiddən əvvəl əşyanı işarələmək; ölümdən sonra əşya bazaya qayıdır (D-16, D-17).
-- Qeyd (2026-12-28), hələ qərar deyil: sahibin ilkin seçimi bazanın **gəzilən otaq** olmasıdır. Bu, Modul 4 başlayanda təsdiqlənəcək. Çantanın həddi isə artıq qərardır: 12 xana, hər əşya bir xana (D-64, rəqəm [Balans]).
+- Qeyd (2026-12-28), hələ qərar deyil: sahibin ilkin seçimi bazanın **gəzilən otaq** olmasıdır. Bu, Modul 4 başlayanda təsdiqlənəcək. Çantanın həddi isə artıq qərardır: 24 xana, hər əşya bir xana (D-64, D-70, rəqəm [Balans]).
 
 **Hazırdır, əgər:** baza → raid → extraction və ya ölüm → baza dövrü əvvəldən axıra qədər işləyir.
 

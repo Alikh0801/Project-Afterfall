@@ -16,12 +16,12 @@ Bir sual cavablananda: cavab [DECISIONS.md](DECISIONS.md)-yə yeni qərar kimi y
 | Q-07 | Oyunçu Nexorat-ı necə tanıyır? | ChatGPT: adi düşmənlər arasında gizlənir, səs siqnalı ilə yerini qismən büruzə verir. Prototip v0.2.1-də sınanır: hər Nexorat-ın yanında 1 stalker + 2 swarmling gəzir, tıqqıltısı eşidilir | §8.2 |
 | Q-08 | Extraction növləri (Permanent / Conditional / Emergency) qəbul olunurmu? | ChatGPT təklifi. Səs-küylü çıxış (Conditional-ın bir variantı) prototip v0.4-də sınanıb saxlanıldı (D-48, D-49); qalan növlər açıqdır | §6 |
 | Q-09 | Temporary Alliance ayrıca sistem olacaq, yoxsa oyunçular səsli çat və jestlərlə razılaşacaqlar? | — | §5.3 |
-| Q-10 | Xəritə başına oyunçu sayı və raid müddəti nə qədərdir? | 20–30 oyunçu, 25–40 dəqiqə (fərziyyə) | §5.1 |
+| Q-10 | Xəritə başına oyunçu sayı nə qədərdir? (Raid müddəti D-70-dədir: 45 dəqiqə.) | 20–30 oyunçu (fərziyyə) | §5.1 |
 | Q-11 | Oyunçular bir-birinin bazasını ziyarət edə bilərmi? | Hələ təsdiqlənməyib | §11 |
 | Q-14 | Komanda və büdcə necədir? Layihə üzərində kim işləyəcək? | Məqsəd D-25-də qərarlaşdırılıb, komanda və büdcə hələ açıqdır | — |
 | Q-15 | HARD mərhələsinin mini-boss-unun adı nə olsun? (Özü D-53-dədir. NORMAL-ın canlısı KLYRVAX-dır, D-54.) | Sahib sonra seçəcək, o vaxta qədər layihədə MiniBoss adlanır. Claude-un variantları: GRAVOTH, MOLGRAX | §8.3 |
 | Q-16 | UE5 sandbox-da başlanğıc nöqtəsi harada olsun: D-30-dakı kimi qərb kənarında, yoxsa indiki kimi xəritənin ortasına yaxın (X -450)? | Claude: qərb kənarına qaytarmaq, Nexorat-a qədər daha çox yol olar | §15 |
-| Q-18 | Yeni xəritədə (D-57, D-62) qalan çıxışlar, xəritə hadisələri və Nexorat harada olsun, canlılar oraya nə vaxt keçsin? Loot binalardan və maşınlardan başqa yerlərdə də olsunmu? (Loot-un birinci hissəsi D-58-də, ilk çıxış, Metro, D-60-dadır.) | Dizaynda 5 çıxış (ikisi yenidir: Tunel, Şimal yolu) və 4 hadisə var: şlüzü bağlamaq, elektriki qoşmaq, karusel, karxanada partlayış. Metrodan başqa hamısı təklifdir. Xəritə bütöv qurulub (D-62). Növbəti addım üçün üç yol: canlıları yeni xəritəyə gətirmək (Claude-un tövsiyəsi: loot, çıxış və səslər artıq var, çatışmayan təhlükədir; sahib 2027-01-01: "canlılardan əvvəl səslər olsun", səslər D-65-də hazırdır), yeni yerlərə loot qoymaq və ya növbəti çıxışı qurmaq | §15 |
+| Q-18 | Yeni xəritədə (D-57, D-62) qalan çıxışlar, xəritə hadisələri və Nexorat harada olsun, canlılar oraya nə vaxt keçsin? (Loot bütün xəritədədir, D-58 və D-70; ilk çıxış, Metro, D-60-dadır.) | Dizaynda 5 çıxış (ikisi yenidir: Tunel, Şimal yolu) və 4 hadisə var: şlüzü bağlamaq, elektriki qoşmaq, karusel, karxanada partlayış. Metrodan başqa hamısı təklifdir. Xəritə bütöv qurulub (D-62). Növbəti addım üçün iki yol: canlıları yeni xəritəyə gətirmək (Claude-un tövsiyəsi: loot, çıxış və səslər artıq var, çatışmayan təhlükədir; sahib 2027-01-01: "canlılardan əvvəl səslər olsun", səslər D-65-də hazırdır) və ya növbəti çıxışı qurmaq | §15 |
 
 ---
 
